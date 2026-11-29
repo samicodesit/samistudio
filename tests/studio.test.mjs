@@ -325,3 +325,12 @@ test('the screenshot checker reads JPEG frame dimensions and rejects unrecognize
   assert.throws(() => inspectScreenshot(examplePng(1398, 2034, 2).subarray(0, 40)), /PNG/);
   assert.throws(() => inspectScreenshot(jpeg.subarray(0, 14)), /JPEG/);
 });
+
+test('the iPhone Duo guide answers the wrong-dimensions error and leads to the checker', async () => {
+  const guide = await text('guides/iphone-duo-app-store-screenshots/index.html');
+  assert.match(guide, /<title>iPhone Duo Screenshot Size &amp; Alpha Checker \| Sami Studio<\/title>/);
+  const answer = guide.match(/<li>\s*<h3>App Store Connect says my screenshot dimensions are wrong<\/h3>([\s\S]*?)<\/li>/)?.[1];
+  assert.ok(answer);
+  assert.match(answer, /1398 &times; 2034/);
+  assert.match(answer, /<a href="#screenshot-checker">Check the file in your browser<\/a>/);
+});
