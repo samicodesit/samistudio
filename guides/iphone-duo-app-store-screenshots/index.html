@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>iPhone Duo App Store Screenshot Sizes and Upload Checks | Sami Studio</title>
-  <meta name="description" content="Check iPhone Duo outer and inner App Store screenshot sizes in portrait and landscape. Download a practice set with two common export mistakes.">
+  <meta name="description" content="Check iPhone Duo outer and inner App Store screenshot sizes in portrait and landscape. Check one PNG or JPEG in your browser and download a practice set.">
   <link rel="canonical" href="https://samistudio.nl/guides/iphone-duo-app-store-screenshots/">
   <meta property="og:type" content="article">
   <meta property="og:title" content="iPhone Duo App Store screenshot sizes">
@@ -15,6 +15,8 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/products.css">
   <link rel="stylesheet" href="/assets/merchant-center-guide.css">
+  <link rel="stylesheet" href="./screenshot-checker.css">
+  <script type="module" src="./screenshot-checker.mjs"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"iPhone Duo App Store screenshot sizes","description":"Outer and inner display dimensions, upload checks, and a practice set.","mainEntityOfPage":"https://samistudio.nl/guides/iphone-duo-app-store-screenshots/","author":{"@type":"Organization","name":"Sami Studio","url":"https://samistudio.nl/"},"image":"https://samistudio.nl/assets/store-shot-preflight-preview.png"}</script>
 </head>
 <body>
@@ -28,6 +30,7 @@
         <header>
           <h1 id="guide-title">iPhone Duo App Store screenshot sizes</h1>
           <p class="intro">The iPhone Duo has two screenshot sizes in App Store Connect. Check the outer and inner exports separately before uploading each localized set.</p>
+          <a class="checker-jump" href="#screenshot-checker">Check a screenshot</a>
         </header>
         <section class="feed-comparison" aria-labelledby="comparison-title">
           <h2 id="comparison-title">Dimensions in pixels</h2>
@@ -46,6 +49,35 @@
           <p class="sample-note">Five fictional screenshots in English and French.</p>
         </section>
       </div>
+      <section id="screenshot-checker" class="screenshot-checker" aria-labelledby="checker-title">
+        <div>
+          <h2 id="checker-title">Check one screenshot free</h2>
+          <p class="checker-intro">Use a PNG or JPEG up to 20 MB. The image stays on your device.</p>
+          <fieldset class="checker-fields" aria-label="Screenshot to check" disabled>
+            <label for="screenshot-display">Expected display
+              <select id="screenshot-display">
+                <option value="auto">Match either display</option>
+                <option value="outer">Outer display</option>
+                <option value="inner">Inner display</option>
+              </select>
+            </label>
+            <label for="screenshot-file">Screenshot
+              <input id="screenshot-file" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg">
+            </label>
+          </fieldset>
+          <noscript><p>Enable JavaScript to check an image in your browser.</p></noscript>
+        </div>
+        <div class="checker-output">
+          <h3>Check result</h3>
+          <p id="screenshot-status" class="checker-status" role="status">Choose a screenshot to start.</p>
+          <dl id="screenshot-result" class="checker-result" hidden>
+            <div><dt>Image</dt><dd data-result="image"></dd></div>
+            <div><dt>Display</dt><dd data-result="display"></dd></div>
+            <div><dt>Transparency</dt><dd data-result="alpha"></dd></div>
+          </dl>
+          <p class="checker-batch">For whole folders, locale checks and CSV reports, <a href="https://mests.itch.io/store-shot-preflight?utm_source=samistudio&amp;utm_medium=referral&amp;utm_campaign=iphone-duo-checker">get Store Shot Preflight on itch.io for $19</a>.</p>
+        </div>
+      </section>
       <div class="guide-details">
         <section class="migration-steps" aria-labelledby="steps-title">
           <h2 id="steps-title">Check a release before upload</h2>

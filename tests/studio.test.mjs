@@ -46,6 +46,7 @@ const runtimeFiles = [
   'assets/merchant-center-guide.css',
   'guides/merchant-center-feed-migration/index.html', 'guides/merchant-center-feed-migration/current-feed.csv', 'guides/merchant-center-feed-migration/replacement-feed.csv',
   'guides/iphone-duo-app-store-screenshots/index.html', 'guides/iphone-duo-app-store-screenshots/sample-screenshot-sets.zip',
+  'guides/iphone-duo-app-store-screenshots/screenshot-checker.css', 'guides/iphone-duo-app-store-screenshots/screenshot-checker.mjs',
   'google8c2e9c4a971627c0.html', 'BingSiteAuth.xml', '5beb3e80778f4453a944669d318d18b0.txt',
   'robots.txt', 'assets/products.css', 'assets/website-release-gate-preview.png',
   'assets/payout-reconciliation-preview.png', 'assets/website-brief-comparison.png',
@@ -270,4 +271,57 @@ test('the iPhone Duo guide offers a practice set and a path back to the paid too
   assert.ok(guide.includes('href="/products/store-shot-preflight/"'));
   assert.match(guide, /utm_source=samistudio&amp;utm_medium=referral&amp;utm_campaign=iphone-duo-screenshots/);
   assert.ok(guide.includes('href="./sample-screenshot-sets.zip" download'));
+});
+
+test('the iPhone Duo guide publishes a local single-image checker and an itch.io link', async () => {
+  const guide = await text('guides/iphone-duo-app-store-screenshots/index.html');
+  assert.match(guide, /<script type="module" src="\.\/screenshot-checker\.mjs"><\/script>/);
+  assert.match(guide, /<input\b[^>]*id="screenshot-file"[^>]*type="file"/);
+  assert.match(guide, /https:\/\/mests\.itch\.io\/store-shot-preflight\?utm_source=samistudio&amp;utm_medium=referral&amp;utm_campaign=iphone-duo-checker/);
+});
+
+function examplePng(width, height, colorType, transparentPalette = false) {
+  const chunk = (name, data) => {
+    const bytes = Buffer.alloc(12 + data.length);
+    bytes.writeUInt32BE(data.length);
+    bytes.write(name, 4);
+    Buffer.from(data).copy(bytes, 8);
+    return bytes;
+  };
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(width);
+  header.writeUInt32BE(height, 4);
+  header[8] = 8;
+  header[9] = colorType;
+  const palette = transparentPalette ? [chunk('PLTE', [0, 0, 0]), chunk('tRNS', [0])] : [];
+  return Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+    chunk('IHDR', header),
+    ...palette,
+    chunk('IDAT', [0]),
+    chunk('IEND', []),
+  ]);
+}
+
+test('the screenshot checker distinguishes both display sizes in either orientation', async () => {
+  const { inspectScreenshot } = await import('../guides/iphone-duo-app-store-screenshots/screenshot-checker.mjs');
+  for (const [width, height, display] of [[1398, 2034, 'outer'], [2034, 1398, 'outer'], [2007, 2853, 'inner'], [2853, 2007, 'inner'], [1200, 900, null]]) {
+    assert.deepEqual(inspectScreenshot(examplePng(width, height, 2)), { format: 'PNG', width, height, display, alpha: null });
+  }
+});
+
+test('the screenshot checker flags channels and PNG transparency declarations', async () => {
+  const { inspectScreenshot } = await import('../guides/iphone-duo-app-store-screenshots/screenshot-checker.mjs');
+  assert.equal(inspectScreenshot(examplePng(1398, 2034, 6)).alpha, 'channel');
+  assert.equal(inspectScreenshot(examplePng(1398, 2034, 4)).alpha, 'channel');
+  assert.equal(inspectScreenshot(examplePng(1398, 2034, 3, true)).alpha, 'transparency');
+});
+
+test('the screenshot checker reads JPEG frame dimensions and rejects unrecognized or truncated headers', async () => {
+  const { inspectScreenshot } = await import('../guides/iphone-duo-app-store-screenshots/screenshot-checker.mjs');
+  const jpeg = Uint8Array.of(255, 216, 255, 224, 0, 4, 1, 2, 255, 194, 0, 11, 8, 11, 37, 7, 215, 1, 1, 17, 0, 255, 217);
+  assert.deepEqual(inspectScreenshot(jpeg), { format: 'JPEG', width: 2007, height: 2853, display: 'inner', alpha: null });
+  assert.throws(() => inspectScreenshot(Uint8Array.of(71, 73, 70)), /PNG or JPEG/);
+  assert.throws(() => inspectScreenshot(examplePng(1398, 2034, 2).subarray(0, 40)), /PNG/);
+  assert.throws(() => inspectScreenshot(jpeg.subarray(0, 14)), /JPEG/);
 });
