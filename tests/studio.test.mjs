@@ -43,6 +43,8 @@ const runtimeFiles = [
   'products/reseller-profit-workbook/index.html', 'products/website-scope-review/index.html',
   'products/catalog-cutover/index.html', 'products/caption-bench/index.html', 'products/bid-revision/index.html',
   'products/store-shot-preflight/index.html', 'products/saas-renewal-desk/index.html', 'products/invoice-review/index.html',
+  'assets/merchant-center-guide.css',
+  'guides/merchant-center-feed-migration/index.html', 'guides/merchant-center-feed-migration/current-feed.csv', 'guides/merchant-center-feed-migration/replacement-feed.csv',
   'google8c2e9c4a971627c0.html',
   'robots.txt', 'assets/products.css', 'assets/website-release-gate-preview.png',
   'assets/payout-reconciliation-preview.png', 'assets/website-brief-comparison.png',
@@ -168,6 +170,7 @@ test('build publishes only listed files and a sitemap for the canonical pages', 
       'https://samistudio.nl/products/store-shot-preflight/',
       'https://samistudio.nl/products/saas-renewal-desk/',
       'https://samistudio.nl/products/invoice-review/',
+      'https://samistudio.nl/guides/merchant-center-feed-migration/',
     ]);
     for (const path of runtimeFiles) {
       assert.deepEqual(await readFile(join(output, path)), await readFile(join(directory, path)), path);
@@ -234,4 +237,17 @@ test('the downloads catalog links to a canonical page for each paid download', a
     assert.match(hero, /class="product-preview"[\s\S]*class="preview-link"[\s\S]*<img fetchpriority="high"/, slug);
   }
   assert.match(await text('robots.txt'), /^Sitemap: https:\/\/samistudio\.nl\/sitemap\.xml$/m);
+});
+
+test('the Merchant Center guide and Catalog Cutover lead visitors to each other', async () => {
+  const path = 'guides/merchant-center-feed-migration';
+  const guide = await text(path + '/index.html');
+  assert.ok(guide.includes('rel="canonical" href="https://samistudio.nl/' + path + '/"'));
+  assert.ok(guide.includes('href="/products/catalog-cutover/"'));
+  assert.match(guide, /utm_source=samistudio&amp;utm_medium=referral&amp;utm_campaign=merchant-center-feed-migration/);
+  for (const file of ['current-feed.csv', 'replacement-feed.csv']) {
+    assert.ok(guide.includes('href="./' + file + '" download'), file);
+  }
+  const product = await text('products/catalog-cutover/index.html');
+  assert.ok(product.includes('href="/' + path + '/"'));
 });

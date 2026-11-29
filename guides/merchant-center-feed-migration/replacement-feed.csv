@@ -1,0 +1,4 @@
+id,title,description,link,image_link,price,availability,condition,brand,mpn,custom_label_0
+NEW-501,Ivory desk lamp,Compact ivory desk lamp.,https://example.com/lamp-ivory,https://example.com/lamp-ivory.jpg,49.00 EUR,in_stock,new,Example Studio,LAMP-IVORY,core
+MAT-02,Charcoal desk mat,Charcoal felt desk mat.,https://example.com/mat-charcoal,https://example.com/mat-charcoal.jpg,24.00 EUR,in_stock,new,Example Studio,MAT-CHARCOAL,
+MAT-04,Ivory desk mat,Ivory felt desk mat.,https://example.com/mat-ivory,https://example.com/mat-ivory.jpg,24.00 EUR,in_stock,new,Example Studio,MAT-IVORY,core

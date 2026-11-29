@@ -14,6 +14,7 @@ const indexablePages = [
   '/products/store-shot-preflight/',
   '/products/saas-renewal-desk/',
   '/products/invoice-review/',
+  '/guides/merchant-center-feed-migration/',
 ];
 const origin = 'https://samistudio.nl';
 
@@ -30,6 +31,8 @@ export const studioFiles = [
   'assets/terminal-volume/vendor/three.mjs', 'assets/terminal-volume/vendor/LICENSE-three.txt',
   'assets/terminal-viewport.mjs', 'assets/motion-preferences.mjs', 'motion-study.mjs', 'motion-study.css', 'entry-paths.mjs',
   ...indexablePages.map(path => `${path.slice(1)}index.html`),
+  'assets/merchant-center-guide.css',
+  'guides/merchant-center-feed-migration/current-feed.csv', 'guides/merchant-center-feed-migration/replacement-feed.csv',
   'google8c2e9c4a971627c0.html',
   'robots.txt', 'assets/products.css', 'assets/website-release-gate-preview.png',
   'assets/payout-reconciliation-preview.png', 'assets/website-brief-comparison.png',

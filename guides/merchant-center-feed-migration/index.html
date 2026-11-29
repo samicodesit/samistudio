@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Switch Google Merchant Center Feeds and Keep Product IDs | Sami Studio</title>
+  <meta name="description" content="Compare two example Merchant Center feeds, catch changed product IDs and missing campaign labels, and check what to fix before switching.">
+  <link rel="canonical" href="https://samistudio.nl/guides/merchant-center-feed-migration/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="How to switch Google Merchant Center feeds without changing product IDs">
+  <meta property="og:description" content="Compare two example Merchant Center feeds, catch changed product IDs and missing campaign labels, and check what to fix before switching.">
+  <meta property="og:url" content="https://samistudio.nl/guides/merchant-center-feed-migration/">
+  <meta property="og:image" content="https://samistudio.nl/assets/catalog-cutover-preview.png">
+  <meta property="og:image:alt" content="Catalog Cutover comparing a current feed with a replacement feed.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/products.css">
+  <link rel="stylesheet" href="/assets/merchant-center-guide.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How to switch Google Merchant Center feeds without changing product IDs","description":"Compare two example Merchant Center feeds, catch changed product IDs and missing campaign labels, and check what to fix before switching.","mainEntityOfPage":"https://samistudio.nl/guides/merchant-center-feed-migration/","author":{"@type":"Organization","name":"Sami Studio","url":"https://samistudio.nl/"},"image":"https://samistudio.nl/assets/catalog-cutover-preview.png"}</script>
+</head>
+<body>
+  <header class="studio-header page-width">
+    <a class="studio-mark" href="/" aria-label="Sami Studio home">Sami Studio</a>
+    <a class="header-current" href="/products/">Studio downloads</a>
+  </header>
+  <main class="page-width migration-guide">
+    <article aria-labelledby="guide-title">
+      <div class="guide-opening">
+        <header>
+          <h1 id="guide-title">How to switch Google Merchant Center feeds without changing product IDs</h1>
+          <p class="intro">Merchant Center uses product IDs to track performance history. Compare the two exports before switching to find IDs, offers and campaign labels that would disappear.</p>
+        </header>
+        <section class="feed-comparison" aria-labelledby="comparison-title">
+          <h2 id="comparison-title">Two feeds before the switch</h2>
+          <table aria-labelledby="comparison-title">
+            <thead>
+              <tr><th scope="col">Item</th><th scope="col">Current</th><th scope="col">Replacement</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Ivory desk lamp</th><td><code>LAMP-01</code></td><td><code class="changed-id">NEW-501</code></td></tr>
+              <tr><th scope="row">Charcoal desk mat</th><td><code>MAT-02</code><small>core label</small></td><td><code>MAT-02</code><small>Label missing</small></td></tr>
+              <tr><th scope="row">Oak cable tray</th><td><code>TRAY-03</code></td><td>No row</td></tr>
+              <tr><th scope="row">Ivory desk mat</th><td>No row</td><td><code>MAT-04</code></td></tr>
+            </tbody>
+          </table>
+          <div class="sample-downloads">
+            <a href="./current-feed.csv" download>Current feed CSV <span aria-hidden="true">&#8595;</span></a>
+            <a href="./replacement-feed.csv" download>Replacement feed CSV <span aria-hidden="true">&#8595;</span></a>
+          </div>
+          <p class="sample-note">Practice files with fictional products and URLs.</p>
+        </section>
+      </div>
+      <div class="guide-details">
+        <section class="migration-steps" aria-labelledby="steps-title">
+          <h2 id="steps-title">Before you switch</h2>
+          <ol>
+            <li>
+              <h3>Export both feeds for the same market</h3>
+              <p>Match the target country, content language and feed label. Compare the IDs Merchant Center actually receives if a data-source rule transforms them. Keep a copy of the current export.</p>
+            </li>
+            <li>
+              <h3>Confirm the item behind each changed ID</h3>
+              <p>Check the exact variant and a trusted identifier, such as a GTIN or the combination of brand and manufacturer part number. In the example, both lamp rows describe the same variant and share part number <code>LAMP-IVORY</code>. Change <code>NEW-501</code> back to <code>LAMP-01</code> in the replacement export. Keep <code>MAT-04</code> for the new ivory mat and confirm whether the missing <code>TRAY-03</code> was meant to be dropped. Pause on ambiguous matches.</p>
+            </li>
+            <li>
+              <h3>Restore missing labels and verify the switch</h3>
+              <p>Restore the <code>core</code> value in <code>custom_label_0</code> for <code>MAT-02</code> if a campaign still uses it. Coordinate the switch so only one active source submits each combination of ID, content language and feed label. After processing, check the lamp ID, the active product count against your expected count, and any issues under Needs attention.</p>
+            </li>
+          </ol>
+        </section>
+        <aside class="example guide-tool" aria-labelledby="tool-title">
+          <div class="guide-tool-heading">
+            <img class="product-icon" src="/assets/product-icons/catalog-cutover.webp" width="160" height="160" alt="">
+            <h2 id="tool-title"><a href="/products/catalog-cutover/">Catalog Cutover</a></h2>
+          </div>
+          <p>Compare two exports locally. Review suggested ID matches and missing labels, then export the mapping you approve.</p>
+          <a class="buy-link" href="https://samicode.gumroad.com/l/catalog-cutover?utm_source=samistudio&amp;utm_medium=referral&amp;utm_campaign=merchant-center-feed-migration">View on Gumroad</a>
+          <p class="purchase-note">&euro;29 one-time</p>
+        </aside>
+      </div>
+      <footer class="guide-sources">
+        <h2>Google Merchant Center references</h2>
+        <ul>
+          <li><a href="https://support.google.com/merchants/answer/6324405?hl=en">Product IDs and performance history</a></li>
+          <li><a href="https://support.google.com/merchants/answer/16425424?hl=en">Duplicate IDs across data sources</a></li>
+        </ul>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>

@@ -1,0 +1,4 @@
+id,title,description,link,image_link,price,availability,condition,brand,mpn,custom_label_0
+LAMP-01,Ivory desk lamp,Compact ivory desk lamp.,https://example.com/lamp-ivory,https://example.com/lamp-ivory.jpg,49.00 EUR,in_stock,new,Example Studio,LAMP-IVORY,core
+MAT-02,Charcoal desk mat,Charcoal felt desk mat.,https://example.com/mat-charcoal,https://example.com/mat-charcoal.jpg,24.00 EUR,in_stock,new,Example Studio,MAT-CHARCOAL,core
+TRAY-03,Oak cable tray,Oak cable tray for a desk.,https://example.com/tray-oak,https://example.com/tray-oak.jpg,29.00 EUR,in_stock,new,Example Studio,TRAY-OAK,core
