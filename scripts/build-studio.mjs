@@ -35,7 +35,7 @@ export const studioFiles = [
   'assets/merchant-center-guide.css',
   'guides/merchant-center-feed-migration/current-feed.csv', 'guides/merchant-center-feed-migration/replacement-feed.csv',
   'guides/iphone-duo-app-store-screenshots/sample-screenshot-sets.zip',
-  'google8c2e9c4a971627c0.html', '5beb3e80778f4453a944669d318d18b0.txt',
+  'google8c2e9c4a971627c0.html', 'BingSiteAuth.xml', '5beb3e80778f4453a944669d318d18b0.txt',
   'robots.txt', 'assets/products.css', 'assets/website-release-gate-preview.png',
   'assets/payout-reconciliation-preview.png', 'assets/website-brief-comparison.png',
   'assets/catalog-cutover-preview.png', 'assets/caption-bench-preview.png', 'assets/bid-revision-preview.png',
