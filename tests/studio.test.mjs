@@ -41,8 +41,11 @@ const runtimeFiles = [
   'assets/terminal-viewport.mjs', 'assets/motion-preferences.mjs', 'motion-study.mjs', 'motion-study.css', 'entry-paths.mjs',
   'index.html', 'products/index.html', 'products/website-client-handoff-kit/index.html',
   'products/reseller-profit-workbook/index.html', 'products/website-scope-review/index.html',
+  'products/catalog-cutover/index.html', 'products/caption-bench/index.html', 'products/bid-revision/index.html',
+  'google8c2e9c4a971627c0.html',
   'robots.txt', 'assets/products.css', 'assets/website-release-gate-preview.png',
   'assets/payout-reconciliation-preview.png', 'assets/website-brief-comparison.png',
+  'assets/catalog-cutover-preview.png', 'assets/caption-bench-preview.png', 'assets/bid-revision-preview.png',
   'favicon.svg', 'og-image.jpg', 'assets/studio.css', 'assets/studio.js',
   'assets/key-spring.mjs', 'assets/terminal-controls.mjs', 'assets/terminal-housing.webp',
   'assets/secret-terminal.mjs', 'assets/javascript-playground.mjs',
@@ -148,6 +151,9 @@ test('build publishes only listed files and a sitemap for the canonical pages', 
       'https://samistudio.nl/products/website-client-handoff-kit/',
       'https://samistudio.nl/products/reseller-profit-workbook/',
       'https://samistudio.nl/products/website-scope-review/',
+      'https://samistudio.nl/products/catalog-cutover/',
+      'https://samistudio.nl/products/caption-bench/',
+      'https://samistudio.nl/products/bid-revision/',
     ]);
     for (const path of runtimeFiles) {
       assert.deepEqual(await readFile(join(output, path)), await readFile(join(directory, path)), path);
@@ -194,6 +200,9 @@ test('the downloads catalog links to a canonical page for each paid download', a
     ['website-client-handoff-kit', 'Website Client Handoff Kit'],
     ['reseller-profit-workbook', 'Reseller Profit Workbook for Excel'],
     ['website-scope-review', 'Website Scope Review for Claude'],
+    ['catalog-cutover', 'Catalog Cutover'],
+    ['caption-bench', 'Caption Bench'],
+    ['bid-revision', 'Bid Revision'],
   ];
   for (const [slug, title] of paidDownloads) {
     assert.ok(catalog.includes('href="/products/' + slug + '/"'), slug);

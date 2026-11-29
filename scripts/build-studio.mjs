@@ -8,6 +8,9 @@ const indexablePages = [
   '/products/website-client-handoff-kit/',
   '/products/reseller-profit-workbook/',
   '/products/website-scope-review/',
+  '/products/catalog-cutover/',
+  '/products/caption-bench/',
+  '/products/bid-revision/',
 ];
 const origin = 'https://samistudio.nl';
 
@@ -24,8 +27,10 @@ export const studioFiles = [
   'assets/terminal-volume/vendor/three.mjs', 'assets/terminal-volume/vendor/LICENSE-three.txt',
   'assets/terminal-viewport.mjs', 'assets/motion-preferences.mjs', 'motion-study.mjs', 'motion-study.css', 'entry-paths.mjs',
   ...indexablePages.map(path => `${path.slice(1)}index.html`),
+  'google8c2e9c4a971627c0.html',
   'robots.txt', 'assets/products.css', 'assets/website-release-gate-preview.png',
   'assets/payout-reconciliation-preview.png', 'assets/website-brief-comparison.png',
+  'assets/catalog-cutover-preview.png', 'assets/caption-bench-preview.png', 'assets/bid-revision-preview.png',
   'favicon.svg', 'og-image.jpg', 'assets/studio.css', 'assets/studio.js',
   'assets/key-spring.mjs', 'assets/terminal-controls.mjs', 'assets/terminal-housing.webp',
   'assets/secret-terminal.mjs', 'assets/javascript-playground.mjs',
