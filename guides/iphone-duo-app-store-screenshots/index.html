@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>iPhone Duo App Store Screenshot Sizes and Upload Checks | Sami Studio</title>
+  <meta name="description" content="Check iPhone Duo outer and inner App Store screenshot sizes in portrait and landscape. Download a practice set with two common export mistakes.">
+  <link rel="canonical" href="https://samistudio.nl/guides/iphone-duo-app-store-screenshots/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="iPhone Duo App Store screenshot sizes">
+  <meta property="og:description" content="Outer and inner display dimensions, upload checks, and a practice set.">
+  <meta property="og:url" content="https://samistudio.nl/guides/iphone-duo-app-store-screenshots/">
+  <meta property="og:image" content="https://samistudio.nl/assets/store-shot-preflight-preview.png">
+  <meta property="og:image:alt" content="Store Shot Preflight checking a localized screenshot release.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/products.css">
+  <link rel="stylesheet" href="/assets/merchant-center-guide.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"iPhone Duo App Store screenshot sizes","description":"Outer and inner display dimensions, upload checks, and a practice set.","mainEntityOfPage":"https://samistudio.nl/guides/iphone-duo-app-store-screenshots/","author":{"@type":"Organization","name":"Sami Studio","url":"https://samistudio.nl/"},"image":"https://samistudio.nl/assets/store-shot-preflight-preview.png"}</script>
+</head>
+<body>
+  <header class="studio-header page-width">
+    <a class="studio-mark" href="/" aria-label="Sami Studio home">Sami Studio</a>
+    <a class="header-current" href="/products/">Studio downloads</a>
+  </header>
+  <main class="page-width migration-guide">
+    <article aria-labelledby="guide-title">
+      <div class="guide-opening">
+        <header>
+          <h1 id="guide-title">iPhone Duo App Store screenshot sizes</h1>
+          <p class="intro">The iPhone Duo has two screenshot sizes in App Store Connect. Check the outer and inner exports separately before uploading each localized set.</p>
+        </header>
+        <section class="feed-comparison" aria-labelledby="comparison-title">
+          <h2 id="comparison-title">Dimensions in pixels</h2>
+          <table aria-labelledby="comparison-title">
+            <thead>
+              <tr><th scope="col">Display</th><th scope="col">Portrait</th><th scope="col">Landscape</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Outer</th><td>1398 &times; 2034</td><td>2034 &times; 1398</td></tr>
+              <tr><th scope="row">Inner</th><td>2007 &times; 2853</td><td>2853 &times; 2007</td></tr>
+            </tbody>
+          </table>
+          <div class="sample-downloads">
+            <a href="./sample-screenshot-sets.zip" download>Download practice screenshots <span aria-hidden="true">&#8595;</span></a>
+          </div>
+          <p class="sample-note">Five fictional screenshots in English and French.</p>
+        </section>
+      </div>
+      <div class="guide-details">
+        <section class="migration-steps" aria-labelledby="steps-title">
+          <h2 id="steps-title">Check a release before upload</h2>
+          <ol>
+            <li>
+              <h3>Keep one folder per locale and display</h3>
+              <p>Use folders such as <code>en-US/iphone-duo-outer/</code> and <code>en-US/iphone-duo-inner/</code>. Prefix filenames with <code>01</code>, <code>02</code> and so on to track the intended order.</p>
+            </li>
+            <li>
+              <h3>Check the dimensions and remove alpha</h3>
+              <p>In the practice ZIP, the French outer screenshot is 2007 &times; 2853. Re-export it at 1398 &times; 2034. Apple accepts JPEG and PNG and requires images without alpha channels or transparency. Upload one to ten images per submitted size.</p>
+            </li>
+            <li>
+              <h3>Compare the intended shots across languages</h3>
+              <p>The English inner display has two shots. The French inner display is missing slot <code>02</code>. Check whether that gap is intentional before uploading. Apple says iPhone Duo screenshots will be required starting in April 2027 for apps using the iOS 27.1 SDK or later.</p>
+            </li>
+          </ol>
+        </section>
+        <aside class="example guide-tool" aria-labelledby="tool-title">
+          <div class="guide-tool-heading">
+            <img class="product-icon" src="/assets/product-icons/store-shot-preflight.webp" width="160" height="160" alt="">
+            <h2 id="tool-title"><a href="/products/store-shot-preflight/">Store Shot Preflight</a></h2>
+          </div>
+          <p>Check dimensions, alpha and missing shots across a whole release folder. Export a CSV report with the exact files to review.</p>
+          <a class="buy-link" href="https://samicode.gumroad.com/l/store-shot-preflight?utm_source=samistudio&amp;utm_medium=referral&amp;utm_campaign=iphone-duo-screenshots">View on Gumroad</a>
+          <p class="purchase-note">&euro;19 one-time. Windows. Requires Python and Pillow.</p>
+        </aside>
+      </div>
+      <footer class="guide-sources">
+        <h2>App Store Connect reference</h2>
+        <ul>
+          <li><a href="https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications">Apple screenshot specifications</a></li>
+        </ul>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>

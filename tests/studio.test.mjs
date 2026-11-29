@@ -45,7 +45,8 @@ const runtimeFiles = [
   'products/store-shot-preflight/index.html', 'products/saas-renewal-desk/index.html', 'products/invoice-review/index.html',
   'assets/merchant-center-guide.css',
   'guides/merchant-center-feed-migration/index.html', 'guides/merchant-center-feed-migration/current-feed.csv', 'guides/merchant-center-feed-migration/replacement-feed.csv',
-  'google8c2e9c4a971627c0.html',
+  'guides/iphone-duo-app-store-screenshots/index.html', 'guides/iphone-duo-app-store-screenshots/sample-screenshot-sets.zip',
+  'google8c2e9c4a971627c0.html', '5beb3e80778f4453a944669d318d18b0.txt',
   'robots.txt', 'assets/products.css', 'assets/website-release-gate-preview.png',
   'assets/payout-reconciliation-preview.png', 'assets/website-brief-comparison.png',
   'assets/catalog-cutover-preview.png', 'assets/caption-bench-preview.png', 'assets/bid-revision-preview.png',
@@ -171,6 +172,7 @@ test('build publishes only listed files and a sitemap for the canonical pages', 
       'https://samistudio.nl/products/saas-renewal-desk/',
       'https://samistudio.nl/products/invoice-review/',
       'https://samistudio.nl/guides/merchant-center-feed-migration/',
+      'https://samistudio.nl/guides/iphone-duo-app-store-screenshots/',
     ]);
     for (const path of runtimeFiles) {
       assert.deepEqual(await readFile(join(output, path)), await readFile(join(directory, path)), path);
@@ -251,4 +253,15 @@ test('the Merchant Center guide and Catalog Cutover lead visitors to each other'
   }
   const product = await text('products/catalog-cutover/index.html');
   assert.ok(product.includes('href="/' + path + '/"'));
+});
+
+test('the iPhone Duo guide offers a practice set and a path back to the paid tool', async () => {
+  const path = 'guides/iphone-duo-app-store-screenshots';
+  const guide = await text(path + '/index.html');
+  const product = await text('products/store-shot-preflight/index.html');
+  assert.ok(guide.includes('rel="canonical" href="https://samistudio.nl/' + path + '/"'));
+  assert.ok(product.includes('href="/' + path + '/"'));
+  assert.ok(guide.includes('href="/products/store-shot-preflight/"'));
+  assert.match(guide, /utm_source=samistudio&amp;utm_medium=referral&amp;utm_campaign=iphone-duo-screenshots/);
+  assert.ok(guide.includes('href="./sample-screenshot-sets.zip" download'));
 });
