@@ -208,7 +208,8 @@ test('local Vercel links are excluded from Git', async () => {
 
 test('the downloads catalog links to a canonical page for each paid download', async () => {
   const home = await text('index.html');
-  assert.doesNotMatch(home, /href="\/products\/"|class="studio-index"/);
+  assert.equal((home.match(/href="\/products\/"/g) ?? []).length, 1);
+  assert.match(home, /<a class="downloads-entry" href="\/products\/">Studio Downloads<\/a>/);
   const catalog = await text('products/index.html');
   assert.match(catalog, /<h1>Studio downloads<\/h1>/);
   assert.match(catalog, /rel="canonical" href="https:\/\/samistudio\.nl\/products\/"/);
