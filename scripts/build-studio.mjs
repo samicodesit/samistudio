@@ -11,6 +11,9 @@ const indexablePages = [
   '/products/catalog-cutover/',
   '/products/caption-bench/',
   '/products/bid-revision/',
+  '/products/store-shot-preflight/',
+  '/products/saas-renewal-desk/',
+  '/products/invoice-review/',
 ];
 const origin = 'https://samistudio.nl';
 
@@ -31,6 +34,7 @@ export const studioFiles = [
   'robots.txt', 'assets/products.css', 'assets/website-release-gate-preview.png',
   'assets/payout-reconciliation-preview.png', 'assets/website-brief-comparison.png',
   'assets/catalog-cutover-preview.png', 'assets/caption-bench-preview.png', 'assets/bid-revision-preview.png',
+  'assets/store-shot-preflight-preview.png', 'assets/saas-renewal-desk-preview.png', 'assets/invoice-review-preview.png',
   'favicon.svg', 'og-image.jpg', 'assets/studio.css', 'assets/studio.js',
   'assets/key-spring.mjs', 'assets/terminal-controls.mjs', 'assets/terminal-housing.webp',
   'assets/secret-terminal.mjs', 'assets/javascript-playground.mjs',

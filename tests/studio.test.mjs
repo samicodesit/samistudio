@@ -42,10 +42,12 @@ const runtimeFiles = [
   'index.html', 'products/index.html', 'products/website-client-handoff-kit/index.html',
   'products/reseller-profit-workbook/index.html', 'products/website-scope-review/index.html',
   'products/catalog-cutover/index.html', 'products/caption-bench/index.html', 'products/bid-revision/index.html',
+  'products/store-shot-preflight/index.html', 'products/saas-renewal-desk/index.html', 'products/invoice-review/index.html',
   'google8c2e9c4a971627c0.html',
   'robots.txt', 'assets/products.css', 'assets/website-release-gate-preview.png',
   'assets/payout-reconciliation-preview.png', 'assets/website-brief-comparison.png',
   'assets/catalog-cutover-preview.png', 'assets/caption-bench-preview.png', 'assets/bid-revision-preview.png',
+  'assets/store-shot-preflight-preview.png', 'assets/saas-renewal-desk-preview.png', 'assets/invoice-review-preview.png',
   'favicon.svg', 'og-image.jpg', 'assets/studio.css', 'assets/studio.js',
   'assets/key-spring.mjs', 'assets/terminal-controls.mjs', 'assets/terminal-housing.webp',
   'assets/secret-terminal.mjs', 'assets/javascript-playground.mjs',
@@ -154,6 +156,9 @@ test('build publishes only listed files and a sitemap for the canonical pages', 
       'https://samistudio.nl/products/catalog-cutover/',
       'https://samistudio.nl/products/caption-bench/',
       'https://samistudio.nl/products/bid-revision/',
+      'https://samistudio.nl/products/store-shot-preflight/',
+      'https://samistudio.nl/products/saas-renewal-desk/',
+      'https://samistudio.nl/products/invoice-review/',
     ]);
     for (const path of runtimeFiles) {
       assert.deepEqual(await readFile(join(output, path)), await readFile(join(directory, path)), path);
@@ -203,6 +208,9 @@ test('the downloads catalog links to a canonical page for each paid download', a
     ['catalog-cutover', 'Catalog Cutover'],
     ['caption-bench', 'Caption Bench'],
     ['bid-revision', 'Bid Revision'],
+    ['store-shot-preflight', 'Store Shot Preflight'],
+    ['saas-renewal-desk', 'SaaS Renewal Desk'],
+    ['invoice-review', 'Invoice Review'],
   ];
   for (const [slug, title] of paidDownloads) {
     assert.ok(catalog.includes('href="/products/' + slug + '/"'), slug);
