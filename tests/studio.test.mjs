@@ -232,7 +232,13 @@ test('the downloads catalog links to a canonical page for each paid download', a
     const html = await text('products/' + slug + '/index.html');
     assert.ok(html.includes('<h1>' + title + '</h1>'), slug);
     assert.ok(html.includes('rel="canonical" href="https://samistudio.nl/products/' + slug + '/"'), slug);
-    assert.ok(html.includes('href="https://samicode.gumroad.com/l/' + slug + '"'), slug);
+    const payment = html.match(/class="buy-link" href="([^"]+)"/)?.[1];
+    const destination = new URL(payment?.replaceAll('&amp;', '&'));
+    assert.equal(destination.origin, 'https://samicode.gumroad.com', slug);
+    assert.equal(destination.pathname, '/l/' + slug, slug);
+    assert.equal(destination.searchParams.get('utm_source'), 'samistudio', slug);
+    assert.equal(destination.searchParams.get('utm_medium'), 'referral', slug);
+    assert.equal(destination.searchParams.get('utm_campaign'), slug + '-product-page', slug);
     const icon = '/assets/product-icons/' + slug + '.webp';
     assert.ok(catalog.includes('src="' + icon + '"'), slug);
     assert.ok(html.includes('src="' + icon + '"'), slug);
