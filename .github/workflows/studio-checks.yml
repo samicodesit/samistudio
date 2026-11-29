@@ -4,6 +4,8 @@ on:
     branches: [main, chore/sync-live-studio-20260916]
     paths:
       - index.html
+      - products/**
+      - robots.txt
       - favicon.svg
       - og-image.jpg
       - assets/**
@@ -29,6 +31,8 @@ on:
     branches: [main]
     paths:
       - index.html
+      - products/**
+      - robots.txt
       - favicon.svg
       - og-image.jpg
       - assets/**
@@ -83,5 +87,5 @@ jobs:
           node --check assets/gallery-geometry.mjs
           node --check assets/gallery-loading.mjs
           node --check assets/gallery-navigation.mjs
-      - name: Build only the public homepage files
+      - name: Build the public studio site
         run: node scripts/build-studio.mjs

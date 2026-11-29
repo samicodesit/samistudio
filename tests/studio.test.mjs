@@ -39,7 +39,11 @@ const runtimeFiles = [
   'assets/terminal-volume/environment.mjs', 'assets/terminal-volume/studio-environment.bin.gz',
   'assets/terminal-volume/vendor/three.mjs', 'assets/terminal-volume/vendor/LICENSE-three.txt',
   'assets/terminal-viewport.mjs', 'assets/motion-preferences.mjs', 'motion-study.mjs', 'motion-study.css', 'entry-paths.mjs',
-  'index.html', 'favicon.svg', 'og-image.jpg', 'assets/studio.css', 'assets/studio.js',
+  'index.html', 'products/index.html', 'products/website-client-handoff-kit/index.html',
+  'products/reseller-profit-workbook/index.html', 'products/website-scope-review/index.html',
+  'robots.txt', 'assets/products.css', 'assets/website-release-gate-preview.png',
+  'assets/payout-reconciliation-preview.png', 'assets/website-brief-comparison.png',
+  'favicon.svg', 'og-image.jpg', 'assets/studio.css', 'assets/studio.js',
   'assets/key-spring.mjs', 'assets/terminal-controls.mjs', 'assets/terminal-housing.webp',
   'assets/secret-terminal.mjs', 'assets/javascript-playground.mjs',
   'assets/terminal-housing-mobile.webp', 'assets/terminal-keycaps.webp',
@@ -107,7 +111,7 @@ test('all runtime files exist and image formats are valid', async () => {
       assert.equal(bytes.subarray(8, 12).toString(), 'WEBP', path);
     } else if (path.endsWith('.jpg')) {
       assert.deepEqual([...bytes.subarray(0, 3)], [0xff, 0xd8, 0xff], path);
-    } else if (path !== 'index.html') {
+    } else if (!path.endsWith('.html')) {
       assert.doesNotMatch(bytes.toString(), /^\s*<!doctype html/i, path);
     }
   }
@@ -127,7 +131,7 @@ test('HTML, CSS and JavaScript relative asset references resolve locally', async
   }
 });
 
-test('build contains only current runtime files and preserves their bytes', async () => {
+test('build publishes only listed files and a sitemap for the canonical pages', async () => {
   const { buildStudio } = await import('../scripts/build-studio.mjs');
   const directory = await fixture();
   try {
@@ -135,7 +139,16 @@ test('build contains only current runtime files and preserves their bytes', asyn
     await writeFile(join(directory, 'doodle/private-source.ts'), 'must not be published');
     await writeFile(join(directory, '.env'), 'must not be published');
     const output = await buildStudio(directory);
-    assert.deepEqual(await walk(output), [...runtimeFiles].sort());
+    assert.deepEqual(await walk(output), [...runtimeFiles, 'sitemap.xml'].sort());
+    const sitemap = await readFile(join(output, 'sitemap.xml'), 'utf8');
+    const entries = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), match => match[1]);
+    assert.deepEqual(entries, [
+      'https://samistudio.nl/',
+      'https://samistudio.nl/products/',
+      'https://samistudio.nl/products/website-client-handoff-kit/',
+      'https://samistudio.nl/products/reseller-profit-workbook/',
+      'https://samistudio.nl/products/website-scope-review/',
+    ]);
     for (const path of runtimeFiles) {
       assert.deepEqual(await readFile(join(output, path)), await readFile(join(directory, path)), path);
     }
@@ -168,4 +181,26 @@ test('Vercel builds the static site rather than serving the repository', async (
 
 test('local Vercel links are excluded from Git', async () => {
   assert.match(await text('.gitignore'), /^\.vercel\/$/m);
+});
+
+test('the downloads catalog links to a canonical page for each paid download', async () => {
+  const home = await text('index.html');
+  assert.doesNotMatch(home, /href="\/products\/"|class="studio-index"/);
+  const catalog = await text('products/index.html');
+  assert.match(catalog, /<h1>Studio downloads<\/h1>/);
+  assert.match(catalog, /rel="canonical" href="https:\/\/samistudio\.nl\/products\/"/);
+
+  const paidDownloads = [
+    ['website-client-handoff-kit', 'Website Client Handoff Kit'],
+    ['reseller-profit-workbook', 'Reseller Profit Workbook for Excel'],
+    ['website-scope-review', 'Website Scope Review for Claude'],
+  ];
+  for (const [slug, title] of paidDownloads) {
+    assert.ok(catalog.includes('href="/products/' + slug + '/"'), slug);
+    const html = await text('products/' + slug + '/index.html');
+    assert.ok(html.includes('<h1>' + title + '</h1>'), slug);
+    assert.ok(html.includes('rel="canonical" href="https://samistudio.nl/products/' + slug + '/"'), slug);
+    assert.ok(html.includes('href="https://samicode.gumroad.com/l/' + slug + '"'), slug);
+  }
+  assert.match(await text('robots.txt'), /^Sitemap: https:\/\/samistudio\.nl\/sitemap\.xml$/m);
 });

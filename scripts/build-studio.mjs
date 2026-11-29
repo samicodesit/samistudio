@@ -1,8 +1,17 @@
-import { cp, mkdir, readFile, rm, stat } from 'node:fs/promises';
+import { cp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Explicitly publish the current homepage only, never repository or Doodle sources.
+const indexablePages = [
+  '/',
+  '/products/',
+  '/products/website-client-handoff-kit/',
+  '/products/reseller-profit-workbook/',
+  '/products/website-scope-review/',
+];
+const origin = 'https://samistudio.nl';
+
+// Publish only the explicitly listed site files.
 export const studioFiles = [
   'assets/contact-terminal.mjs','assets/contact-terminal.css','assets/contact-screen-frame.png',
   'assets/terminal-inner-board.webp','assets/terminal-inner-shell.webp',
@@ -14,7 +23,10 @@ export const studioFiles = [
   'assets/terminal-volume/environment.mjs', 'assets/terminal-volume/studio-environment.bin.gz',
   'assets/terminal-volume/vendor/three.mjs', 'assets/terminal-volume/vendor/LICENSE-three.txt',
   'assets/terminal-viewport.mjs', 'assets/motion-preferences.mjs', 'motion-study.mjs', 'motion-study.css', 'entry-paths.mjs',
-  'index.html', 'favicon.svg', 'og-image.jpg', 'assets/studio.css', 'assets/studio.js',
+  ...indexablePages.map(path => `${path.slice(1)}index.html`),
+  'robots.txt', 'assets/products.css', 'assets/website-release-gate-preview.png',
+  'assets/payout-reconciliation-preview.png', 'assets/website-brief-comparison.png',
+  'favicon.svg', 'og-image.jpg', 'assets/studio.css', 'assets/studio.js',
   'assets/key-spring.mjs', 'assets/terminal-controls.mjs', 'assets/terminal-housing.webp',
   'assets/secret-terminal.mjs', 'assets/javascript-playground.mjs',
   'assets/terminal-housing-mobile.webp', 'assets/terminal-keycaps.webp',
@@ -54,13 +66,16 @@ export async function buildStudio(root = fileURLToPath(new URL('../', import.met
     await mkdir(dirname(target), { recursive: true });
     await cp(join(root, path), target);
   }
+  const entries = indexablePages.map(path => `  <url><loc>${origin}${path}</loc></url>`).join('\n');
+  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`;
+  await writeFile(join(output, 'sitemap.xml'), sitemap);
   return output;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     const output = await buildStudio();
-    console.log(`Built ${studioFiles.length} studio files in ${output}`);
+    console.log(`Built ${studioFiles.length + 1} studio files in ${output}`);
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;
