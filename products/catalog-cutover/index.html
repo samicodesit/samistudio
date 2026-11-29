@@ -24,36 +24,43 @@
   <main class="page-width detail">
     <div class="detail-hero">
       <div class="detail-copy">
-        <h1>Catalog Cutover</h1>
+        <div class="product-heading">
+          <img class="product-icon detail-icon" src="/assets/product-icons/catalog-cutover.webp" width="160" height="160" alt="">
+          <h1>Catalog Cutover</h1>
+        </div>
         <p class="intro">Compare two Google Merchant Center feeds before switching. Review possible ID replacements and lost campaign or shipping labels, then export a plan the feed owner can apply.</p>
         <a class="buy-link" href="https://samicode.gumroad.com/l/catalog-cutover">Buy on Gumroad</a>
         <p class="purchase-note">&euro;29 one-time. Runs locally in Chrome or Edge.</p>
       </div>
-      <section class="example" aria-labelledby="example-title">
+      <figure class="product-preview">
+        <a class="preview-link" href="/assets/catalog-cutover-preview.png" aria-label="View full-size preview for Catalog Cutover">
+          <img fetchpriority="high" src="/assets/catalog-cutover-preview.png" width="1280" height="720" alt="Catalog Cutover review with an example pair of Merchant Center feeds and the findings below.">
+          <span class="preview-caption"><span>View full size <span aria-hidden="true">&#8599;</span></span></span>
+        </a>
+      </figure>
+    </div>
+    <div class="detail-support">
+  <section class="example" aria-labelledby="example-title">
         <p class="format">Merchant Center CSV and TSV</p>
         <h2 id="example-title">Spot changed product IDs</h2>
         <dl class="example-rows">
           <div><dt>Match evidence</dt><dd>The same GTIN in both files points to a possible ID replacement.</dd></div>
           <div><dt>Review decision</dt><dd>Approve the specific mapping to include it in the ID plan.</dd></div>
         </dl>
-        <a class="example-link" href="/assets/catalog-cutover-preview.png">Open the screenshot <span aria-hidden="true">&#8599;</span></a>
+      </section>
+      <section class="contents" aria-labelledby="contents-title">
+        <div>
+          <h2 id="contents-title">What you get</h2>
+          <p>Download the app ZIP with a worked sample. Extract the folder and open index.html.</p>
+          <p>Apply changes in your feed platform after confirming the matches.</p>
+        </div>
+        <dl class="contents-list">
+          <div><dt>Compare two exports</dt><dd>Read CSV or TSV feeds from the same market and language.</dd></div>
+          <div><dt>Trace each finding</dt><dd>See the original file and line for probable ID matches and label differences.</dd></div>
+          <div><dt>Export the review</dt><dd>Download either the selected ID plan or the full findings as CSV.</dd></div>
+        </dl>
       </section>
     </div>
-    <section class="contents" aria-labelledby="contents-title">
-      <div>
-        <h2 id="contents-title">What you get</h2>
-        <p>Download the app ZIP with a worked sample. Extract the folder and open index.html.</p>
-        <p>Apply changes in your feed platform after confirming the matches.</p>
-      </div>
-      <dl class="contents-list">
-        <div><dt>Compare two exports</dt><dd>Read CSV or TSV feeds from the same market and language.</dd></div>
-        <div><dt>Trace each finding</dt><dd>See the original file and line for probable ID matches and label differences.</dd></div>
-        <div><dt>Export the review</dt><dd>Download either the selected ID plan or the full findings as CSV.</dd></div>
-      </dl>
-    </section>
-    <figure class="product-preview">
-      <img src="/assets/catalog-cutover-preview.png" width="1280" height="720" loading="lazy" alt="Catalog Cutover review with an example pair of Merchant Center feeds and the findings below.">
-    </figure>
   </main>
 </body>
 </html>

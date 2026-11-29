@@ -48,6 +48,15 @@ const runtimeFiles = [
   'assets/payout-reconciliation-preview.png', 'assets/website-brief-comparison.png',
   'assets/catalog-cutover-preview.png', 'assets/caption-bench-preview.png', 'assets/bid-revision-preview.png',
   'assets/store-shot-preflight-preview.png', 'assets/saas-renewal-desk-preview.png', 'assets/invoice-review-preview.png',
+  'assets/product-icons/website-client-handoff-kit.webp',
+  'assets/product-icons/reseller-profit-workbook.webp',
+  'assets/product-icons/website-scope-review.webp',
+  'assets/product-icons/catalog-cutover.webp',
+  'assets/product-icons/caption-bench.webp',
+  'assets/product-icons/bid-revision.webp',
+  'assets/product-icons/store-shot-preflight.webp',
+  'assets/product-icons/saas-renewal-desk.webp',
+  'assets/product-icons/invoice-review.webp',
   'favicon.svg', 'og-image.jpg', 'assets/studio.css', 'assets/studio.js',
   'assets/key-spring.mjs', 'assets/terminal-controls.mjs', 'assets/terminal-housing.webp',
   'assets/secret-terminal.mjs', 'assets/javascript-playground.mjs',
@@ -218,6 +227,11 @@ test('the downloads catalog links to a canonical page for each paid download', a
     assert.ok(html.includes('<h1>' + title + '</h1>'), slug);
     assert.ok(html.includes('rel="canonical" href="https://samistudio.nl/products/' + slug + '/"'), slug);
     assert.ok(html.includes('href="https://samicode.gumroad.com/l/' + slug + '"'), slug);
+    const icon = '/assets/product-icons/' + slug + '.webp';
+    assert.ok(catalog.includes('src="' + icon + '"'), slug);
+    assert.ok(html.includes('src="' + icon + '"'), slug);
+    const hero = html.split('class="detail-hero"')[1].split('class="detail-support"')[0];
+    assert.match(hero, /class="product-preview"[\s\S]*class="preview-link"[\s\S]*<img fetchpriority="high"/, slug);
   }
   assert.match(await text('robots.txt'), /^Sitemap: https:\/\/samistudio\.nl\/sitemap\.xml$/m);
 });
