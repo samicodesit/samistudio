@@ -237,8 +237,9 @@ test('the downloads catalog links to a canonical page for each paid download', a
     const payment = html.match(/class="buy-link" href="([^"]+)"/)?.[1];
     const destination = new URL(payment?.replaceAll('&amp;', '&'));
     const browserEdition = slug === 'store-shot-preflight';
-    assert.equal(destination.origin, browserEdition ? 'https://mests.itch.io' : 'https://samicode.gumroad.com', slug);
-    assert.equal(destination.pathname, (browserEdition ? '/' : '/l/') + slug, slug);
+    const itchCheckout = browserEdition || slug === 'caption-bench';
+    assert.equal(destination.origin, itchCheckout ? 'https://mests.itch.io' : 'https://samicode.gumroad.com', slug);
+    assert.equal(destination.pathname, (itchCheckout ? '/' : '/l/') + slug, slug);
     if (browserEdition) {
       assert.match(html, /Get the browser edition/);
       assert.match(html, /store-shot-preflight-browser-preview\.png/);
