@@ -51,6 +51,7 @@ const runtimeFiles = [
   'robots.txt', 'assets/products.css', 'assets/website-release-gate-preview.png',
   'assets/payout-reconciliation-preview.png', 'assets/website-brief-comparison.png',
   'assets/catalog-cutover-preview.png', 'assets/caption-bench-preview.png', 'assets/bid-revision-preview.png',
+  'products/caption-bench/sample-repair.mjs',
   'assets/store-shot-preflight-browser-preview.png',
   'assets/store-shot-preflight-preview.png', 'assets/saas-renewal-desk-preview.png', 'assets/invoice-review-preview.png',
   'assets/product-icons/website-client-handoff-kit.webp',
@@ -255,6 +256,18 @@ test('the downloads catalog links to a canonical page for each paid download', a
     assert.match(hero, /class="product-preview"[\s\S]*class="preview-link"[\s\S]*<img fetchpriority="high"/, slug);
   }
   assert.match(await text('robots.txt'), /^Sitemap: https:\/\/samistudio\.nl\/sitemap\.xml$/m);
+});
+
+test('Caption Bench publishes only a fixed sample alongside the paid download', async () => {
+  const html = await text('products/caption-bench/index.html');
+  const sample = html.match(/<section class="example caption-sample"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(sample, 'missing interactive sample');
+  assert.match(sample, /00:00:08,350/);
+  assert.match(sample, /00:00:08,100/);
+  assert.match(sample, /<button[^>]*type="button"[^>]*>Use this change<\/button>/);
+  assert.doesNotMatch(sample, /<input|<textarea|<form|\sdownload\b/i);
+  assert.match(html, /type="module" src="\.\/sample-repair\.mjs"/);
+  assert.ok(runtimeFiles.includes('products/caption-bench/sample-repair.mjs'));
 });
 
 test('the Merchant Center guide and Catalog Cutover lead visitors to each other', async () => {

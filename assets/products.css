@@ -107,6 +107,44 @@ h2 { font-size: clamp(1.7rem, 3vw, 2.5rem); line-height: 1.1; letter-spacing: -.
 .example-rows > div { padding-block: .78rem; border-bottom: 1px solid #b4c7bb; }
 .example-rows dt, .contents-list dt { font-weight: 700; }
 .example-rows dd { margin-top: .35rem; font-size: .9rem; }
+.caption-sample-track {
+  display: grid;
+  gap: .55rem;
+  margin-block: 1rem;
+  padding: .8rem;
+  border-radius: .28rem;
+  background: #181c30;
+  color: #e7e4fb;
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+}
+.caption-sample-track > div { display: grid; grid-template-columns: 1.4rem minmax(0, 1fr); align-items: center; gap: .45rem; }
+.caption-sample-bar { position: relative; height: .8rem; border-radius: .13rem; }
+.caption-sample-first { width: 50%; background: #a797f2; }
+.caption-sample-first i { position: absolute; inset: 0 0 0 88%; border-radius: 0 .13rem .13rem 0; background: #f7ad99; }
+.caption-sample-next { margin-inline-start: 44.2%; background: #596b95; }
+.caption-sample-used .caption-sample-first { width: 44.2%; background: #76d1b3; }
+.caption-sample-used .caption-sample-first i { display: none; }
+.caption-sample-cues > div { padding-block: .55rem; border-top: 1px solid #b4c7bb; }
+.caption-sample-cues dt { font-size: .85rem; font-weight: 700; }
+.caption-sample-cues dt span { margin-inline-start: .3rem; font-weight: 500; }
+.caption-sample-cues dd { margin-top: .18rem; font-size: .8rem; color: #395648; }
+.caption-sample-cues code { color: #20382c; font-variant-numeric: tabular-nums; }
+.caption-sample-status { margin-top: .55rem; font-size: .85rem; }
+.caption-sample-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem .85rem; margin-top: .8rem; }
+.caption-sample-actions a { font-size: .85rem; }
+.caption-sample-button {
+  padding: .55rem .8rem;
+  border: 1px solid #284e3b;
+  border-radius: .25rem;
+  background: #284e3b;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+.caption-sample-button:hover { background: #37644d; }
+.caption-sample-button:focus-visible { outline: 2px solid #244735; outline-offset: 3px; }
 .status { display: inline-block; min-width: 3.35rem; padding: .1rem .3rem; margin-right: .3rem; text-align: center; border-radius: .2rem; font-size: .73rem; }
 .status-go { background: #d0e4d6; color: #1d543c; }
 .status-hold { background: #f3dfdf; color: #6c2330; }

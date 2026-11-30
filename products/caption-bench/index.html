@@ -14,6 +14,7 @@
   <meta property="og:image:alt" content="Caption Bench cue list and the before-and-after timing preview for an overlapping subtitle.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/products.css">
+  <script type="module" src="./sample-repair.mjs"></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Product", "name": "Caption Bench", "image": ["https://samistudio.nl/assets/caption-bench-preview.png"], "description": "Check SRT and WebVTT for overlapping subtitles and reading-speed issues. Preview individual timing fixes and export the caption edits you approve.", "offers": {"@type": "Offer", "name": "Gumroad purchase", "url": "https://samicode.gumroad.com/l/caption-bench", "price": "15", "priceCurrency": "EUR", "availability": "https://schema.org/InStock"}}</script>
 </head>
 <body>
@@ -40,13 +41,21 @@
       </figure>
     </div>
     <div class="detail-support">
-  <section class="example" aria-labelledby="example-title">
-        <p class="format">SRT and WebVTT</p>
-        <h2 id="example-title">Trim a 250 ms overlap</h2>
-        <dl class="example-rows">
-          <div><dt>Original cue</dt><dd>The caption ends at 00:08.350. The next cue starts at 00:08.100.</dd></div>
-          <div><dt>Proposed fix</dt><dd>End at 00:08.100 and review the new reading speed before export.</dd></div>
+      <section class="example caption-sample" id="sample-repair" aria-labelledby="example-title">
+        <h2 id="example-title">Try a 250 ms repair</h2>
+        <div class="caption-sample-track" aria-hidden="true">
+          <div><span>03</span><span class="caption-sample-bar caption-sample-first"><i></i></span></div>
+          <div><span>04</span><span class="caption-sample-bar caption-sample-next"></span></div>
+        </div>
+        <dl class="caption-sample-cues">
+          <div><dt>03 <span>Some cues run into the next.</span></dt><dd>Ends <code id="sample-cue-end">00:00:08,350</code></dd></div>
+          <div><dt>04 <span>This line starts a little too early.</span></dt><dd>Starts <code>00:00:08,100</code></dd></div>
         </dl>
+        <p class="caption-sample-status" id="sample-status" role="status">Cue 03 overlaps cue 04 by 250 ms.</p>
+        <div class="caption-sample-actions">
+          <button class="caption-sample-button" id="sample-use" type="button" hidden>Use this change</button>
+          <a href="https://mests.itch.io/caption-bench?utm_source=samistudio&amp;utm_medium=referral&amp;utm_campaign=caption-bench-sample">Get the full app</a>
+        </div>
       </section>
       <section class="contents" aria-labelledby="contents-title">
         <div>
