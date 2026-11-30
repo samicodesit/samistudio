@@ -51,6 +51,7 @@ const runtimeFiles = [
   'robots.txt', 'assets/products.css', 'assets/website-release-gate-preview.png',
   'assets/payout-reconciliation-preview.png', 'assets/website-brief-comparison.png',
   'assets/catalog-cutover-preview.png', 'assets/caption-bench-preview.png', 'assets/bid-revision-preview.png',
+  'assets/store-shot-preflight-browser-preview.png',
   'assets/store-shot-preflight-preview.png', 'assets/saas-renewal-desk-preview.png', 'assets/invoice-review-preview.png',
   'assets/product-icons/website-client-handoff-kit.webp',
   'assets/product-icons/reseller-profit-workbook.webp',
@@ -235,8 +236,14 @@ test('the downloads catalog links to a canonical page for each paid download', a
     assert.ok(html.includes('rel="canonical" href="https://samistudio.nl/products/' + slug + '/"'), slug);
     const payment = html.match(/class="buy-link" href="([^"]+)"/)?.[1];
     const destination = new URL(payment?.replaceAll('&amp;', '&'));
-    assert.equal(destination.origin, 'https://samicode.gumroad.com', slug);
-    assert.equal(destination.pathname, '/l/' + slug, slug);
+    const browserEdition = slug === 'store-shot-preflight';
+    assert.equal(destination.origin, browserEdition ? 'https://mests.itch.io' : 'https://samicode.gumroad.com', slug);
+    assert.equal(destination.pathname, (browserEdition ? '/' : '/l/') + slug, slug);
+    if (browserEdition) {
+      assert.match(html, /Get the browser edition/);
+      assert.match(html, /store-shot-preflight-browser-preview\.png/);
+      assert.match(html, /https:\/\/samicode\.gumroad\.com\/l\/store-shot-preflight/);
+    }
     assert.equal(destination.searchParams.get('utm_source'), 'samistudio', slug);
     assert.equal(destination.searchParams.get('utm_medium'), 'referral', slug);
     assert.equal(destination.searchParams.get('utm_campaign'), slug + '-product-page', slug);
