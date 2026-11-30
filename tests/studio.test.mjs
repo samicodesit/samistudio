@@ -278,6 +278,7 @@ test('the iPhone Duo guide publishes a local single-image checker and an itch.io
   assert.match(guide, /<script type="module" src="\.\/screenshot-checker\.mjs"><\/script>/);
   assert.match(guide, /<input\b[^>]*id="screenshot-file"[^>]*type="file"/);
   assert.match(guide, /https:\/\/mests\.itch\.io\/store-shot-preflight\?utm_source=samistudio&amp;utm_medium=referral&amp;utm_campaign=iphone-duo-checker/);
+  assert.match(guide, /class="checker-batch"[^>]*>[^<]*<a[^>]*>See the current price on itch\.io<\/a>/);
 });
 
 function examplePng(width, height, colorType, transparentPalette = false) {
