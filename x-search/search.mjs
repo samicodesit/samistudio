@@ -83,14 +83,14 @@ function refreshQuery(preset) {
 
 function updateEditorViewport() {
   if (!dialog.open || !viewport) return;
-  dialog.style.setProperty('--visible-top', `${viewport.offsetTop}px`);
+  const bottom = Math.max(0, document.documentElement.clientHeight - viewport.offsetTop - viewport.height);
+  dialog.style.setProperty('--visible-bottom', `${bottom}px`);
   dialog.style.setProperty('--visible-height', `${viewport.height}px`);
 }
 
 function setEditorNote() {
-  editorNote.textContent = editorPreset.community
-    ? 'Paste into Search Community on X.'
-    : 'Edits stay in this tab.';
+  editorNote.textContent = editorPreset.community ? 'Paste into Search Community on X.' : '';
+  editorNote.hidden = !editorPreset.community;
 }
 
 function openEditor(preset, opener) {
@@ -112,6 +112,7 @@ function openEditor(preset, opener) {
   setEditorNote();
   dialog.showModal();
   updateEditorViewport();
+  if (document.activeElement !== editorTitle) editorTitle.focus({ preventScroll: true });
 }
 
 async function copyEditedQuery() {
@@ -127,6 +128,7 @@ async function copyEditedQuery() {
     queryText.focus({ preventScroll: true });
     queryText.setSelectionRange(0, queryText.value.length);
     editorNote.textContent = 'Query selected. Copy it manually.';
+    editorNote.hidden = false;
     copyStatus.textContent = editorNote.textContent;
     return;
   }
@@ -315,6 +317,7 @@ resetQuery.addEventListener('click', () => {
   resetQuery.setAttribute('aria-disabled', 'true');
   refreshQuery(editorPreset);
   setEditorNote();
+  editorTitle.focus({ preventScroll: true });
 });
 dialog.addEventListener('pointerdown', event => { pressedBackdrop = event.target === dialog; });
 dialog.addEventListener('click', event => {
