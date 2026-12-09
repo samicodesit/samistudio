@@ -42,7 +42,7 @@
       </nav>
       <h1>X Search</h1>
       <p>Find your people</p>
-      <button class="alchemy-trigger" type="button" aria-label="Mix topics in Alchemy" aria-haspopup="dialog" aria-controls="alchemy-dialog" title="Alchemy">
+      <button class="alchemy-trigger" type="button" hidden aria-label="Mix topics in Alchemy" aria-haspopup="dialog" aria-controls="alchemy-dialog" title="Alchemy">
         <canvas class="alchemy-icon" width="270" height="270" aria-hidden="true"></canvas>
         <span class="alchemy-label">Mix topics</span>
       </button>
@@ -161,9 +161,9 @@
         <p class="sr-only" id="alchemy-intro">Mix topics into an X search.</p>
       </header>
 
-      <div class="lab-body">
-        <div class="lab-sentence" role="group" aria-label="Build your search">
-          <div class="lab-line">
+      <div class="lab-controls">
+        <div class="lab-toolbar">
+          <div class="lab-intent">
             <span>Find</span>
             <span class="picker lab-word">
               <label class="sr-only" for="alchemy-mode">Search for</label>
@@ -173,61 +173,51 @@
               </select>
             </span>
           </div>
-          <div class="lab-line lab-topic-line">
-            <span class="lab-preposition">for</span>
-            <span class="lab-first-topic"></span>
-            <span class="picker lab-word lab-join" hidden>
-              <label class="sr-only" for="alchemy-match">Match topics</label>
-              <select id="alchemy-match">
-                <option value="any">or</option>
-                <option value="all">and</option>
-              </select>
-            </span>
-            <span class="lab-more-topics"></span>
-            <button type="button" class="lab-insert" aria-label="Type a topic">
-              <span class="lab-placeholder">your topics</span>
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg>
-            </button>
-          </div>
+          <fieldset class="lab-dates">
+            <legend class="sr-only">Search dates</legend>
+            <label><input type="radio" name="alchemy-range" value="0"><span>Today</span></label>
+            <label><input type="radio" name="alchemy-range" value="6" checked><span>7 days</span></label>
+          </fieldset>
         </div>
-
-        <div class="lab-topics">
-          <div class="lab-topic-bar">
-            <h3 id="alchemy-topics-heading">Add a topic</h3>
-            <button type="button" class="lab-clear" aria-label="Clear topics" disabled>Clear</button>
-          </div>
-          <div class="lab-chips" role="group" aria-labelledby="alchemy-topics-heading"></div>
-          <label class="sr-only" for="alchemy-topic">Add a topic</label>
-          <div class="lab-input">
-            <input id="alchemy-topic" type="text" maxlength="60" placeholder="Type a topic…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
-            <button type="button" class="lab-add" aria-label="Add topic" disabled>
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg>
-            </button>
-          </div>
+        <label class="sr-only" for="alchemy-topic">Add a topic</label>
+        <div class="lab-input">
+          <input id="alchemy-topic" type="text" maxlength="60" placeholder="Add a topic&hellip;" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+          <button type="button" class="lab-add" aria-label="Add topic" disabled>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg>
+          </button>
         </div>
-      </div>
-
-      <div id="alchemy-preview" class="lab-query" inert>
-        <div class="lab-query-inner">
-          <label class="sr-only" for="alchemy-query">Generated query</label>
-          <textarea id="alchemy-query" readonly rows="3" placeholder="Pick a topic to build a query."></textarea>
-        </div>
-      </div>
-      <footer class="lab-footer">
         <div class="lab-feedback" role="status"></div>
-        <span class="picker lab-period">
-          <label class="sr-only" for="alchemy-range">Search dates</label>
-          <select id="alchemy-range">
-            <option value="0">Today</option>
-            <option value="6" selected>7 days</option>
-          </select>
-        </span>
-        <button type="button" class="quiet-action lab-view" aria-controls="alchemy-preview" aria-expanded="false" disabled>View query</button>
-        <button type="button" class="quiet-action lab-copy" aria-label="Copy query" disabled>Copy</button>
-        <a class="open-x lab-open" target="_blank" rel="noopener noreferrer" aria-disabled="true" tabindex="-1">Open in X
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M7 5h8v8"/></svg>
-        </a>
-      </footer>
+      </div>
+
+      <div class="lab-body">
+        <section class="lab-selection" aria-labelledby="alchemy-topics-heading" hidden>
+          <div class="lab-topic-bar">
+            <h3 id="alchemy-topics-heading">Topics</h3>
+            <button type="button" class="lab-clear" aria-label="Clear topics">Clear</button>
+          </div>
+          <div class="lab-expression"></div>
+        </section>
+        <section class="lab-suggestions" aria-labelledby="alchemy-suggestions-heading">
+          <h3 id="alchemy-suggestions-heading">Suggestions</h3>
+          <div class="lab-chips"></div>
+        </section>
+      </div>
+
+      <div class="lab-actions">
+        <div id="alchemy-preview" class="lab-query" inert>
+          <div class="lab-query-inner">
+            <label class="sr-only" for="alchemy-query">Generated query</label>
+            <textarea id="alchemy-query" readonly rows="3" placeholder="Pick a topic to build a query."></textarea>
+          </div>
+        </div>
+        <footer class="lab-footer">
+          <button type="button" class="quiet-action lab-view" aria-controls="alchemy-preview" aria-expanded="false" disabled>View query</button>
+          <button type="button" class="quiet-action lab-copy" aria-label="Copy query" disabled>Copy</button>
+          <a class="open-x lab-open" target="_blank" rel="noopener noreferrer" aria-disabled="true" tabindex="-1">Open in X
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M7 5h8v8"/></svg>
+          </a>
+        </footer>
+      </div>
     </div>
     <canvas class="alchemy-dust" aria-hidden="true" hidden></canvas>
   </dialog>

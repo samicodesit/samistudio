@@ -362,6 +362,15 @@ test('the iPhone Duo guide answers the wrong-dimensions error and leads to the c
   assert.match(answer, /<a href="#screenshot-checker">Check the file in your browser<\/a>/);
 });
 
+test('Alchemy mixes independently chosen connectors as required groups of alternatives', () => {
+  const topics = [['SwiftUI', 'iOS developer'], ['game dev'], ['product design'], ['writing']];
+  assert.equal(mixAlchemyTopics(topics, ['and', 'or', 'and'], false),
+    '(SwiftUI OR "iOS developer") ("game dev" OR "product design") writing');
+  assert.equal(mixAlchemyTopics(topics, ['or', 'and', 'or'], true),
+    peerInvites + ' (SwiftUI OR "iOS developer" OR "game dev") ("product design" OR writing)');
+});
+
+
 test('Alchemy preserves topic groups and adds invitation terms only for connection searches', () => {
   const topics = [['SwiftUI', 'iOS developer'], ['game dev', '#indiegamedev']];
   assert.equal(mixAlchemyTopics(topics, 'any', true),

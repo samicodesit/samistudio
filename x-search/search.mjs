@@ -90,7 +90,10 @@ function refreshQuery(preset) {
 function updateDialogViewport() {
   const activeDialog = document.querySelector('.query-dialog[open]');
   if (!activeDialog || !viewport) return;
-  const bottom = Math.max(0, document.documentElement.clientHeight - viewport.offsetTop - viewport.height);
+  const covered = document.documentElement.clientHeight - viewport.height;
+  const bottom = Math.max(0, covered - viewport.offsetTop);
+  if (activeDialog.classList.contains('alchemy-dialog')) activeDialog.toggleAttribute('data-keyboard', covered > 100);
+  activeDialog.style.setProperty('--visible-top', Math.max(0, viewport.offsetTop) + 'px');
   activeDialog.style.setProperty('--visible-bottom', bottom + 'px');
   activeDialog.style.setProperty('--visible-height', viewport.height + 'px');
 }
@@ -397,8 +400,11 @@ const syncRange = mountPicker(range);
 previousKeyword = filter.value;
 updateList();
 controls.hidden = false;
-mountAlchemyIcon(document.querySelector('.alchemy-icon'));
-const alchemy = document.querySelector('#alchemy-dialog');
-mountAlchemyIcon(alchemy.querySelector('.lab-flask'));
-mountAlchemySearch(alchemy, originalQuery, setOpenQuery);
-mountAlchemyDialog(alchemy, document.querySelector('.alchemy-trigger'), updateDialogViewport);
+const alchemyTrigger = document.querySelector('.alchemy-trigger');
+if (!alchemyTrigger.hidden) {
+  const alchemy = document.querySelector('#alchemy-dialog');
+  mountAlchemyIcon(alchemyTrigger.querySelector('.alchemy-icon'));
+  mountAlchemyIcon(alchemy.querySelector('.lab-flask'));
+  mountAlchemySearch(alchemy, originalQuery, setOpenQuery);
+  mountAlchemyDialog(alchemy, alchemyTrigger, updateDialogViewport);
+}
