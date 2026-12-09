@@ -50,7 +50,7 @@ test('expanded rows expose one signup, project contact, stream and tip controls'
   assert.match(html, /Christmas market tech stream/);
   assert.match(html, /Netherlands · <time/);
   assert.match(html, /href="https:\/\/kick\.com\/" aria-label="Open Kick"/);
-  assert.ok(html.includes('datetime="2026-12-19T19:00:00+01:00"'));
+  assert.ok(html.includes('datetime="2026-12-12T19:00:00+01:00">Sat 12 Dec · 19:00 CET</time>'));
   assert.match(html, /type="range" min="0" max="3"/);
   assert.match(html, /a Claude subscription/);
   assert.match(html, /€100/);

@@ -219,6 +219,7 @@ body:has(.directory[data-enhanced]) { align-items: start; }
 .trigger:focus-visible { outline-offset: -2px; }
 .glyph {
   width: 100%;
+  scale: 1.25;
   height: auto;
   overflow: visible;
   color: #f2f6f7;
