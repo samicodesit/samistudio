@@ -5,6 +5,9 @@ on:
     paths:
       - index.html
       - products/**
+      - links/**
+      - tests/links.test.mjs
+      - scripts/preview-studio.mjs
       - robots.txt
       - favicon.svg
       - og-image.jpg
@@ -32,6 +35,9 @@ on:
     paths:
       - index.html
       - products/**
+      - links/**
+      - tests/links.test.mjs
+      - scripts/preview-studio.mjs
       - robots.txt
       - favicon.svg
       - og-image.jpg

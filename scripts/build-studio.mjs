@@ -32,6 +32,7 @@ export const studioFiles = [
   'assets/terminal-volume/vendor/three.mjs', 'assets/terminal-volume/vendor/LICENSE-three.txt',
   'assets/terminal-viewport.mjs', 'assets/motion-preferences.mjs', 'motion-study.mjs', 'motion-study.css', 'entry-paths.mjs',
   ...indexablePages.map(path => `${path.slice(1)}index.html`),
+  'links/index.html', 'links/links.css', 'links/links.mjs', 'links/motion.mjs', 'links/pixel-icons.mjs', 'links/ambient.mjs',
   'assets/merchant-center-guide.css',
   'guides/merchant-center-feed-migration/current-feed.csv', 'guides/merchant-center-feed-migration/replacement-feed.csv',
   'guides/iphone-duo-app-store-screenshots/sample-screenshot-sets.zip',

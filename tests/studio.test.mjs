@@ -18,6 +18,7 @@ import './terminal-volume-calibration.test.mjs';
 import './gallery-startup.test.mjs';
 import './gallery-navigation.test.mjs';
 import './og-image.test.mjs';
+import './links.test.mjs';
 import './gallery.test.mjs';
 import './gallery-loading.test.mjs';
 import assert from 'node:assert/strict';
@@ -43,6 +44,7 @@ const runtimeFiles = [
   'products/reseller-profit-workbook/index.html', 'products/website-scope-review/index.html',
   'products/catalog-cutover/index.html', 'products/caption-bench/index.html', 'products/bid-revision/index.html',
   'products/store-shot-preflight/index.html', 'products/saas-renewal-desk/index.html', 'products/invoice-review/index.html',
+  'links/index.html', 'links/links.css', 'links/links.mjs', 'links/motion.mjs', 'links/pixel-icons.mjs', 'links/ambient.mjs',
   'assets/merchant-center-guide.css',
   'guides/merchant-center-feed-migration/index.html', 'guides/merchant-center-feed-migration/current-feed.csv', 'guides/merchant-center-feed-migration/replacement-feed.csv',
   'guides/iphone-duo-app-store-screenshots/index.html', 'guides/iphone-duo-app-store-screenshots/sample-screenshot-sets.zip',

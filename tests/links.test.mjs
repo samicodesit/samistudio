@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import { studioFiles } from '../scripts/build-studio.mjs';
+
+const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
+
+test('links page and its runtime are included in the explicit studio build', async () => {
+  for (const file of ['links/index.html', 'links/links.css', 'links/links.mjs', 'links/motion.mjs', 'links/pixel-icons.mjs', 'links/ambient.mjs']) {
+    assert.ok(studioFiles.includes(file), file);
+    assert.ok((await read(file)).length > 0, file);
+  }
+  const html = await read('links/index.html');
+  assert.match(html, /rel="canonical" href="https:\/\/samistudio\.nl\/links\/"/);
+  assert.deepEqual([...html.matchAll(/data-row="([^"]+)"/g)].map(([, row]) => row), ['growth', 'build', 'stream', 'coffee']);
+  assert.match(html, /How I went from 16 to 10k <span class="title-tail">in 2 months<\/span>/);
+  assert.doesNotMatch(html, /href="#"|javascript:/);
+});
+
+test('drawers use a faster close than open', async () => {
+  const { OPEN_MS, CLOSE_MS } = await import('../links/motion.mjs');
+  assert.equal(OPEN_MS, 320);
+  assert.equal(CLOSE_MS, 240);
+});
+
+test('every row has a distinct glyph and an ordered sequence of light cells', async () => {
+  const { pixelIcons } = await import('../links/pixel-icons.mjs');
+  const names = ['growth', 'build', 'stream', 'coffee'];
+  assert.deepEqual(Object.keys(pixelIcons), names);
+  for (const name of names) {
+    const cells = pixelIcons[name];
+    assert.ok(cells.length > 35, name);
+    assert.equal(new Set(cells.map(cell => cell.slice(0, 2).join(','))).size, cells.length, name);
+    assert.ok(cells.every(([x, y, delay]) => x >= 0 && y >= 0 && x < 25 && y < 25 && delay >= 0 && delay < 390), name);
+    assert.ok(new Set(cells.map(cell => cell[2] >> 5)).size >= 5, name);
+  }
+});
+
+test('expanded rows expose one signup, project contact, stream and tip controls', async () => {
+  const html = await read('links/index.html');
+  assert.equal((html.match(/data-newsletter/g) || []).length, 1);
+  assert.ok(!studioFiles.includes('links/build-in-public-playbook.txt'));
+  assert.ok(html.includes('id="growth-email" type="email" placeholder="you@example.com"'));
+  assert.ok(html.includes('class="action signup-send" type="submit" aria-label="Subscribe"'));
+  assert.ok(html.includes('What helped me grow on X,</span> <span>straight to your inbox.'));
+  assert.match(html, /aria-describedby="growth-signup-note"/);
+  assert.doesNotMatch(html, /Download free playbook/);
+  assert.match(html, /Request a 30-min call/);
+  assert.match(html, /Send a brief/);
+  assert.match(html, /The Hague Christmas Market Tech Stream/);
+  assert.ok(html.includes('datetime="2026-12-19T19:00:00+01:00"'));
+  assert.match(html, /type="range" min="0" max="2"/);
+});

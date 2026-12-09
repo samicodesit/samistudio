@@ -28,7 +28,11 @@ if (slow) setInterval(() => {
 createServer(async (request, response) => {
   try {
     const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
-    const name = pathname === '/' ? 'index.html' : pathname.slice(1);
+    const name = pathname.slice(1) + (pathname.endsWith('/') ? 'index.html' : '');
+    if (!pathname.endsWith('/') && allowed.has(name + '/index.html')) {
+      response.writeHead(308, { Location: pathname + '/' + new URL(request.url, 'http://localhost').search }).end();
+      return;
+    }
     if (!allowed.has(name)) { response.writeHead(404).end('Not found'); return; }
     const bytes = await readFile(join(root, name));
     const started = Date.now();

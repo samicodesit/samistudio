@@ -1,0 +1,94 @@
+// Each entry writes a point into the same 25 × 25 phosphor grid. Delay is
+// the arrival of that icon's light front, not the DOM insertion order.
+function glyph(draw) {
+  const points = new Map();
+  const dot = (x, y, delay, tone = 1) => {
+    const id = y * 25 + x;
+    const previous = points.get(id);
+    if (!previous || delay < previous[2]) points.set(id, [x, y, delay, Math.max(tone, previous?.[3] ?? 0)]);
+  };
+  const chain = (vertices, start, pace = 8, tone = 1) => {
+    let delay = start;
+    for (let i = 1; i < vertices.length; i++) {
+      const [x, y] = vertices[i - 1], [xx, yy] = vertices[i];
+      const steps = Math.max(Math.abs(xx - x), Math.abs(yy - y));
+      for (let n = 0; n < steps; n++) {
+        dot(Math.round(x + (xx - x) * n / steps), Math.round(y + (yy - y) * n / steps), delay, tone);
+        delay += pace;
+      }
+    }
+    dot(...vertices.at(-1), delay, tone);
+  };
+  const star = (x, y, delay) => {
+    dot(x, y, delay);
+    for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) dot(x + dx, y + dy, delay + 22, .62);
+  };
+  draw(dot, chain, star);
+  return [...points.values()];
+}
+
+export const pixelIcons = {
+  growth: glyph((dot, line, star) => {
+    // Bars fill from their bases, then the trend climbs to the arrowhead.
+    for (const [i, x, height] of [[0, 4, 4], [1, 10, 7], [2, 16, 10]]) {
+      for (let h = 0; h < height; h++) for (let c = 0; c < 3; c++) dot(x + c, 21 - h, i * 31 + h * 13 + c * 3, c === 0 ? .55 : .86);
+    }
+    line([[3, 14], [8, 9], [12, 12], [20, 4]], 118, 12);
+    line([[16, 4], [20, 4], [20, 8]], 283, 8);
+    star(5, 5, 326); dot(21, 17, 350, .52);
+  }),
+  build: glyph((dot, line, star) => {
+    // The box folds out from its top face and down through the seams.
+    line([[12, 3], [21, 7], [12, 12], [3, 7], [12, 3]], 4, 7);
+    line([[3, 7], [3, 17], [12, 22], [21, 17], [21, 7]], 89, 6);
+    line([[12, 12], [12, 22]], 167, 10);
+    line([[8, 5], [17, 9], [17, 13]], 206, 9, .64);
+    star(21, 3, 310); dot(2, 20, 352, .65); dot(23, 16, 365, .55);
+  }),
+  stream: glyph((dot, line, star) => {
+    // A beam rasters the monitor from top to bottom before lighting play.
+    for (let x = 3; x <= 19; x++) {
+      dot(x, 6, (x - 3) * 4);
+      dot(x, 19, 155 + (19 - x) * 4);
+    }
+    for (let y = 7; y < 19; y++) {
+      dot(3, y, (y - 6) * 11); dot(19, y, 35 + (y - 6) * 10);
+    }
+    line([[19, 10], [22, 8], [22, 17], [19, 15]], 117, 8, .83);
+    line([[9, 9], [9, 16], [14, 12], [9, 9]], 210, 8);
+    dot(10, 12, 277, .82); dot(11, 12, 294, .91);
+    star(20, 3, 345); dot(6, 22, 360, .65);
+  }),
+  coffee: glyph((dot, line) => {
+    // The cup gathers heat, then three curls of steam climb independently.
+    line([[4, 11], [17, 11], [17, 17], [14, 20], [7, 20], [4, 17], [4, 11]], 4, 5);
+    line([[17, 12], [20, 12], [21, 13], [21, 16], [19, 18], [17, 18]], 89, 8);
+    line([[3, 22], [21, 22]], 113, 5, .76);
+    line([[8, 9], [6, 7], [7, 5], [7, 3]], 203, 15, .84);
+    line([[12, 9], [10, 7], [12, 5], [11, 2]], 220, 14, .94);
+    line([[16, 9], [14, 7], [15, 5], [15, 3]], 257, 12, .77);
+    dot(21, 8, 342, .59); dot(3, 8, 361, .52);
+  }),
+};
+
+export const tipIcons = [
+  pixelIcons.coffee,
+  glyph((dot, line, star) => {
+    // Lunch is a burger held above the same pixel baseline.
+    line([[3, 11], [4, 8], [7, 5], [16, 5], [20, 8], [21, 11], [3, 11]], 4, 6);
+    line([[3, 15], [6, 14], [9, 15], [12, 14], [15, 15], [18, 14], [21, 15]], 105, 7, .82);
+    line([[3, 18], [3, 20], [6, 22], [18, 22], [21, 20], [21, 18], [3, 18]], 166, 6);
+    dot(8, 8, 172, .65); dot(12, 7, 181, .82); dot(16, 8, 190, .7);
+    star(21, 4, 313);
+  }),
+  glyph((dot, line, star) => {
+    // Dinner uses a plate with an offset fork and knife.
+    line([[10, 5], [16, 5], [20, 8], [21, 12], [20, 16], [16, 20], [10, 20],
+      [6, 16], [5, 12], [6, 8], [10, 5]], 6, 7);
+    line([[11, 8], [15, 8], [18, 11], [18, 14], [15, 17], [11, 17], [8, 14], [8, 11], [11, 8]], 136, 5, .76);
+    line([[2, 5], [2, 11], [3, 13], [3, 21]], 145, 8);
+    line([[4, 5], [4, 10], [3, 13]], 197, 8, .83);
+    line([[23, 5], [22, 8], [22, 13], [23, 14], [23, 21]], 192, 8);
+    star(22, 3, 309);
+  }),
+];
