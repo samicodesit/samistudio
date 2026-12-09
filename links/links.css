@@ -58,8 +58,8 @@ body {
   mask-size: var(--pitch) var(--pitch);
 }
 .chroma::before {
-  background: radial-gradient(ellipse at 18% 104%, #a34a6179, transparent 38%),
-    radial-gradient(ellipse at 99% 7%, #9a5c4d58, transparent 28%);
+  background: radial-gradient(ellipse at 18% 104%, #56678979, transparent 38%),
+    radial-gradient(ellipse at 99% 7%, #52667858, transparent 28%);
   mask-image: radial-gradient(circle at 2.92px 1.65px, #000 0 .44px, transparent .94px);
 }
 .chroma i {
@@ -78,7 +78,7 @@ body {
   background:
     radial-gradient(ellipse at 87% 2%, #647b7e43, transparent 41%),
     radial-gradient(ellipse at 95% 40%, #536f7740, transparent 43%),
-    radial-gradient(ellipse at 10% 99%, #5d56824f, transparent 39%);
+    radial-gradient(ellipse at 10% 99%, #555f824f, transparent 39%);
 }
 .ambient-light {
   image-rendering: pixelated;
@@ -592,7 +592,7 @@ body[data-ambient-paused] .play-icon { display: block; }
       radial-gradient(ellipse at 96% 0%, #708f8446, transparent 41%),
       radial-gradient(ellipse at 106% 52%, #4c686a34, transparent 39%),
       radial-gradient(ellipse at 75% 100%, #56698648, transparent 39%),
-      radial-gradient(ellipse at 52% 110%, #99565e64, transparent 40%);
+      radial-gradient(ellipse at 52% 110%, #53668464, transparent 40%);
   }
   .phosphor::after {
     background: radial-gradient(ellipse 59% 55% at 43% 51%, #080808 2%, #08080884 51%, transparent 100%);

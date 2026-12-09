@@ -35,9 +35,9 @@ export function mountAmbient(canvas, reduced) {
       const widthAtRow = .30 + .083 * Math.sin(v * 6.7 - t * .29);
       const phaseAtRow = v * 5.6 + .67 * Math.sin(v * 6.2 + t * .22) - t * .47;
       const tint = .5 + .5 * Math.sin(v * 3.8 - t * .22 + 1.4);
-      const red = 129 + 40 * tint;
-      const green = 176 - 47 * tint;
-      const blue = 184 - 15 * tint;
+      const red = 125 + 12 * tint;
+      const green = 176 - 31 * tint;
+      const blue = 184 + 7 * tint;
 
       for (let column = 0; column < width; column++) {
         const index = row * width + column;
@@ -52,11 +52,11 @@ export function mountAmbient(canvas, reduced) {
         const twinklePhase = (t * (.27 + seed * .24) + seed * 31 + v * .55) % 1;
         const twinkle = seed > .93 ? 1 - smooth(.025, .24, Math.abs(twinklePhase - .5)) : 0;
         const glint = twinkle * smooth(.2, .8, field) * (.28 + .72 * pass);
-        const brightness = field * texture * (.13 + .66 * pass) * (.74 + .26 * seed);
+        const brightness = field * texture * (.13 + .70 * pass) * (.74 + .26 * seed);
         data[pixel] = red + 65 * glint;
         data[pixel + 1] = green + 58 * glint;
         data[pixel + 2] = blue + 51 * glint;
-        data[pixel + 3] = 181 * brightness + 96 * glint;
+        data[pixel + 3] = 194 * brightness + 100 * glint;
       }
     }
     context.putImageData(image, 0, 0);
