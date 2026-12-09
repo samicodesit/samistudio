@@ -91,9 +91,12 @@ function setupTip() {
   const range = row.querySelector('.tip-range');
   const stops = [...row.querySelectorAll('.tip-step')];
   const titles = [...row.querySelectorAll('.tip-title span')];
-  const control = row.querySelector('[data-kofi]');
-  const status = row.querySelector('.tip-status');
-  const values = ['€5, coffee', '€10, lunch', '€25, dinner'];
+  const checkout = row.querySelector('[data-tip-checkout]');
+  const checkoutLabel = checkout.querySelector('span');
+  const checkoutUrl = URL.canParse(checkout.dataset.tipCheckout) ? new URL(checkout.dataset.tipCheckout) : null;
+  const hasHostedCheckout = checkoutUrl?.origin === 'https://buy.stripe.com' && checkoutUrl.pathname.length > 1;
+  const amounts = [5, 10, 25, 100];
+  const tipNames = ['coffee', 'lunch', 'dinner', 'Claude subscription'];
   icon.classList.add('tip-glyph');
 
   // Retain the same dots through the morph. Spare dots grow in when the
@@ -143,21 +146,25 @@ function setupTip() {
   const select = () => {
     const index = Number(range.value);
     row.style.setProperty('--tip-position', index);
-    range.setAttribute('aria-valuetext', values[index]);
+    const amount = amounts[index];
+    range.setAttribute('aria-valuetext', '€' + amount + ', ' + tipNames[index]);
+    checkoutLabel.textContent = 'Tip €' + amount;
+    if (hasHostedCheckout) {
+      checkoutUrl.searchParams.set('prefilled_amount', amount * 100);
+      checkout.href = checkoutUrl.href;
+    }
     stops.forEach((stop, i) => stop.toggleAttribute('data-current', i === index));
     titles.forEach((title, i) => {
       title.setAttribute('aria-hidden', String(i !== index));
       title.toggleAttribute('data-before', i < index);
     });
-    status.textContent = '';
     if (index !== selected) morph(index);
     selected = index;
   };
   range.addEventListener('input', select);
-  control.addEventListener('click', () => { status.textContent = 'Ko-fi link is coming soon.'; });
   range.disabled = false;
-  control.disabled = false;
   select();
+  if (hasHostedCheckout) checkout.removeAttribute('aria-disabled');
 }
 
 setupNewsletterForms();

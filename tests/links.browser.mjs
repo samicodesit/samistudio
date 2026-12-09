@@ -176,6 +176,13 @@ const count = await (async () => {
       const growth = page.locator('#growth-details');
       const cta = growth.getByRole('button', {name:'Subscribe'});
       assert.ok(await cta.isVisible(), name);
+      assert.ok(await growth.evaluate(panel => {
+        const input = panel.querySelector('input').getBoundingClientRect();
+        const note = panel.querySelector('.signup-note').getBoundingClientRect();
+        const send = panel.querySelector('.signup-send').getBoundingClientRect();
+        return input.width >= 150 && input.width <= 210
+          && Math.abs(input.left - note.left) < 1 && Math.abs(send.right - note.right) < 1;
+      }), name + ' signup shares the caption width');
       assert.ok(await cta.evaluate(button => {
         const { width, height } = button.getBoundingClientRect();
         const style = getComputedStyle(button);
@@ -215,6 +222,18 @@ const count = await (async () => {
             return rect.width > 0 && rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1;
           });
         }), name + ' controls fit ' + i);
+        if (i === 3) {
+          const slider = page.getByRole('slider', {name:'Tip amount'});
+          await slider.press('End');
+          assert.ok(await page.getByRole('button', {name:'Buy me a Claude subscription'}).isVisible());
+          assert.ok(await page.locator('.tip-actions').evaluate(el => {
+            const slider = el.querySelector('.tip-selector').getBoundingClientRect();
+            const link = el.querySelector('.tip-checkout').getBoundingClientRect();
+            return slider.right < link.left && link.right <= el.getBoundingClientRect().right + 1;
+          }), name + ' €100 controls fit');
+          assert.equal((await getLayout()).docWidth, width);
+          await slider.press('Home');
+        }
       }
       await engage(1);
       if (!touch) await page.mouse.move(width - 22, 65);
@@ -312,18 +331,51 @@ const count = await (async () => {
     assert.ok(await flow.getByRole('button',{name:'Buy me lunch'}).isVisible());
     const lunch = await pixelPositions();
     assert.notDeepEqual(lunch,cup);
-    await slider.press('End');
+    await slider.press('ArrowRight');
     assert.equal(await slider.getAttribute('aria-valuetext'), '€25, dinner');
     assert.ok(await flow.getByRole('button',{name:'Buy me dinner'}).isVisible());
-    assert.notDeepEqual(await pixelPositions(),lunch);
-    await flow.getByRole('button',{name:'Support on Ko-fi'}).tap();
-    assert.equal(await flow.locator('.tip-status').textContent(), 'Ko-fi link is coming soon.');
-    assert.deepEqual(submissions, [], 'newsletter and Ko-fi preview sent no data');
+    const dinner = await pixelPositions();
+    assert.notDeepEqual(dinner,lunch);
+    await slider.press('End');
+    assert.equal(await slider.getAttribute('aria-valuetext'), '€100, Claude subscription');
+    assert.ok(await flow.getByRole('button',{name:'Buy me a Claude subscription'}).isVisible());
+    assert.notDeepEqual(await pixelPositions(),dinner);
+    const tip = flow.locator('[data-tip-checkout]');
+    assert.equal(await tip.textContent().then(text => text.trim()), 'Tip €100');
+    if (!await tip.getAttribute('data-tip-checkout')) {
+      assert.equal(await tip.getAttribute('aria-disabled'), 'true');
+      assert.equal(await tip.getAttribute('href'), null);
+    }
+    assert.deepEqual(submissions, [], 'preview submitted no data');
     assert.equal(flow.url(), origin + '/links/');
     await flow.locator('#build-trigger').tap();
     assert.match(await flow.getByRole('link',{name:'Request a 30-min call'}).getAttribute('href'), /^mailto:hello@samistudio[.]nl/);
     await flow.locator('#stream-trigger').tap();
     assert.equal(await flow.getByRole('link',{name:'Open Kick'}).getAttribute('href'), 'https://kick.com/');
+    // Exercise routing with a local fixture, without creating or charging a payment.
+    const fixture = await flowContext.newPage();
+    await fixture.route(origin + '/links/', async route => {
+      const response = await route.fetch();
+      const html = (await response.text()).replace(/data-tip-checkout="[^"]*"/, 'data-tip-checkout="https://buy.stripe.com/test_sami_studio_fixture"');
+      await route.fulfill({ response, body: html });
+    });
+    let paymentRequest;
+    await fixture.route('https://buy.stripe.com/**', async route => {
+      paymentRequest = new URL(route.request().url());
+      await route.fulfill({ body: 'Checkout fixture' });
+    });
+    await fixture.goto(origin + '/links/');
+    await fixture.locator('#coffee-trigger').tap();
+    const sliderFixture = fixture.getByRole('slider',{name:'Tip amount'});
+    const fixtureLink = fixture.locator('[data-tip-checkout]');
+    for (const [i, amount] of [5, 10, 25, 100].entries()) {
+      await sliderFixture.press(i === 0 ? 'Home' : 'ArrowRight');
+      assert.equal(new URL(await fixtureLink.getAttribute('href')).searchParams.get('prefilled_amount'), String(amount * 100));
+      assert.equal(await fixtureLink.getAttribute('aria-disabled'), null);
+    }
+    await fixture.getByRole('link',{name:'Tip €100'}).tap();
+    await fixture.waitForURL(/buy\.stripe\.com/);
+    assert.equal(paymentRequest.searchParams.get('prefilled_amount'), '10000');
     await flowContext.close();
 
     const noJS = await browser.newContext({ javaScriptEnabled: false });
@@ -341,4 +393,4 @@ if (output) {
   const { writeFile } = await import('node:fs/promises');
   await writeFile(path('frame-times.json'), JSON.stringify(frameInfo));
 }
-console.log('Verified all four panels, fixed headers, single glass borders, keyboard and touch, safe form states, Ko-fi morph, contact and stream links, reduced motion and no-JS links.');
+console.log('Verified all four panels, fixed headers, single glass borders, keyboard and touch, safe form states, four tip icons and checkout handoff, contact and stream links, reduced motion and no-JS links.');

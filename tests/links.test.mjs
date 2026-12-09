@@ -49,5 +49,7 @@ test('expanded rows expose one signup, project contact, stream and tip controls'
   assert.match(html, /Send a brief/);
   assert.match(html, /The Hague Christmas Market Tech Stream/);
   assert.ok(html.includes('datetime="2026-12-19T19:00:00+01:00"'));
-  assert.match(html, /type="range" min="0" max="2"/);
+  assert.match(html, /type="range" min="0" max="3"/);
+  assert.match(html, /a Claude subscription/);
+  assert.match(html, /€100/);
 });

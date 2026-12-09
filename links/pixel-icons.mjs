@@ -91,4 +91,19 @@ export const tipIcons = [
     line([[23, 5], [22, 8], [22, 13], [23, 14], [23, 21]], 192, 8);
     star(22, 3, 309);
   }),
+  glyph((dot, line) => {
+    // Uneven rays light outward from the centre of the burst.
+    const rays = [
+      [12, 2], [17, 3], [20, 6], [23, 10], [21, 14], [21, 19],
+      [16, 22], [11, 21], [6, 22], [4, 17], [2, 12], [4, 7], [8, 4],
+    ];
+    for (const [i, [x, y]] of rays.entries()) {
+      const startX = Math.round(12 + (x - 12) * .24);
+      const startY = Math.round(12 + (y - 12) * .24);
+      line([[startX, startY], [x, y]], 45 + i * 19, 10, i % 3 === 0 ? .8 : 1);
+    }
+    dot(12, 12, 0);
+    dot(11, 12, 18, .83);
+    dot(12, 13, 30, .83);
+  }),
 ];
