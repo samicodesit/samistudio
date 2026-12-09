@@ -1,5 +1,10 @@
 const FRAME_INTERVAL = 1000 / 30;
-const PASS_SECONDS = 14.5;
+// Ranges for choosing centres, in left, right and centre groups.
+const REGIONS = [
+  [[.12, .35, .10, .35], [.08, .24, .38, .68], [.16, .40, .72, .93]],
+  [[.64, .89, .11, .33], [.76, .93, .38, .67], [.62, .83, .72, .93]],
+  [[.33, .64, .07, .23], [.32, .67, .76, .95]],
+];
 
 function smooth(low, high, value) {
   const x = Math.max(0, Math.min(1, (value - low) / (high - low)));
@@ -13,6 +18,58 @@ function randomCell(x, y, z, seed) {
   return ((bits ^ (bits >>> 16)) >>> 0) / 4294967296;
 }
 
+function textureAt(x, y, period, seed) {
+  const column = Math.floor(x / period);
+  const row = Math.floor(y / period);
+  const u = smooth(0, 1, x / period - column);
+  const v = smooth(0, 1, y / period - row);
+  const a = randomCell(column, row, 0, seed);
+  const b = randomCell(column + 1, row, 0, seed);
+  const c = randomCell(column, row + 1, 0, seed);
+  const d = randomCell(column + 1, row + 1, 0, seed);
+  return (a + (b - a) * u) * (1 - v) + (c + (d - c) * u) * v;
+}
+
+function fragmentCells(fragment, width, height, grain) {
+  const basis = Math.min(width, height);
+  const cx = fragment.x * width + fragment.offsetX * basis;
+  const cy = fragment.y * height + fragment.offsetY * basis;
+  const length = fragment.length * basis;
+  const breadth = fragment.breadth * basis;
+  const cos = Math.cos(fragment.angle);
+  const sin = Math.sin(fragment.angle);
+  const reach = 1.24 * Math.max(length, breadth);
+  const left = Math.max(0, Math.floor(cx - reach));
+  const right = Math.min(width, Math.ceil(cx + reach));
+  const top = Math.max(0, Math.floor(cy - reach));
+  const bottom = Math.min(height, Math.ceil(cy + reach));
+  const cells = [];
+
+  for (let y = top; y < bottom; y++) {
+    for (let x = left; x < right; x++) {
+      const dx = x - cx;
+      const dy = y - cy;
+      const long = (cos * dx + sin * dy) / length;
+      const cross = (-sin * dx + cos * dy) / breadth;
+      if (Math.abs(long) > 1.16 || Math.abs(cross) > 1.16) continue;
+      const broken = textureAt(x, y, 10, fragment.seed);
+      const short = textureAt(x + 2.4, y - 3.2, 4.5, fragment.seed ^ 0x6a2a3ae1);
+      const ripple = .53 * broken + .47 * short;
+      const distance = long * long + cross * cross;
+      const edge = 1 - smooth(.06, 1.24, distance + .35 * (.58 - ripple));
+      if (edge < .025) continue;
+
+      const index = y * width + x;
+      const weight = edge * smooth(.09, .82, ripple) * (.66 + .34 * grain[index]);
+      if (weight < .045) continue;
+      const delay = .25 * (long + 1) + .25 * grain[index];
+      const spark = weight > .24 && randomCell(x, y, 1, fragment.seed) > .966;
+      cells.push({ pixel: index * 4, weight, delay, spark });
+    }
+  }
+  return cells;
+}
+
 export function mountAmbient(canvas, reduced) {
   const context = canvas.getContext('2d');
   if (!context) return null;
@@ -21,66 +78,89 @@ export function mountAmbient(canvas, reduced) {
   const seed = (Math.random() * 4294967296) | 0;
   let image;
   let grain;
-  let offsets;
+  let regions = [];
+  let previousRegion = -1;
+  let nextStart = 0;
+  let serial = 0;
+  let scenes = [];
   let frame = 0;
-  let elapsed = 2.8;
+  let elapsed = 1.9;
   let lastTime = 0;
   let paused = false;
 
+  function random() {
+    return randomCell(serial++, 2, 0, seed);
+  }
+
+  function startScene() {
+    if (!regions.length) regions = [0, 1, 2];
+    const available = regions.filter(region => region !== previousRegion);
+    const choices = available.length ? available : regions;
+    const region = choices[Math.floor(random() * choices.length)];
+    regions = regions.filter(candidate => candidate !== region);
+    previousRegion = region;
+
+    const areas = REGIONS[region];
+    const [left, right, top, bottom] = areas[Math.floor(random() * areas.length)];
+    const x = left + (right - left) * random();
+    const y = top + (bottom - top) * random();
+    const duration = 7.3 + random() * 4.5;
+    const angle = random() * Math.PI * 2;
+    const drift = .10 + random() * .15;
+    const count = random() < .61 ? 3 : 2;
+    const strength = .78 + .22 * random();
+    const start = nextStart;
+    const fragments = [];
+
+    for (let i = 0; i < count; i++) {
+      const travel = i === 0 ? 0 : drift * (i === 1 ? .7 : 1);
+      const side = i === 2 ? -.075 - .06 * random() : .04 * random();
+      const onset = i === 0 ? 0 : duration * (i === 1 ? .15 + random() * .13 : .34 + random() * .11);
+      const span = Math.min(duration - onset, duration * (.60 + .17 * random()));
+      const fragment = {
+        x, y,
+        offsetX: Math.cos(angle) * travel - Math.sin(angle) * side,
+        offsetY: Math.sin(angle) * travel + Math.cos(angle) * side,
+        angle: angle + (random() - .5) * 1.55,
+        length: .175 + .13 * random(),
+        breadth: .074 + .077 * random(),
+        start: start + onset,
+        duration: span,
+        strength: strength * (i === 0 ? .98 : .77 + .18 * random()),
+        crest: .44 + random() * .12,
+        seed: (random() * 4294967296) | 0,
+      };
+      fragment.cells = fragmentCells(fragment, image.width, image.height, grain);
+      fragments.push(fragment);
+    }
+    scenes.push({ end: start + duration + .8, fragments });
+    nextStart = start + duration + (random() < .68 ? .42 + random() * 1.75 : -.28 - random() * .44);
+  }
+
   function paint() {
-    const { width, height, data } = image;
-    const pass = Math.floor(elapsed / PASS_SECONDS);
-    const progress = elapsed / PASS_SECONDS - pass;
-    const direction = pass % 2 === 0 ? 1 : -1;
-    const phone = width < height;
-    const offset = randomCell(pass, 1, 0, seed);
-    const drift = direction > 0 ? progress : 1 - progress;
-    const centerY = -.08 + 1.16 * drift;
-    const reachX = (phone ? .22 : .25) + .035 * offset;
-    const reachY = .26 + .036 * offset;
-    const strength = smooth(.03, .22, progress) * (1 - smooth(.70, .92, progress));
-    const side = !phone && pass % 4 >= 2 ? -1 : 1;
-    const origin = (phone ? .91 : .88) - .07 * Math.sin(drift * Math.PI) + .045 * (offset - .5);
+    const { data } = image;
+    while (elapsed >= nextStart) startScene();
+    scenes = scenes.filter(scene => scene.end > elapsed);
+    data.fill(0);
 
-    for (let row = 0; row < height; row++) {
-      const v = (row + .5) / height;
-      const bend = .044 * Math.sin(v * 7.7 - drift * 3.1 + offset * 4)
-        + .022 * Math.sin(v * 18.1 + drift * 4 + offset * 2);
-      for (let column = 0; column < width; column++) {
-        const index = row * width + column;
-        const pixel = index * 4;
-        if (strength === 0 || Math.abs(v - centerY) > reachY * 1.5) {
-          data[pixel + 3] = 0;
-          continue;
-        }
+    for (const { fragments } of scenes) {
+      for (const fragment of fragments) {
+        const age = elapsed - fragment.start;
+        if (age <= 0 || age > fragment.duration + .82) continue;
+        for (const { pixel, weight, delay, spark } of fragment.cells) {
+          const progress = (age - delay) / fragment.duration;
+          const light = smooth(0, fragment.crest, progress) * (1 - smooth(fragment.crest, 1, progress));
+          if (light <= .015) continue;
 
-        const u = (column + .5) / width;
-        const edge = side === 1 ? u : 1 - u;
-        const variation = grain[index];
-        const horizontal = (edge - origin - bend) / reachX;
-        const vertical = (v - centerY + .15 * (edge - origin)) / reachY;
-        const roughness = (variation - .5) * .17 + .10 * Math.sin(v * 20 + u * 13);
-        const falloff = Math.exp(-1.7 * (horizontal * horizontal + vertical * vertical) + roughness);
-        // Fade one region into the fixed dot grid and leave its surroundings still.
-        const light = strength * smooth(.14, .93, falloff);
-        if (light === 0) {
-          data[pixel + 3] = 0;
-          continue;
+          // A few dots brighten once at the crest, then soften into the same field.
+          const accent = spark ? 1 - smooth(.014, .085, Math.abs(progress - fragment.crest)) : 0;
+          const alpha = fragment.strength * (185 * weight * light + 53 * accent * light);
+          if (alpha <= data[pixel + 3]) continue;
+          data[pixel] = 180 + 26 * accent;
+          data[pixel + 1] = 184 + 25 * accent;
+          data[pixel + 2] = 189 + 23 * accent;
+          data[pixel + 3] = alpha;
         }
-
-        let glint = 0;
-        if (light > .38) {
-          const timing = elapsed * (.32 + .26 * variation) + offsets[index];
-          const cycle = Math.floor(timing);
-          const phase = Math.abs(timing - cycle - .5);
-          if (phase < .24 && randomCell(column, row, cycle, seed ^ 0x298f9bd1) < .045) {
-            glint = smooth(.38, .92, light) * (1 - smooth(.025, .24, phase));
-          }
-        }
-        data[pixel] = 174 + 43 * glint;
-        data[pixel + 1] = 178 + 42 * glint;
-        data[pixel + 2] = 184 + 39 * glint;
-        data[pixel + 3] = 103 * light * (.57 + .43 * variation) + 71 * glint;
       }
     }
     context.putImageData(image, 0, 0);
@@ -98,13 +178,14 @@ export function mountAmbient(canvas, reduced) {
     canvas.style.height = height * pitch + 'px';
     image = context.createImageData(width, height);
     grain = new Float32Array(width * height);
-    offsets = new Float32Array(width * height);
     for (let row = 0; row < height; row++) {
       for (let column = 0; column < width; column++) {
         const index = row * width + column;
         grain[index] = randomCell(column, row, 0, seed);
-        offsets[index] = randomCell(column, row, 1, seed) * 11;
       }
+    }
+    for (const { fragments } of scenes) {
+      for (const fragment of fragments) fragment.cells = fragmentCells(fragment, width, height, grain);
     }
     paint();
   }
