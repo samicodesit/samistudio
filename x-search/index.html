@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-visual">
+  <meta name="theme-color" content="#080808">
+  <meta name="description" content="Ready-to-use X searches for finding founders, developers and other people who want to connect.">
+  <link rel="canonical" href="https://samistudio.nl/x-search/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/links/links.css">
+  <link rel="stylesheet" href="./search.css">
+  <title>X Search | Sami Studio</title>
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; types: into-search; } }</style>
+  <script type="module" src="./search.mjs" blocking="render"></script>
+</head>
+<body class="search-page">
+  <div class="ambient" aria-hidden="true"><div class="phosphor"></div><div class="chroma"><i></i></div></div>
+  <main class="signal search-desk">
+    <a class="back-link" href="/links/">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>
+      Sami’s links
+    </a>
+    <header class="intro">
+      <h1>X Search</h1>
+      <p>Find people who want to connect.</p>
+    </header>
+
+    <div class="search-controls" hidden>
+      <div class="search-field">
+        <svg class="search-symbol" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="4.75"/><path d="m12 12 4 4"/></svg>
+        <label class="sr-only" for="filter">Filter searches</label>
+        <input type="search" id="filter" placeholder="Try iOS, SaaS, Godot…" autocomplete="off" spellcheck="false" enterkeyhint="search">
+        <button class="clear-keyword" type="button" aria-label="Clear keyword" title="Clear keyword" disabled>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7m0-7-7 7"/></svg>
+        </button>
+      </div>
+      <div class="search-options">
+        <div class="picker">
+          <label class="sr-only" for="topic">Topic</label>
+          <select id="topic">
+            <option value="all">All topics</option>
+            <option value="builders">Founders</option>
+            <option value="mobile">Mobile apps</option>
+            <option value="web">Web &amp; design</option>
+            <option value="software">Software &amp; data</option>
+            <option value="business">Business</option>
+            <option value="games">Games</option>
+            <option value="languages">Languages</option>
+            <option value="community">X Communities</option>
+          </select>
+        </div>
+        <div class="picker picker-date">
+          <label class="sr-only" for="range">Search dates</label>
+          <select id="range">
+            <option value="0">Today</option>
+            <option value="1">Since yesterday</option>
+            <option value="6">Last 7 days</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <p class="sr-only" id="result-count" role="status"></p>
+    <ol class="search-list" aria-label="Search presets" role="list"></ol>
+    <div class="empty-state" hidden>
+      <p>No searches match these filters.</p>
+      <button class="quiet-action reset-filters" type="button">Reset filters</button>
+    </div>
+    <button class="quiet-action more" type="button" hidden>Show all searches</button>
+    <noscript><p>Enable JavaScript to filter searches and use today’s date.</p></noscript>
+  </main>
+
+  <template id="preset">
+    <li class="preset">
+      <button class="preset-toggle" type="button" aria-haspopup="dialog">
+        <span class="preset-label">
+          <span class="title"><span class="preset-name"></span><svg class="preset-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg></span>
+          <small></small>
+        </span>
+      </button>
+      <a class="open-x" target="_blank" rel="noopener noreferrer">Open in X
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M7 5h8v8"/></svg>
+      </a>
+    </li>
+  </template>
+
+  <dialog class="query-dialog" aria-labelledby="editor-title">
+    <div class="dialog-inner">
+      <header class="dialog-header">
+        <div class="editor-heading"><h2 id="editor-title"></h2></div>
+        <form method="dialog">
+          <button class="icon-button dialog-close" type="submit" aria-label="Close query editor" autofocus>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7m0-7-7 7"/></svg>
+          </button>
+        </form>
+      </header>
+      <div class="editor-label">
+        <label for="query-text">Search query</label>
+        <button type="button" class="quiet-action reset-query" aria-disabled="true">Reset query</button>
+      </div>
+      <textarea id="query-text" rows="4" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="editor-note"></textarea>
+      <p id="editor-note"></p>
+      <div class="editor-actions">
+        <a class="open-x" target="_blank" rel="noopener noreferrer">Open in X
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M7 5h8v8"/></svg>
+        </a>
+        <button class="copy" type="button">
+          <span class="copy-idle" aria-hidden="true">Copy</span>
+          <span class="copy-done" aria-hidden="true">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path pathLength="1" d="m3.3 8.3 3 3L12.7 5"/></svg>
+            Copied
+          </span>
+        </button>
+      </div>
+    </div>
+  </dialog>
+  <div class="sr-only" id="copy-status" role="status"></div>
+</body>
+</html>

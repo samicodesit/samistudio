@@ -6,6 +6,7 @@ on:
       - index.html
       - products/**
       - links/**
+      - x-search/**
       - tests/links.test.mjs
       - scripts/preview-studio.mjs
       - robots.txt
@@ -36,6 +37,7 @@ on:
       - index.html
       - products/**
       - links/**
+      - x-search/**
       - tests/links.test.mjs
       - scripts/preview-studio.mjs
       - robots.txt
@@ -93,5 +95,9 @@ jobs:
           node --check assets/gallery-geometry.mjs
           node --check assets/gallery-loading.mjs
           node --check assets/gallery-navigation.mjs
+          node --check x-search/search.mjs
+          node --check x-search/queries.mjs
+          node --check x-search/pickers.mjs
+          node --check x-search/pixel-icons.mjs
       - name: Build the public studio site
         run: node scripts/build-studio.mjs

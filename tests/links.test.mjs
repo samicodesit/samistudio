@@ -12,7 +12,9 @@ test('links page and its runtime are included in the explicit studio build', asy
   }
   const html = await read('links/index.html');
   assert.match(html, /rel="canonical" href="https:\/\/samistudio\.nl\/links\/"/);
-  assert.deepEqual([...html.matchAll(/data-row="([^"]+)"/g)].map(([, row]) => row), ['growth', 'build', 'stream', 'coffee']);
+  assert.deepEqual([...html.matchAll(/data-row="([^"]+)"/g)].map(([, row]) => row), ['growth', 'search', 'build', 'stream', 'coffee']);
+  assert.match(html, /<a class="trigger search-link" href="\/x-search\/">\s*<span class="title">Find people on X<\/span>/);
+  assert.ok(studioFiles.includes('x-search/index.html'));
   assert.match(html, /How I went from 16 to 10k <span class="title-tail">in 2 months<\/span>/);
   assert.doesNotMatch(html, /href="#"|javascript:/);
 });
@@ -25,7 +27,7 @@ test('drawers use a faster close than open', async () => {
 
 test('every row has a distinct glyph and an ordered sequence of light cells', async () => {
   const { pixelIcons } = await import('../links/pixel-icons.mjs');
-  const names = ['growth', 'build', 'stream', 'coffee'];
+  const names = ['growth', 'search', 'build', 'stream', 'coffee'];
   assert.deepEqual(Object.keys(pixelIcons), names);
   for (const name of names) {
     const cells = pixelIcons[name];

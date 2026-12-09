@@ -3,7 +3,7 @@ import { pixelIcons, tipIcons } from './pixel-icons.mjs';
 import { mountAmbient } from './ambient.mjs';
 
 const directory = document.querySelector('.directory');
-const rows = [...directory.querySelectorAll('.row')];
+const rows = [...directory.querySelectorAll('.row:has(.reveal)')];
 const panels = rows.map(row => row.querySelector('.reveal'));
 const control = document.querySelector('.motion-control');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -73,14 +73,18 @@ for (const [i, row] of rows.entries()) {
   button.append(icon, ...heading.childNodes);
   button.insertAdjacentHTML('beforeend', chevron);
   heading.append(button);
+  button.addEventListener('click', () => toggle(i));
+}
 
+directory.querySelector('.search-link').prepend(makeGlyph('search'));
+
+for (const row of directory.querySelectorAll('.row')) {
   row.addEventListener('pointerenter', event => {
     if (event.pointerType === 'mouse') row.setAttribute('data-pointer-hover', '');
   });
   row.addEventListener('pointerleave', event => {
     if (event.pointerType === 'mouse') row.removeAttribute('data-pointer-hover');
   });
-  button.addEventListener('click', () => toggle(i));
 }
 directory.style.setProperty('--open', OPEN_MS + 'ms');
 directory.style.setProperty('--close', CLOSE_MS + 'ms');
@@ -187,11 +191,11 @@ setupTip();
 const signal = directory.closest('.signal');
 const intro = signal.querySelector('.intro');
 const footer = signal.querySelector('.footer');
-const triggers = rows.map(row => row.querySelector('.trigger'));
+const triggers = [...directory.querySelectorAll('.trigger')];
 function measureRestingHeight() {
   const headerHeight = triggers.reduce((height, trigger) => height + trigger.getBoundingClientRect().height, 0);
   const introGap = parseFloat(getComputedStyle(intro).marginBottom);
-  const dividers = rows.length + 1;
+  const dividers = triggers.length + 1;
   const height = headerHeight + dividers + intro.getBoundingClientRect().height + introGap + footer.getBoundingClientRect().height;
   signal.style.setProperty('--closed-signal-height', height + 'px');
 }

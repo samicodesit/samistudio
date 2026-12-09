@@ -32,8 +32,8 @@ const count = await (async () => {
       assert.equal((await page.goto(origin + '/links/')).status(), 200);
       await page.locator('.directory[data-enhanced]').waitFor();
       await page.evaluate(() => document.fonts.ready);
-      assert.equal(await page.locator('.trigger').count(), 4);
-      const triggers = page.locator('.trigger');
+      assert.equal(await page.locator('.trigger').count(), 5);
+      const triggers = page.locator('button.trigger');
       const firstGlyph = triggers.first().locator('.glyph');
       const pixelOpacity = () => firstGlyph.evaluate(icon => {
         const cells = [...icon.querySelectorAll('.pixel')];

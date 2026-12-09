@@ -46,6 +46,12 @@ export const pixelIcons = {
     star(4, 5, 245);
     dot(22, 17, 302, .57); dot(23, 12, 171, .37);
   }),
+  search: glyph((dot, line) => {
+    line([[8, 4], [13, 4], [17, 8], [17, 13], [13, 17], [8, 17], [4, 13], [4, 8], [8, 4]], 0, 7);
+    line([[15, 15], [21, 21]], 167, 14, .92);
+    line([[16, 15], [22, 21]], 182, 14, .68);
+    line([[6, 8], [8, 6], [11, 6]], 92, 10, .45);
+  }),
   build: glyph((dot, line, star) => {
     // Opposite edges of the lid meet, then the two faces fold down.
     line([[12, 3], [3, 7], [12, 12]], 0, 7);
