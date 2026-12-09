@@ -11,7 +11,10 @@
   <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/links/links.css">
   <title>Hi, I’m Sami.</title>
-  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; types: back-to-links; } }</style>
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <link rel="modulepreload" href="/links/motion.mjs">
+  <link rel="modulepreload" href="/links/pixel-icons.mjs">
+  <link rel="modulepreload" href="/links/ambient.mjs">
   <script type="module" src="/links/links.mjs" blocking="render"></script>
 </head>
 <body>
@@ -121,5 +124,16 @@
       </button>
     </footer>
   </main>
+  <script type="speculationrules">
+    {"prerender":[{"urls":["/x-search/"],"eagerness":"immediate"}]}
+  </script>
+  <script>
+    if (!HTMLScriptElement.supports?.('speculationrules')) {
+      const next = document.createElement('link');
+      next.rel = 'prefetch';
+      next.href = '/x-search/';
+      document.head.append(next);
+    }
+  </script>
 </body>
 </html>

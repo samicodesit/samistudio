@@ -15,29 +15,23 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  ::view-transition-group(root) {
-    animation-duration: 285ms;
-    animation-timing-function: cubic-bezier(.32, .77, .24, 1);
+  ::view-transition-group(root),
+  ::view-transition-new(root) {
+    animation: none;
   }
 
-  :root:is(:active-view-transition-type(into-search), :active-view-transition-type(back-to-links))::view-transition-old(root),
-  :root:is(:active-view-transition-type(into-search), :active-view-transition-type(back-to-links))::view-transition-new(root) {
-    animation-duration: 285ms;
-    animation-timing-function: cubic-bezier(.32, .77, .24, 1);
-    animation-fill-mode: both;
+  ::view-transition-new(root),
+  ::view-transition-old(root) {
     mix-blend-mode: normal;
   }
 
-  :root:active-view-transition-type(into-search)::view-transition-old(root) { animation-name: slide-out-left; }
-  :root:active-view-transition-type(into-search)::view-transition-new(root) { animation-name: slide-in-right; }
-  :root:active-view-transition-type(back-to-links)::view-transition-old(root) { animation-name: slide-out-right; }
-  :root:active-view-transition-type(back-to-links)::view-transition-new(root) { animation-name: slide-in-left; }
+  ::view-transition-old(root) {
+    z-index: 1;
+    animation: studio-handoff 115ms ease-out both;
+  }
 }
 
-@keyframes slide-out-left { to { transform: translate3d(-100%, 0, 0); } }
-@keyframes slide-out-right { to { transform: translate3d(100%, 0, 0); } }
-@keyframes slide-in-left { from { transform: translate3d(-100%, 0, 0); } }
-@keyframes slide-in-right { from { transform: translate3d(100%, 0, 0); } }
+@keyframes studio-handoff { to { opacity: 0; } }
 
 * { box-sizing: border-box; }
 html { background: var(--black); }

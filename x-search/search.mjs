@@ -1,7 +1,6 @@
 import { peerInvites, searches } from './queries.mjs';
 import { mountAlchemyIcon, pixelIcon } from './pixel-icons.mjs';
 import { mountPicker } from './pickers.mjs';
-import { mountAlchemyDialog, mountAlchemySearch } from './alchemy-dialog.mjs';
 
 const controls = document.querySelector('.search-controls');
 const filter = document.querySelector('#filter');
@@ -402,6 +401,7 @@ updateList();
 controls.hidden = false;
 const alchemyTrigger = document.querySelector('.alchemy-trigger');
 if (!alchemyTrigger.hidden) {
+  const { mountAlchemyDialog, mountAlchemySearch } = await import('./alchemy-dialog.mjs');
   const alchemy = document.querySelector('#alchemy-dialog');
   mountAlchemyIcon(alchemyTrigger.querySelector('.alchemy-icon'));
   mountAlchemyIcon(alchemy.querySelector('.lab-flask'));

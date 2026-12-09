@@ -23,7 +23,10 @@
   <link rel="stylesheet" href="/links/links.css">
   <link rel="stylesheet" href="./search.css">
   <title>X Search | Sami Studio</title>
-  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; types: into-search; } }</style>
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <link rel="modulepreload" href="./queries.mjs">
+  <link rel="modulepreload" href="./pixel-icons.mjs">
+  <link rel="modulepreload" href="./pickers.mjs">
   <script type="module" src="./search.mjs" blocking="render"></script>
 </head>
 <body class="search-page">
@@ -222,5 +225,6 @@
     <canvas class="alchemy-dust" aria-hidden="true" hidden></canvas>
   </dialog>
   <div class="sr-only" id="copy-status" role="status"></div>
+  <link rel="prefetch" href="/links/">
 </body>
 </html>

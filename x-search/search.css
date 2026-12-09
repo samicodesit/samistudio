@@ -386,6 +386,19 @@ html:has(.query-dialog[open]) { overflow: hidden; }
 }
 
 .open-x svg { width: 12px; height: 12px; }
+.preset > .open-x {
+  min-width: 0;
+  gap: 6px;
+  padding-inline: 8px;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: #e2e5e6;
+  font-weight: 555;
+}
+.preset > .open-x svg { color: #b7c0c3; }
+.preset > .open-x:focus-visible { color: #fff; outline-offset: -2px; }
+
 :is(.copy, .open-x):active { transform: scale(.97); }
 
 .copy {
@@ -910,6 +923,12 @@ html:has(.query-dialog[open]) { overflow: hidden; }
     border-color: #e3f4fa62;
     background: #d8f8ff12;
     box-shadow: inset 0 1px #ffffff18, 0 0 12px #caeaf516;
+  }
+  .preset > .open-x[href]:hover {
+    border-color: transparent;
+    background: #d7eff00d;
+    box-shadow: none;
+    color: #fff;
   }
   .copy:not(:disabled, [data-copied]):hover { color: var(--ink); }
   .quiet-action:not(:disabled, [aria-disabled="true"]):hover { color: var(--ink); }
