@@ -41,13 +41,15 @@ test('expanded rows expose one signup, project contact, stream and tip controls'
   assert.equal((html.match(/data-newsletter/g) || []).length, 1);
   assert.ok(!studioFiles.includes('links/build-in-public-playbook.txt'));
   assert.ok(html.includes('id="growth-email" type="email" placeholder="you@example.com"'));
-  assert.ok(html.includes('class="action signup-send" type="submit" aria-label="Subscribe"'));
+  assert.ok(html.includes('class="action icon-action signup-send" type="submit" aria-label="Subscribe"'));
   assert.ok(html.includes('What helped me grow on X,</span> <span>straight to your inbox.'));
   assert.match(html, /aria-describedby="growth-signup-note"/);
   assert.doesNotMatch(html, /Download free playbook/);
   assert.match(html, /Request a 30-min call/);
   assert.match(html, /Send a brief/);
-  assert.match(html, /The Hague Christmas Market Tech Stream/);
+  assert.match(html, /Christmas market tech stream/);
+  assert.match(html, /Netherlands · <time/);
+  assert.match(html, /href="https:\/\/kick\.com\/" aria-label="Open Kick"/);
   assert.ok(html.includes('datetime="2026-12-19T19:00:00+01:00"'));
   assert.match(html, /type="range" min="0" max="3"/);
   assert.match(html, /a Claude subscription/);
