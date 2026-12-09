@@ -26,6 +26,8 @@ import { test } from 'node:test';
 import { readFile, stat, mkdtemp, mkdir, cp, rm, readdir, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { mixAlchemyTopics } from '../x-search/alchemy-dialog.mjs';
+import { peerInvites } from '../x-search/queries.mjs';
 import { tmpdir } from 'node:os';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -44,7 +46,7 @@ const runtimeFiles = [
   'products/reseller-profit-workbook/index.html', 'products/website-scope-review/index.html',
   'products/catalog-cutover/index.html', 'products/caption-bench/index.html', 'products/bid-revision/index.html',
   'products/store-shot-preflight/index.html', 'products/saas-renewal-desk/index.html', 'products/invoice-review/index.html',
-  'x-search/index.html', 'x-search/search.css', 'x-search/search.mjs', 'x-search/queries.mjs', 'x-search/pickers.mjs', 'x-search/share-card.jpg', 'x-search/pixel-icons.mjs',
+  'x-search/index.html', 'x-search/search.css', 'x-search/search.mjs', 'x-search/queries.mjs', 'x-search/pickers.mjs', 'x-search/share-card.jpg', 'x-search/pixel-icons.mjs', 'x-search/alchemy-dialog.mjs',
   'links/index.html', 'links/links.css', 'links/links.mjs', 'links/motion.mjs', 'links/pixel-icons.mjs', 'links/ambient.mjs',
   'assets/merchant-center-guide.css',
   'guides/merchant-center-feed-migration/index.html', 'guides/merchant-center-feed-migration/current-feed.csv', 'guides/merchant-center-feed-migration/replacement-feed.csv',
@@ -358,4 +360,15 @@ test('the iPhone Duo guide answers the wrong-dimensions error and leads to the c
   assert.ok(answer);
   assert.match(answer, /1398 &times; 2034/);
   assert.match(answer, /<a href="#screenshot-checker">Check the file in your browser<\/a>/);
+});
+
+test('Alchemy preserves topic groups and adds invitation terms only for connection searches', () => {
+  const topics = [['SwiftUI', 'iOS developer'], ['game dev', '#indiegamedev']];
+  assert.equal(mixAlchemyTopics(topics, 'any', true),
+    peerInvites + ' (SwiftUI OR "iOS developer" OR "game dev" OR #indiegamedev)');
+  assert.equal(mixAlchemyTopics(topics, 'all', false),
+    '(SwiftUI OR "iOS developer") ("game dev" OR #indiegamedev)');
+  assert.equal(mixAlchemyTopics([['C++ OR Rust'], ['from:somebody']], 'all', false),
+    '"C++ OR Rust" "from:somebody"');
+  assert.equal(mixAlchemyTopics([], 'any', true), '');
 });

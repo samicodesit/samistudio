@@ -29,19 +29,23 @@
 <body class="search-page">
   <div class="ambient" aria-hidden="true"><div class="phosphor"></div><div class="chroma"><i></i></div></div>
   <main class="signal search-desk">
-    <nav class="search-topbar" aria-label="Page">
-      <a class="back-link" href="/links/">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>
-        Sami’s links
-      </a>
-      <a class="share-link" href="https://x.com/intent/tweet?text=A+quick+way+to+find+people+to+connect+with+on+X.+Made+by+%40TheXSami&amp;url=https%3A%2F%2Fsamistudio.nl%2Fx-search%2F" target="_blank" rel="noopener noreferrer" aria-label="Share on X">
-        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 12V3m-3 3 3-3 3 3M5 8H4v9h12V8h-1"/></svg>
-        Share
-      </a>
-    </nav>
-    <header class="intro">
+    <header class="intro search-hero">
+      <nav class="search-topbar" aria-label="Page">
+        <a class="back-link" href="/links/">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>
+          Sami’s links
+        </a>
+        <a class="share-link" href="https://x.com/intent/tweet?text=A+quick+way+to+find+people+to+connect+with+on+X.+Made+by+%40TheXSami&amp;url=https%3A%2F%2Fsamistudio.nl%2Fx-search%2F" target="_blank" rel="noopener noreferrer" aria-label="Tell X about X Search">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 12V3m-3 3 3-3 3 3M5 8H4v9h12V8h-1"/></svg>
+          Tell X
+        </a>
+      </nav>
       <h1>X Search</h1>
       <p>Find your people</p>
+      <button class="alchemy-trigger" type="button" aria-label="Mix topics in Alchemy" aria-haspopup="dialog" aria-controls="alchemy-dialog" title="Alchemy">
+        <canvas class="alchemy-icon" width="270" height="270" aria-hidden="true"></canvas>
+        <span class="alchemy-label">Mix topics</span>
+      </button>
     </header>
 
     <div class="search-controls" hidden>
@@ -110,7 +114,7 @@
     </li>
   </template>
 
-  <dialog class="query-dialog" aria-labelledby="editor-title">
+  <dialog id="query-editor" class="query-dialog" aria-labelledby="editor-title">
     <button class="dialog-scrim" type="button" tabindex="-1" aria-hidden="true"></button>
     <div class="dialog-inner">
       <header class="dialog-header">
@@ -140,6 +144,82 @@
         </div>
       </div>
     </div>
+  </dialog>
+  <dialog class="query-dialog alchemy-dialog" id="alchemy-dialog" aria-labelledby="alchemy-title" aria-describedby="alchemy-intro">
+    <button class="dialog-scrim" type="button" tabindex="-1" aria-hidden="true"></button>
+    <div class="dialog-inner lab-shell">
+      <header class="lab-header">
+        <div class="lab-heading">
+          <h2 id="alchemy-title" tabindex="-1" autofocus>Alchemy</h2>
+          <p id="alchemy-intro">Mix topics into an X search.</p>
+        </div>
+        <canvas class="lab-flask" width="270" height="270" aria-hidden="true"></canvas>
+        <form method="dialog">
+          <button class="icon-button dialog-close" type="submit" aria-label="Close Alchemy">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7m0-7-7 7"/></svg>
+          </button>
+        </form>
+      </header>
+
+      <div class="lab-body">
+        <div class="lab-topics">
+          <div class="lab-topic-bar">
+            <label for="alchemy-topic">Topics</label>
+            <button type="button" class="lab-clear" aria-label="Clear topics" disabled>Clear</button>
+          </div>
+          <div class="lab-input">
+            <input id="alchemy-topic" aria-label="Add a topic" type="text" maxlength="60" placeholder="Add any topic…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+            <button type="button" class="lab-add" aria-label="Add topic" disabled>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg>
+            </button>
+          </div>
+          <div class="lab-chips" role="group" aria-label="Topics"></div>
+        </div>
+
+        <fieldset class="lab-group lab-mode">
+          <legend>Search for</legend>
+          <div class="lab-switch">
+            <label><input type="radio" name="alchemy-mode" value="connect" checked><span>Find connections</span></label>
+            <label><input type="radio" name="alchemy-mode" value="explore"><span>Explore posts</span></label>
+          </div>
+          <p class="lab-hint" id="alchemy-mode-hint">Find posts inviting people to connect.</p>
+        </fieldset>
+
+        <div class="lab-options">
+          <fieldset class="lab-group lab-match">
+            <legend>Match</legend>
+            <div class="lab-switch">
+              <label><input type="radio" name="alchemy-match" value="any" checked><span>Any topic</span></label>
+              <label><input type="radio" name="alchemy-match" value="all"><span>All topics</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="lab-group lab-period">
+            <legend>Dates</legend>
+            <div class="lab-switch">
+              <label><input type="radio" name="alchemy-range" value="0"><span>Today</span></label>
+              <label><input type="radio" name="alchemy-range" value="6" aria-label="Last 7 days" checked><span>7 days</span></label>
+            </div>
+          </fieldset>
+        </div>
+
+        <details class="lab-query">
+          <summary>View query
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 6.5 3.5 3.5 3.5-3.5"/></svg>
+          </summary>
+          <label class="sr-only" for="alchemy-query">Generated query</label>
+          <textarea id="alchemy-query" readonly rows="3" placeholder="Pick a topic to build a query."></textarea>
+        </details>
+      </div>
+
+      <footer class="lab-footer">
+        <span class="lab-feedback" role="status"></span>
+        <button class="quiet-action lab-copy" type="button" disabled>Copy query</button>
+        <a class="open-x lab-open" target="_blank" rel="noopener noreferrer" aria-disabled="true" tabindex="-1">Open in X
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M7 5h8v8"/></svg>
+        </a>
+      </footer>
+    </div>
+    <canvas class="alchemy-dust" aria-hidden="true" hidden></canvas>
   </dialog>
   <div class="sr-only" id="copy-status" role="status"></div>
 </body>

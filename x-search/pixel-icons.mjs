@@ -66,7 +66,7 @@ const outlines = {
 const namespace = 'http://www.w3.org/2000/svg';
 const cache = new Map();
 
-function compile(outline) {
+function rasterize(outline, width) {
   const cells = new Set();
   for (const stroke of outline.split('|')) {
     const vertices = stroke.split(' ').map(point => point.split(',').map(Number));
@@ -77,13 +77,17 @@ function compile(outline) {
       for (let step = 0; step <= steps; step++) {
         const col = Math.round(x + (endX - x) * step / steps);
         const row = Math.round(y + (endY - y) * step / steps);
-        cells.add(row * 25 + col);
+        cells.add(row * width + col);
       }
     }
   }
 
+  return cells;
+}
+
+function compile(outline) {
   const planes = ['', '', ''];
-  for (const cell of cells) {
+  for (const cell of rasterize(outline, 25)) {
     const x = cell % 25;
     const y = Math.floor(cell / 25);
     const plane = (x + y * 2) % 7;
@@ -105,4 +109,128 @@ export function pixelIcon(name) {
     svg.append(path);
   }
   return svg;
+}
+
+// The static engraving and the moving trace share the same 54-column pixel grid.
+const flaskGrid = 54;
+const flaskOutline = '19,8 32,8 34,10 34,12 32,14 32,21 43,37 45,42 43,47 39,50 15,50 11,47 9,42 11,37 22,21 22,14 19,12 19,8';
+const liquidSurface = '14,35 18,34 22,34 26,36 30,37 33,36 36,34 40,34';
+
+function paintFlask(canvas, outline) {
+  const ctx = canvas.getContext('2d');
+  const pitch = canvas.width / flaskGrid;
+  ctx.scale(pitch, pitch);
+
+  ctx.fillStyle = '#141a21';
+  ctx.beginPath();
+  outline.forEach(cell => ctx.lineTo(cell % flaskGrid + .5, Math.floor(cell / flaskGrid) + .5));
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.save();
+  ctx.clip();
+  const surfaceRows = new Map([...rasterize(liquidSurface, flaskGrid)].map(cell => [cell % flaskGrid, Math.floor(cell / flaskGrid)]));
+  for (let x = 9; x <= 45; x++) {
+    for (let y = surfaceRows.get(Math.min(40, Math.max(14, x))); y < 50; y++) {
+      const variation = (x * 13 + y * 7) % 17;
+      ctx.fillStyle = y < 39 ? (variation < 6 ? '#4a7473' : '#2c4a4b')
+        : (variation < 4 ? '#424262' : variation < 11 ? '#292b43' : '#1d2434');
+      ctx.fillRect(x + .08,y + .08,.84,.84);
+    }
+  }
+  ctx.restore();
+
+  const stroke = (path, color, size = .82) => {
+    ctx.fillStyle = color;
+    for (const cell of rasterize(path, flaskGrid)) {
+      ctx.fillRect(cell % flaskGrid + (1 - size) / 2, Math.floor(cell / flaskGrid) + (1 - size) / 2, size, size);
+    }
+  };
+
+  stroke('13,36 17,33 21,32 25,34 29,35 33,34 37,32 41,34', '#315357');
+  stroke(liquidSurface, '#82c6ba');
+  stroke('17,35 20,35|23,35 26,36|34,36 36,35|37,35 39,35', '#b0e5c9', .66);
+  stroke('13,43 15,46 18,47 36,47 39,46 41,42', '#617090');
+  stroke('17,46 21,46|27,46 34,46', '#a8a2c2', .67);
+  stroke('22,13 31,13|24,19 24,23 16,35|15,37 14,39|30,16 30,22 37,34', '#758b96', .73);
+  stroke('23,24 21,27|19,30 18,32|28,17 28,21|19,43 20,43|34,43 35,42|22,40 22,40', '#bfddd9', .70);
+  stroke('20,11 32,11|22,10 23,10|26,10 28,10', '#ae9b84', .80);
+  stroke('19,8 31,8|17,43 17,43|38,40 38,40', '#d2c3ad', .72);
+  stroke(flaskOutline, '#869da6');
+  stroke('32,14 32,21 43,37 45,42 43,47 39,50', '#607486');
+
+  stroke('26,28 27,27 28,28 27,29 26,28|30,33 31,32 32,33 31,34 30,33', '#a1beb8', .63);
+  stroke('10,22 10,26|8,24 12,24|43,13 43,19|40,16 46,16|37,22 37,22', '#4b6269', .62);
+  stroke('10,24 10,24|43,16 43,16|9,30 9,30|47,25 47,25', '#b5c5b9', .64);
+}
+
+export function mountAlchemyIcon(canvas) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const outline = [...rasterize(flaskOutline, flaskGrid)];
+  const still = document.createElement('canvas');
+  still.width = canvas.width;
+  still.height = canvas.height;
+  paintFlask(still, outline);
+  const pitch = canvas.width / flaskGrid;
+  const cycleMs = 4800;
+  const preference = matchMedia('(prefers-reduced-motion: reduce)');
+  let lastFrame = 0;
+  let frameRequest = 0;
+  let visible = true;
+
+  function draw(phase) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(still, 0, 0);
+    if (phase === null) return;
+
+    const cursor = phase * outline.length;
+    const current = Math.floor(cursor);
+    ctx.fillStyle = '#d7fff1';
+    ctx.globalCompositeOperation = 'lighter';
+    for (let tail = 14; tail >= 0; tail--) {
+      const cell = outline[(current + outline.length - tail) % outline.length];
+      ctx.globalAlpha = .76 * Math.pow(1 - (tail + cursor - current) / 15, 2);
+      const x = (cell % flaskGrid) * pitch + .15 * pitch;
+      const y = Math.floor(cell / flaskGrid) * pitch + .15 * pitch;
+      ctx.fillRect(x, y, pitch * .70, pitch * .70);
+    }
+
+    const shimmer = Math.pow(Math.max(0, Math.cos((phase - .16) * Math.PI * 2)), 5);
+    ctx.fillStyle = '#e7e6cb';
+    ctx.globalAlpha = .64 * shimmer;
+    ctx.fillRect(43.15 * pitch, 16.15 * pitch, .7 * pitch, .7 * pitch);
+    ctx.globalAlpha = .22 * shimmer;
+    ctx.fillRect(42.15 * pitch, 16.15 * pitch, .7 * pitch, .7 * pitch);
+    ctx.fillRect(44.15 * pitch, 16.15 * pitch, .7 * pitch, .7 * pitch);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  function tick(now) {
+    if (now - lastFrame >= 1000 / 32) {
+      draw((now % cycleMs) / cycleMs);
+      lastFrame = now;
+    }
+    frameRequest = requestAnimationFrame(tick);
+  }
+
+  function syncMotion() {
+    const active = visible && !document.hidden && !preference.matches;
+    if (active && !frameRequest) frameRequest = requestAnimationFrame(tick);
+    if (!active && frameRequest) {
+      cancelAnimationFrame(frameRequest);
+      frameRequest = 0;
+      if (preference.matches) draw(null);
+    }
+  }
+
+  draw(null);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    syncMotion();
+  }).observe(canvas);
+  document.addEventListener('visibilitychange', syncMotion);
+  preference.addEventListener('change', syncMotion);
 }

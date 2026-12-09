@@ -1,6 +1,7 @@
 import { peerInvites, searches } from './queries.mjs';
-import { pixelIcon } from './pixel-icons.mjs';
+import { mountAlchemyIcon, pixelIcon } from './pixel-icons.mjs';
 import { mountPicker } from './pickers.mjs';
+import { mountAlchemyDialog, mountAlchemySearch } from './alchemy-dialog.mjs';
 
 const controls = document.querySelector('.search-controls');
 const filter = document.querySelector('#filter');
@@ -18,7 +19,7 @@ const copyStatus = document.querySelector('#copy-status');
 const reduceMotionQuery = '(prefers-reduced-motion: reduce)';
 const resultMotion = new Set();
 
-const dialog = document.querySelector('.query-dialog');
+const dialog = document.querySelector('#query-editor');
 const scrim = dialog.querySelector('.dialog-scrim');
 const heading = dialog.querySelector('.editor-heading');
 const editorTitle = document.querySelector('#editor-title');
@@ -53,8 +54,8 @@ function defaultQuery(preset) {
   return originalQuery(preset.phrases);
 }
 
-function originalQuery(phrases) {
-  return `${phrases} since:${sinceDate(Number(range.value))} -filter:replies`;
+function originalQuery(phrases, days = Number(range.value)) {
+  return `${phrases} since:${sinceDate(days)} -filter:replies`;
 }
 
 function setOpenQuery(link, query) {
@@ -86,11 +87,12 @@ function refreshQuery(preset) {
   return query;
 }
 
-function updateEditorViewport() {
-  if (!dialog.open || !viewport) return;
+function updateDialogViewport() {
+  const activeDialog = document.querySelector('.query-dialog[open]');
+  if (!activeDialog || !viewport) return;
   const bottom = Math.max(0, document.documentElement.clientHeight - viewport.offsetTop - viewport.height);
-  dialog.style.setProperty('--visible-bottom', `${bottom}px`);
-  dialog.style.setProperty('--visible-height', `${viewport.height}px`);
+  activeDialog.style.setProperty('--visible-bottom', bottom + 'px');
+  activeDialog.style.setProperty('--visible-height', viewport.height + 'px');
 }
 
 function hideEditorNote() {
@@ -115,7 +117,7 @@ function openEditor(preset, opener) {
   setEditorQuery(refreshQuery(preset));
   hideEditorNote();
   dialog.showModal();
-  updateEditorViewport();
+  updateDialogViewport();
   if (document.activeElement !== editorTitle) editorTitle.focus({ preventScroll: true });
 }
 
@@ -386,8 +388,8 @@ dialog.addEventListener('close', () => {
   if (focused === document.body || dialog.contains(focused)) editorOpener?.focus({ preventScroll: true });
   editorPreset = null;
 });
-viewport?.addEventListener('resize', updateEditorViewport);
-viewport?.addEventListener('scroll', updateEditorViewport);
+viewport?.addEventListener('resize', updateDialogViewport);
+viewport?.addEventListener('scroll', updateDialogViewport);
 
 readControls();
 const syncTopic = mountPicker(topic);
@@ -395,3 +397,8 @@ const syncRange = mountPicker(range);
 previousKeyword = filter.value;
 updateList();
 controls.hidden = false;
+mountAlchemyIcon(document.querySelector('.alchemy-icon'));
+const alchemy = document.querySelector('#alchemy-dialog');
+mountAlchemyIcon(alchemy.querySelector('.lab-flask'));
+mountAlchemySearch(alchemy, originalQuery, setOpenQuery);
+mountAlchemyDialog(alchemy, document.querySelector('.alchemy-trigger'), updateDialogViewport);
