@@ -63,7 +63,9 @@ function fragmentCells(fragment, width, height, grain) {
       const weight = edge * smooth(.09, .82, ripple) * (.66 + .34 * grain[index]);
       if (weight < .045) continue;
       const delay = .25 * (long + 1) + .25 * grain[index];
-      const spark = weight > .24 && randomCell(x, y, 1, fragment.seed) > .966;
+      const spark = weight > .23 && randomCell(x, y, 1, fragment.seed) > .952
+        ? fragment.crest + .50 * (randomCell(x, y, 2, fragment.seed) - .5)
+        : 0;
       cells.push({ pixel: index * 4, weight, delay, spark });
     }
   }
@@ -152,13 +154,14 @@ export function mountAmbient(canvas, reduced) {
           const light = smooth(0, fragment.crest, progress) * (1 - smooth(fragment.crest, 1, progress));
           if (light <= .015) continue;
 
-          // A few dots brighten once at the crest, then soften into the same field.
-          const accent = spark ? 1 - smooth(.014, .085, Math.abs(progress - fragment.crest)) : 0;
-          const alpha = fragment.strength * (185 * weight * light + 53 * accent * light);
+          // Asynchronous glints give the light some grain as the broader field ebbs.
+          const glintTime = (progress - spark) * fragment.duration;
+          const accent = spark ? smooth(-.20, -.025, glintTime) * (1 - smooth(.015, .40, glintTime)) : 0;
+          const alpha = Math.min(196, fragment.strength * light * (185 * weight + 94 * accent));
           if (alpha <= data[pixel + 3]) continue;
-          data[pixel] = 180 + 26 * accent;
-          data[pixel + 1] = 184 + 25 * accent;
-          data[pixel + 2] = 189 + 23 * accent;
+          data[pixel] = 180 + 41 * accent;
+          data[pixel + 1] = 184 + 39 * accent;
+          data[pixel + 2] = 189 + 36 * accent;
           data[pixel + 3] = alpha;
         }
       }
