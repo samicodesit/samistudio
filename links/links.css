@@ -58,27 +58,27 @@ body {
   mask-size: var(--pitch) var(--pitch);
 }
 .chroma::before {
-  background: radial-gradient(ellipse at 18% 104%, #56678979, transparent 38%),
-    radial-gradient(ellipse at 99% 7%, #52667858, transparent 28%);
+  background: radial-gradient(ellipse at 18% 104%, #60666c79, transparent 38%),
+    radial-gradient(ellipse at 99% 7%, #56616b58, transparent 28%);
   mask-image: radial-gradient(circle at 2.92px 1.65px, #000 0 .44px, transparent .94px);
 }
 .chroma i {
-  background: radial-gradient(ellipse at 88% 0%, #50987578, transparent 37%),
-    radial-gradient(ellipse at 12% 100%, #41807055, transparent 29%);
+  background: radial-gradient(ellipse at 88% 0%, #5d696878, transparent 37%),
+    radial-gradient(ellipse at 12% 100%, #53626055, transparent 29%);
   mask-image: radial-gradient(circle at 2.12px 2.92px, #000 0 .47px, transparent .97px);
 }
 .chroma::after {
-  background: radial-gradient(ellipse at 96% 11%, #556ab173, transparent 33%),
-    radial-gradient(ellipse at 19% 104%, #5369b082, transparent 37%);
+  background: radial-gradient(ellipse at 96% 11%, #626b7873, transparent 33%),
+    radial-gradient(ellipse at 19% 104%, #5e687582, transparent 37%);
   mask-image: radial-gradient(circle at .77px 2.83px, #000 0 .45px, transparent .95px);
 }
 .phosphor::before, .phosphor::after, .ambient-light { position: absolute; inset: 0; }
 .phosphor::before, .phosphor::after { content: ''; }
 .phosphor::before {
   background:
-    radial-gradient(ellipse at 87% 2%, #647b7e43, transparent 41%),
-    radial-gradient(ellipse at 95% 40%, #536f7740, transparent 43%),
-    radial-gradient(ellipse at 10% 99%, #555f824f, transparent 39%);
+    radial-gradient(ellipse at 87% 2%, #67717643, transparent 41%),
+    radial-gradient(ellipse at 95% 40%, #57646b40, transparent 43%),
+    radial-gradient(ellipse at 10% 99%, #59626e4f, transparent 39%);
 }
 .ambient-light {
   image-rendering: pixelated;
@@ -589,10 +589,10 @@ body[data-ambient-paused] .play-icon { display: block; }
   .phosphor, .chroma { --pitch: 4px; }
   .phosphor::before {
     background:
-      radial-gradient(ellipse at 96% 0%, #708f8446, transparent 41%),
-      radial-gradient(ellipse at 106% 52%, #4c686a34, transparent 39%),
-      radial-gradient(ellipse at 75% 100%, #56698648, transparent 39%),
-      radial-gradient(ellipse at 52% 110%, #53668464, transparent 40%);
+      radial-gradient(ellipse at 96% 0%, #69747646, transparent 41%),
+      radial-gradient(ellipse at 106% 52%, #52636934, transparent 39%),
+      radial-gradient(ellipse at 75% 100%, #5a647048, transparent 39%),
+      radial-gradient(ellipse at 52% 110%, #59636e64, transparent 40%);
   }
   .phosphor::after {
     background: radial-gradient(ellipse 59% 55% at 43% 51%, #080808 2%, #08080884 51%, transparent 100%);
