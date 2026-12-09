@@ -147,73 +147,83 @@
   </dialog>
   <dialog class="query-dialog alchemy-dialog" id="alchemy-dialog" aria-labelledby="alchemy-title" aria-describedby="alchemy-intro">
     <button class="dialog-scrim" type="button" tabindex="-1" aria-hidden="true"></button>
+    <div class="lab-halo" aria-hidden="true"></div>
     <div class="dialog-inner lab-shell">
       <header class="lab-header">
-        <div class="lab-heading">
-          <h2 id="alchemy-title" tabindex="-1" autofocus>Alchemy</h2>
-          <p id="alchemy-intro">Mix topics into an X search.</p>
-        </div>
-        <canvas class="lab-flask" width="270" height="270" aria-hidden="true"></canvas>
         <form method="dialog">
-          <button class="icon-button dialog-close" type="submit" aria-label="Close Alchemy">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7m0-7-7 7"/></svg>
+          <button class="lab-back" type="submit">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>
+            X Search
           </button>
         </form>
+        <h2 class="sr-only" id="alchemy-title" tabindex="-1" autofocus>Alchemy</h2>
+        <canvas class="lab-flask" width="270" height="270" aria-hidden="true"></canvas>
+        <p class="sr-only" id="alchemy-intro">Mix topics into an X search.</p>
       </header>
 
       <div class="lab-body">
+        <div class="lab-sentence" role="group" aria-label="Build your search">
+          <div class="lab-line">
+            <span>Find</span>
+            <span class="picker lab-word">
+              <label class="sr-only" for="alchemy-mode">Search for</label>
+              <select id="alchemy-mode">
+                <option value="connect">connection invites</option>
+                <option value="explore">posts</option>
+              </select>
+            </span>
+          </div>
+          <div class="lab-line lab-topic-line">
+            <span class="lab-preposition">for</span>
+            <span class="lab-first-topic"></span>
+            <span class="picker lab-word lab-join" hidden>
+              <label class="sr-only" for="alchemy-match">Match topics</label>
+              <select id="alchemy-match">
+                <option value="any">or</option>
+                <option value="all">and</option>
+              </select>
+            </span>
+            <span class="lab-more-topics"></span>
+            <button type="button" class="lab-insert" aria-label="Type a topic">
+              <span class="lab-placeholder">your topics</span>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg>
+            </button>
+          </div>
+        </div>
+
         <div class="lab-topics">
           <div class="lab-topic-bar">
-            <label for="alchemy-topic">Topics</label>
+            <h3 id="alchemy-topics-heading">Add a topic</h3>
             <button type="button" class="lab-clear" aria-label="Clear topics" disabled>Clear</button>
           </div>
+          <div class="lab-chips" role="group" aria-labelledby="alchemy-topics-heading"></div>
+          <label class="sr-only" for="alchemy-topic">Add a topic</label>
           <div class="lab-input">
-            <input id="alchemy-topic" aria-label="Add a topic" type="text" maxlength="60" placeholder="Add any topic…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+            <input id="alchemy-topic" type="text" maxlength="60" placeholder="Type a topic…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
             <button type="button" class="lab-add" aria-label="Add topic" disabled>
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg>
             </button>
           </div>
-          <div class="lab-chips" role="group" aria-label="Topics"></div>
         </div>
-
-        <fieldset class="lab-group lab-mode">
-          <legend>Search for</legend>
-          <div class="lab-switch">
-            <label><input type="radio" name="alchemy-mode" value="connect" checked><span>Find connections</span></label>
-            <label><input type="radio" name="alchemy-mode" value="explore"><span>Explore posts</span></label>
-          </div>
-          <p class="lab-hint" id="alchemy-mode-hint">Find posts inviting people to connect.</p>
-        </fieldset>
-
-        <div class="lab-options">
-          <fieldset class="lab-group lab-match">
-            <legend>Match</legend>
-            <div class="lab-switch">
-              <label><input type="radio" name="alchemy-match" value="any" checked><span>Any topic</span></label>
-              <label><input type="radio" name="alchemy-match" value="all"><span>All topics</span></label>
-            </div>
-          </fieldset>
-          <fieldset class="lab-group lab-period">
-            <legend>Dates</legend>
-            <div class="lab-switch">
-              <label><input type="radio" name="alchemy-range" value="0"><span>Today</span></label>
-              <label><input type="radio" name="alchemy-range" value="6" aria-label="Last 7 days" checked><span>7 days</span></label>
-            </div>
-          </fieldset>
-        </div>
-
-        <details class="lab-query">
-          <summary>View query
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 6.5 3.5 3.5 3.5-3.5"/></svg>
-          </summary>
-          <label class="sr-only" for="alchemy-query">Generated query</label>
-          <textarea id="alchemy-query" readonly rows="3" placeholder="Pick a topic to build a query."></textarea>
-        </details>
       </div>
 
+      <div id="alchemy-preview" class="lab-query" inert>
+        <div class="lab-query-inner">
+          <label class="sr-only" for="alchemy-query">Generated query</label>
+          <textarea id="alchemy-query" readonly rows="3" placeholder="Pick a topic to build a query."></textarea>
+        </div>
+      </div>
       <footer class="lab-footer">
-        <span class="lab-feedback" role="status"></span>
-        <button class="quiet-action lab-copy" type="button" disabled>Copy query</button>
+        <div class="lab-feedback" role="status"></div>
+        <span class="picker lab-period">
+          <label class="sr-only" for="alchemy-range">Search dates</label>
+          <select id="alchemy-range">
+            <option value="0">Today</option>
+            <option value="6" selected>7 days</option>
+          </select>
+        </span>
+        <button type="button" class="quiet-action lab-view" aria-controls="alchemy-preview" aria-expanded="false" disabled>View query</button>
+        <button type="button" class="quiet-action lab-copy" aria-label="Copy query" disabled>Copy</button>
         <a class="open-x lab-open" target="_blank" rel="noopener noreferrer" aria-disabled="true" tabindex="-1">Open in X
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M7 5h8v8"/></svg>
         </a>

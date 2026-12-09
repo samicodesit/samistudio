@@ -81,8 +81,10 @@ export function mountPicker(select) {
     });
   }
 
+  const scrollParent = select.closest('.lab-body');
   const watch = [
     [window, 'resize'], [window, 'scroll'],
+    ...(scrollParent ? [[scrollParent, 'scroll']] : []),
     ...(viewport ? [[viewport, 'resize'], [viewport, 'scroll']] : []),
   ];
   menu.addEventListener('beforetoggle', event => {

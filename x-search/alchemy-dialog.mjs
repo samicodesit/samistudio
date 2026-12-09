@@ -1,4 +1,5 @@
 import { peerInvites } from './queries.mjs';
+import { mountPicker } from './pickers.mjs';
 
 const steps = 18;
 const margin = 30;
@@ -54,6 +55,7 @@ export function mountAlchemyDialog(dialog, trigger, updateViewport) {
   const panel = dialog.querySelector('.dialog-inner');
   const scrim = dialog.querySelector('.dialog-scrim');
   const dust = dialog.querySelector('.alchemy-dust');
+  const halo = dialog.querySelector('.lab-halo');
   const context = dust.getContext('2d');
   const motionQuery = '(prefers-reduced-motion: reduce)';
   let frame = 0;
@@ -83,7 +85,9 @@ export function mountAlchemyDialog(dialog, trigger, updateViewport) {
   function paint(value) {
     const stage = Math.min(steps - 1, Math.floor(value * steps));
     panel.style.clipPath = scene.masks[stage];
-    scrim.style.backgroundColor = 'rgb(0 0 0 / ' + (.667 * value) + ')';
+    scrim.style.opacity = String(value);
+    halo.style.opacity = String(Math.max(0, (value - .14) / .86));
+    halo.style.transform = 'scale(' + (.982 + .018 * value) + ')';
     context.clearRect(0, 0, scene.width, scene.height);
     for (const {x, y, dx, dy, arrives, size, color} of scene.particles) {
       if (value >= arrives || value === 0) continue;
@@ -102,7 +106,9 @@ export function mountAlchemyDialog(dialog, trigger, updateViewport) {
     progress = next;
     dust.hidden = true;
     panel.style.removeProperty('clip-path');
-    scrim.style.removeProperty('background-color');
+    scrim.style.removeProperty('opacity');
+    halo.style.removeProperty('opacity');
+    halo.style.removeProperty('transform');
     scene = null;
     if (next === 0 && dialog.open) dialog.close();
   }
@@ -158,7 +164,7 @@ export function mountAlchemyDialog(dialog, trigger, updateViewport) {
 const suggestedTopics = {
   Founders: ['solo founder', 'indie founder', 'indie hacker'],
   iOS: ['SwiftUI', 'iOS developer', 'iOS app'],
-  'Game dev': ['indie game', 'game dev', '#indiegamedev'],
+  'Indie games': ['indie game', 'game dev', '#indiegamedev'],
   'Web dev': ['web developer', 'frontend developer', 'frontend'],
   'AI tools': ['AI coding', 'Claude Code', 'Codex', 'Cursor IDE'],
   Design: ['product design', 'UI design', 'UX design'],
@@ -192,104 +198,144 @@ export function mixAlchemyTopics(topics, match, connect) {
   return connect ? peerInvites + ' ' + ideas : ideas;
 }
 
+
 export function mountAlchemySearch(dialog, originalQuery, setOpenQuery) {
   const input = dialog.querySelector('#alchemy-topic');
   const add = dialog.querySelector('.lab-add');
+  const insert = dialog.querySelector('.lab-insert');
+  const placeholder = dialog.querySelector('.lab-placeholder');
   const clear = dialog.querySelector('.lab-clear');
   const chips = dialog.querySelector('.lab-chips');
-  const hint = dialog.querySelector('#alchemy-mode-hint');
-  const details = dialog.querySelector('.lab-query');
+  const first = dialog.querySelector('.lab-first-topic');
+  const rest = dialog.querySelector('.lab-more-topics');
+  const conjunction = dialog.querySelector('.lab-join');
+  const preposition = dialog.querySelector('.lab-preposition');
+  const mode = dialog.querySelector('#alchemy-mode');
+  const match = dialog.querySelector('#alchemy-match');
+  const range = dialog.querySelector('#alchemy-range');
+  const preview = dialog.querySelector('#alchemy-preview');
+  const view = dialog.querySelector('.lab-view');
   const output = dialog.querySelector('#alchemy-query');
   const copy = dialog.querySelector('.lab-copy');
   const open = dialog.querySelector('.lab-open');
   const feedback = dialog.querySelector('.lab-feedback');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const known = new Map(Object.entries(suggestedTopics).map(([label, terms]) =>
-    [topicKey(label), { label, terms, custom: false }]));
+    [topicKey(label), { label, terms }]));
   const selected = new Map();
-  const buttons = new Map();
+  const suggestions = new Map();
+  const tokens = new Map();
+  let copyTimer;
 
-  function settings(name) {
-    return dialog.querySelector('input[name="alchemy-' + name + '"]:checked').value;
-  }
+  for (const select of [mode, match, range]) mountPicker(select);
 
   function draftTopic() {
     const label = cleanTopic(input.value);
     if (!label) return null;
     const key = topicKey(label);
-    return { key, topic: known.get(key) ?? { label, terms: [label], custom: true } };
+    return { key, topic: known.get(key) ?? { label, terms: [label] } };
   }
 
   function fitsQuery(terms) {
     return [...originalQuery(mixAlchemyTopics(terms, 'any', true), 6)].length <= 470;
   }
 
+  function setPreview(visible) {
+    preview.toggleAttribute('data-open', visible);
+    preview.inert = !visible;
+    view.setAttribute('aria-expanded', String(visible));
+    view.textContent = visible ? 'Hide query' : 'View query';
+  }
+
   function refresh() {
-    const connect = settings('mode') === 'connect';
+    const connect = mode.value === 'connect';
     const draft = draftTopic();
     const topics = [...selected.values()];
     if (draft && !selected.has(draft.key)) topics.push(draft.topic);
     const terms = topics.map(item => item.terms);
     const fits = fitsQuery(terms);
-    const mixed = fits ? mixAlchemyTopics(terms, settings('match'), connect) : '';
-    const query = mixed ? originalQuery(mixed, Number(settings('range'))) : '';
+    const mixed = fits ? mixAlchemyTopics(terms, match.value, connect) : '';
+    const query = mixed ? originalQuery(mixed, Number(range.value)) : '';
     output.value = query;
     setOpenQuery(open, query);
     open.tabIndex = query ? 0 : -1;
     copy.disabled = !query;
+    view.disabled = !query;
     add.disabled = !draft;
     clear.disabled = topics.length === 0;
+    preposition.textContent = connect ? 'for' : 'about';
+    if (!query && !preview.inert) setPreview(false);
     if (!fits) feedback.textContent = 'Remove a topic to make room.';
-    hint.textContent = connect ? 'Find posts inviting people to connect.' : 'Find posts about your topics.';
     return query;
   }
 
-  function makeChip(key, topic) {
-    const chip = document.createElement('button');
-    chip.type = 'button';
-    chip.className = 'lab-chip';
-    chip.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true">' +
-      '<path class="lab-chip-plus" d="M8 3.5v9M3.5 8h9"/>' +
-      '<path class="lab-chip-tick" d="m3.3 8.3 3 3L12.7 5"/>' +
-      '<path class="lab-chip-remove" d="M4.5 4.5l7 7m0-7-7 7"/>' +
-      '</svg>';
-    chip.append(document.createTextNode(topic.label));
-    chip.setAttribute('aria-pressed', 'false');
-    chip.setAttribute('aria-label', topic.label);
-    chip.addEventListener('click', () => toggleTopic(key, topic));
-    if (topic.custom) {
-      chip.dataset.custom = '';
-      chips.prepend(chip);
-    } else chips.append(chip);
-    buttons.set(key, chip);
-    return chip;
+  function renderSentence() {
+    const selectedTokens = [...selected.keys()].map(key => tokens.get(key));
+    first.replaceChildren(...selectedTokens.slice(0, 1));
+    rest.replaceChildren();
+    selectedTokens.slice(1).forEach((token, index) => {
+      if (index > 0) {
+        const separator = document.createElement('span');
+        separator.className = 'lab-separator';
+        separator.textContent = match.value === 'all' ? 'and' : 'or';
+        rest.append(separator);
+      }
+      rest.append(token);
+    });
+    conjunction.hidden = selected.size < 2;
+    placeholder.hidden = selected.size > 0;
   }
 
-  function toggleTopic(key, topic) {
-    feedback.textContent = '';
-    if (selected.has(key)) {
-      selected.delete(key);
-      const chip = buttons.get(key);
-      if (topic.custom) {
-        if (document.activeElement === chip) (chip.nextElementSibling ?? chip.previousElementSibling)?.focus({ preventScroll: true });
-        chip.remove();
-        buttons.delete(key);
-      } else chip.setAttribute('aria-pressed', 'false');
-    } else {
-      const topics = [...selected.values(), topic].map(item => item.terms);
-      if (!fitsQuery(topics)) {
-        feedback.textContent = 'Remove a topic to make room.';
-        return false;
-      }
-      selected.set(key, topic);
-      const chip = buttons.get(key) ?? makeChip(key, topic);
-      chip.setAttribute('aria-pressed', 'true');
-      if (topic.custom) chip.setAttribute('aria-label', 'Remove ' + topic.label);
+  function addTopic(key, topic, origin) {
+    const terms = [...selected.values(), topic].map(item => item.terms);
+    if (!fitsQuery(terms)) {
+      feedback.textContent = 'Remove a topic to make room.';
+      return false;
     }
+
+    const token = document.createElement('button');
+    token.type = 'button';
+    token.className = 'lab-token';
+    token.setAttribute('aria-label', 'Remove ' + topic.label);
+    const name = document.createElement('span');
+    name.textContent = topic.label;
+    token.append(name);
+    token.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7m0-7-7 7"/></svg>');
+    token.addEventListener('click', () => removeTopic(key));
+
+    feedback.textContent = '';
+    selected.set(key, topic);
+    tokens.set(key, token);
+    const suggestion = suggestions.get(key);
+    if (suggestion) suggestion.hidden = true;
+    renderSentence();
     refresh();
+
+    if (origin && document.activeElement === origin) {
+      const remaining = [...suggestions.values()].filter(button => !button.hidden);
+      (remaining.find(button => origin.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING) ??
+        remaining.at(-1) ?? insert).focus({ preventScroll: true });
+    }
+    if (!reducedMotion.matches) token.animate(
+      [{ opacity: .48, transform: 'translateY(4px)' }, { opacity: 1, transform: 'translateY(0)' }],
+      { duration: 165, easing: 'cubic-bezier(.22, 1, .36, 1)' },
+    );
     return true;
   }
 
-  function addTopic() {
+  function removeTopic(key) {
+    const hadFocus = document.activeElement === tokens.get(key);
+    const suggestion = suggestions.get(key);
+    feedback.textContent = '';
+    selected.delete(key);
+    tokens.delete(key);
+    if (suggestion) suggestion.hidden = false;
+    renderSentence();
+    refresh();
+    if (hadFocus) (suggestion ?? insert).focus({ preventScroll: true });
+  }
+
+  function acceptDraft() {
     const draft = draftTopic();
     if (!draft) return;
     const pending = input.value;
@@ -297,7 +343,7 @@ export function mountAlchemySearch(dialog, originalQuery, setOpenQuery) {
     if (selected.has(draft.key)) {
       refresh();
       feedback.textContent = 'Already in your mix.';
-    } else if (!toggleTopic(draft.key, draft.topic)) {
+    } else if (!addTopic(draft.key, draft.topic)) {
       input.value = pending;
       refresh();
       return;
@@ -305,20 +351,29 @@ export function mountAlchemySearch(dialog, originalQuery, setOpenQuery) {
     input.focus({ preventScroll: true });
   }
 
-  for (const [key, topic] of known) makeChip(key, topic);
+  for (const [key, topic] of known) {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'lab-chip';
+    chip.textContent = topic.label;
+    chip.addEventListener('click', () => {
+      const draft = draftTopic();
+      if (draft?.key === key) input.value = '';
+      addTopic(key, topic, chip);
+    });
+    chips.append(chip);
+    suggestions.set(key, chip);
+  }
 
+  insert.addEventListener('click', () => input.focus());
   clear.addEventListener('click', () => {
-    for (const [key, topic] of selected) {
-      const chip = buttons.get(key);
-      if (topic.custom) {
-        chip.remove();
-        buttons.delete(key);
-      } else chip.setAttribute('aria-pressed', 'false');
-    }
     const hadFocus = document.activeElement === clear;
     selected.clear();
+    tokens.clear();
     input.value = '';
-    details.open = false;
+    for (const chip of suggestions.values()) chip.hidden = false;
+    renderSentence();
+    setPreview(false);
     feedback.textContent = '';
     refresh();
     if (hadFocus) chips.firstElementChild.focus({ preventScroll: true });
@@ -334,14 +389,13 @@ export function mountAlchemySearch(dialog, originalQuery, setOpenQuery) {
   input.addEventListener('keydown', event => {
     if (event.key !== 'Enter' || event.isComposing) return;
     event.preventDefault();
-    addTopic();
+    acceptDraft();
   });
-  add.addEventListener('click', addTopic);
-  dialog.addEventListener('change', event => {
-    if (event.target.type !== 'radio') return;
-    feedback.textContent = '';
-    refresh();
-  });
+  add.addEventListener('click', acceptDraft);
+  match.addEventListener('change', renderSentence);
+  for (const select of [mode, match, range]) select.addEventListener('change', updateDraft);
+
+  view.addEventListener('click', () => setPreview(preview.inert));
   open.addEventListener('click', event => { if (!refresh()) event.preventDefault(); });
   copy.addEventListener('click', async () => {
     const query = refresh();
@@ -349,8 +403,11 @@ export function mountAlchemySearch(dialog, originalQuery, setOpenQuery) {
     try {
       await navigator.clipboard.writeText(query);
       feedback.textContent = 'Copied.';
+      copy.dataset.copied = '';
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => delete copy.dataset.copied, 1600);
     } catch {
-      details.open = true;
+      setPreview(true);
       output.focus({ preventScroll: true });
       output.select();
       feedback.textContent = 'Query selected. Copy it manually.';
