@@ -442,7 +442,7 @@ body:has(.directory[data-enhanced]) { align-items: start; }
 .growth-form .signup-note span { display: inline-block; max-width: 100%; }
 .growth-form .signup-copy:has(.form-status:not(:empty)) .signup-note { visibility: hidden; }
 
-#stream-details .drawer-clip { overflow: clip; overflow-clip-margin: 12px; }
+.row[data-open] #stream-details .drawer-clip { overflow: clip; overflow-clip-margin: 12px; }
 .stream-details {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
