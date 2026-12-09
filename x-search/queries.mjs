@@ -78,8 +78,4 @@ export const searches = {
     ["French founders","Indie, SaaS and entrepreneurs","(\"faire connaissance\" OR \"?changer avec d?autres\" OR \"rencontrer d?autres\") (\"indie hacker\" OR SaaS OR fondateurs OR entrepreneurs)","frTower"],
     ["German game developers","Indie games and developers","(\"andere Entwickler kennenlernen\" OR \"mit anderen Entwicklern vernetzen\" OR \"mit anderen Indie-Entwicklern\" OR \"Lust euch zu vernetzen\") (gamedev OR indiedev OR \"mein Spiel\" OR \"Spiele entwickeln\")","deCastle"],
   ],
-  community: [
-    ["Community introductions","Peer invites within a community",withPeers(""),"group"],
-    ["Community game devs","Connection invitations inside game communities",withPeers("(\"indie game\" OR gamedev OR \"game developer\")"),"gameChat"],
-  ],
 };

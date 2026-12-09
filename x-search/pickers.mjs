@@ -43,6 +43,7 @@ export function mountPicker(select) {
   select.hidden = true;
 
   const viewport = window.visualViewport;
+  const alignRight = select.parentElement.classList.contains('picker-date');
   const padding = 12;
   const gap = 7;
 
@@ -50,20 +51,17 @@ export function mountPicker(select) {
     const anchor = trigger.getBoundingClientRect();
     const screenWidth = viewport?.width ?? window.innerWidth;
     const screenHeight = viewport?.height ?? window.innerHeight;
-    const topEdge = (viewport?.offsetTop ?? 0) + padding;
     const leftEdge = (viewport?.offsetLeft ?? 0) + padding;
     const rightEdge = leftEdge + screenWidth - 2 * padding;
-    const below = topEdge + screenHeight - 2 * padding - anchor.bottom - gap;
-    const above = anchor.top - topEdge - gap;
-    const desired = items.length * 40 + 12;
-    const openBelow = below >= desired || below >= above;
-    const height = Math.min(desired, Math.max(openBelow ? below : above, 48));
-    const width = Math.min(Math.max(anchor.width, 212), rightEdge - leftEdge);
-    menu.style.top = `${openBelow ? anchor.bottom + gap : Math.max(topEdge, anchor.top - height - gap)}px`;
-    menu.style.left = `${Math.max(leftEdge, Math.min(anchor.left, rightEdge - width))}px`;
-    menu.style.width = `${width}px`;
-    menu.style.maxHeight = `${height}px`;
-    menu.dataset.direction = openBelow ? 'down' : 'up';
+    const bottomEdge = (viewport?.offsetTop ?? 0) + screenHeight - padding;
+    const top = Math.min(anchor.bottom + gap, bottomEdge - 54);
+    const width = Math.min(Math.max(anchor.width, 190), rightEdge - leftEdge);
+    menu.style.top = top + 'px';
+    const alignedLeft = alignRight ? anchor.right - width : anchor.left;
+    const left = Math.max(leftEdge, Math.min(alignedLeft, rightEdge - width));
+    menu.style.left = (left - document.documentElement.getBoundingClientRect().left) + 'px';
+    menu.style.width = width + 'px';
+    menu.style.maxHeight = (bottomEdge - top) + 'px';
   }
 
   function focusItem(index) {
@@ -77,10 +75,7 @@ export function mountPicker(select) {
   function sync() {
     const current = options[select.selectedIndex].textContent;
     trigger.firstElementChild.textContent = current;
-    trigger.disabled = select.disabled;
-    trigger.setAttribute('aria-label', `${label}: ${current}`);
-    if (select.title) trigger.title = select.title;
-    else trigger.removeAttribute('title');
+    trigger.setAttribute('aria-label', label + ': ' + current);
     items.forEach((item, index) => {
       item.setAttribute('aria-selected', String(index === select.selectedIndex));
     });

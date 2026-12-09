@@ -4,7 +4,6 @@ import { mountPicker } from './pickers.mjs';
 
 const controls = document.querySelector('.search-controls');
 const filter = document.querySelector('#filter');
-const typingGlow = document.querySelector('.typing-glow');
 const topic = document.querySelector('#topic');
 const range = document.querySelector('#range');
 const list = document.querySelector('.search-list');
@@ -12,12 +11,11 @@ const template = document.querySelector('#preset');
 const more = document.querySelector('.more');
 const empty = document.querySelector('.empty-state');
 const keywordLink = document.querySelector('.keyword-link');
-const resultExits = document.querySelector('.result-exits');
 const clearKeyword = document.querySelector('.clear-keyword');
 const resetFilters = document.querySelector('.reset-filters');
 const count = document.querySelector('#result-count');
 const copyStatus = document.querySelector('#copy-status');
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const reduceMotionQuery = '(prefers-reduced-motion: reduce)';
 const resultMotion = new Set();
 
 const dialog = document.querySelector('.query-dialog');
@@ -32,9 +30,9 @@ const editorOpen = editorActionBar.querySelector('.open-x');
 const editorCopy = editorActionBar.querySelector('.copy');
 const viewport = window.visualViewport;
 
+let previousKeyword;
 let showAll = false;
 let visiblePresets = [];
-let typingMotion;
 let editorPreset;
 let copyTimer;
 let editorOpener;
@@ -52,7 +50,6 @@ function sinceDate(daysAgo) {
 }
 
 function defaultQuery(preset) {
-  if (preset.community) return `${preset.phrases} -filter:replies`;
   return originalQuery(preset.phrases);
 }
 
@@ -76,14 +73,14 @@ function setOpenQuery(link, query) {
 
 function setEditorQuery(query) {
   editorCopy.disabled = !query;
-  if (!editorOpen.hidden) setOpenQuery(editorOpen, query);
+  setOpenQuery(editorOpen, query);
 }
 
 function refreshQuery(preset) {
   const query = (preset.edited ?? defaultQuery(preset)).trim();
   if (preset.query !== query) {
     preset.query = query;
-    if (preset.link) setOpenQuery(preset.link, query);
+    setOpenQuery(preset.link, query);
   }
   if (dialog.open && editorPreset === preset) setEditorQuery(query);
   return query;
@@ -96,9 +93,9 @@ function updateEditorViewport() {
   dialog.style.setProperty('--visible-height', `${viewport.height}px`);
 }
 
-function setEditorNote() {
-  editorNote.textContent = editorPreset.community ? 'Paste into Search Community on X.' : '';
-  editorNote.hidden = !editorPreset.community;
+function hideEditorNote() {
+  editorNote.hidden = true;
+  editorNote.textContent = '';
 }
 
 function openEditor(preset, opener) {
@@ -111,14 +108,12 @@ function openEditor(preset, opener) {
   editorTitle.textContent = preset.title;
   heading.querySelector('.preset-icon')?.remove();
   heading.prepend(pixelIcon(preset.icon));
-  editorOpen.hidden = preset.community;
   editorOpen.setAttribute('aria-label', `Open in X: ${preset.title}`);
   editorCopy.setAttribute('aria-label', `Copy query for ${preset.title}`);
-  editorActionBar.classList.toggle('copy-only', preset.community);
   clearTimeout(copyTimer);
   delete editorCopy.dataset.copied;
   setEditorQuery(refreshQuery(preset));
-  setEditorNote();
+  hideEditorNote();
   dialog.showModal();
   updateEditorViewport();
   if (document.activeElement !== editorTitle) editorTitle.focus({ preventScroll: true });
@@ -143,7 +138,7 @@ async function copyEditedQuery() {
   }
 
   if (!dialog.open || editorPreset !== preset) return;
-  setEditorNote();
+  hideEditorNote();
   editorCopy.dataset.copied = '';
   copyStatus.textContent = `${preset.title} query copied.`;
   clearTimeout(copyTimer);
@@ -164,33 +159,27 @@ editorCopy.addEventListener('click', copyEditedQuery);
 
 const starterPresets = [];
 const remainingTopics = [];
-const communityPresets = [];
 for (const [group, entries] of Object.entries(searches)) {
-  const community = group === 'community';
-  const groupPresets = community ? communityPresets : [];
+  const groupPresets = [];
   const topicName = [...topic.options].find(option => option.value === group).textContent;
   for (const [title, summary, phrases, icon, starterRank] of entries) {
     const row = template.content.firstElementChild.cloneNode(true);
     const toggle = row.querySelector('.preset-toggle');
     const open = row.querySelector('.open-x');
-    const preset = { group, title, phrases, icon, row, toggle, community, link: community ? null : open, edited: null };
+    const preset = { group, title, phrases, icon, row, toggle, link: open, edited: null };
     preset.keywords = normalize(`${title} ${summary} ${topicName} ${phrases}`);
     toggle.querySelector('.preset-name').textContent = title;
     toggle.querySelector('small').textContent = summary;
     toggle.title = `View or edit ${title}`;
     toggle.setAttribute('aria-label', `View or edit query for ${title}`);
     toggle.addEventListener('click', () => openEditor(preset, toggle));
-    if (community) {
-      open.remove();
-    } else {
-      open.setAttribute('aria-label', `Open in X: ${title}`);
-      bindOpenLink(open, () => preset);
-    }
+    open.setAttribute('aria-label', `Open in X: ${title}`);
+    bindOpenLink(open, () => preset);
 
     if (starterRank) starterPresets[starterRank - 1] = preset;
     else groupPresets.push(preset);
   }
-  if (!community) remainingTopics.push(groupPresets);
+  remainingTopics.push(groupPresets);
 }
 
 const starters = starterPresets.filter(Boolean);
@@ -201,7 +190,6 @@ for (let index = 0; index < topicDepth; index++) {
     if (entries[index]) presets.push(entries[index]);
   }
 }
-presets.push(...communityPresets);
 list.append(...presets.map(preset => preset.row));
 
 function updateList(animate = false) {
@@ -213,8 +201,11 @@ function updateList(animate = false) {
   const limit = showAll ? matches.length : starters.length;
   const previous = visiblePresets;
   const next = matches.slice(0, limit);
-  const changed = previous.length !== next.length || previous.some((preset, index) => preset !== next[index]);
-  const before = animate && changed && !reducedMotion.matches ? captureResultRows(previous) : null;
+  const hideMore = limit >= matches.length;
+  const changed = previous.length !== next.length || more.hidden !== hideMore ||
+    previous.some((preset, index) => preset !== next[index]);
+  const before = animate && changed && !matchMedia(reduceMotionQuery).matches ? captureResultRows(previous) : null;
+  if (changed) stopResultMotion();
   visiblePresets = next;
   const visible = new Set(next);
 
@@ -225,77 +216,63 @@ function updateList(animate = false) {
       preset.iconReady = true;
     }
   }
-  more.hidden = limit >= matches.length;
+  more.hidden = hideMore;
   more.textContent = `Show all ${matches.length} searches`;
   empty.hidden = matches.length > 0;
   refreshVisibleQueries();
   clearKeyword.disabled = !filter.value;
   count.textContent = `${matches.length} ${matches.length === 1 ? 'search' : 'searches'}${more.hidden ? '' : `, showing ${visiblePresets.length}`}`;
-  range.disabled = topic.value === 'community';
-  range.title = range.disabled ? 'Community searches aren’t date-filtered' : '';
-  syncRange();
 
-  if (before) animateResults(before, visible);
+  if (before) animateResults(before);
 }
 
-function inView(rect) {
-  return rect.bottom > 0 && rect.top < window.innerHeight;
+function inView(box) {
+  const top = viewport?.offsetTop ?? 0;
+  return box.bottom > top && box.top < top + (viewport?.height ?? window.innerHeight);
 }
 
 function stopResultMotion() {
   for (const animation of resultMotion) animation.cancel();
   resultMotion.clear();
-  resultExits.replaceChildren();
 }
 
 function captureResultRows(previous) {
-  // Read the current animated positions so fast typing can interrupt a transition.
-  const positions = new Map(previous.map(preset => [preset, preset.row.getBoundingClientRect()]));
-  stopResultMotion();
+  const positions = new Map();
+  for (const element of [...previous.map(preset => preset.row), empty, more]) {
+    if (element.hidden) continue;
+    const box = element.getBoundingClientRect();
+    if (inView(box)) positions.set(element, { top: box.top, opacity: Number(getComputedStyle(element).opacity) });
+  }
   return positions;
 }
 
-function animateResult(element, from, to, duration, onFinish) {
-  const animation = element.animate([from, to], { duration, easing: 'cubic-bezier(.22, 1, .36, 1)' });
-  resultMotion.add(animation);
-  animation.onfinish = () => {
-    resultMotion.delete(animation);
-    onFinish?.();
-  };
-}
-
-function animateResults(before, visible) {
-  const next = [...visible].map(preset => [preset, preset.row.getBoundingClientRect()]);
-  const maxTravel = Math.min(140, window.innerHeight / 4);
-
-  for (const [preset, box] of before) {
-    if (visible.has(preset) || !inView(box)) continue;
-    const ghost = preset.row.cloneNode(true);
-    ghost.hidden = false;
-    Object.assign(ghost.style, { top: `${box.top}px`, left: `${box.left}px`, width: `${box.width}px` });
-    resultExits.append(ghost);
-    animateResult(ghost, { opacity: .46 }, { opacity: 0, transform: 'translateY(-3px)' }, 125, () => ghost.remove());
-  }
-
-  for (const [preset, box] of next) {
+function animateResults(before) {
+  const elements = [...visiblePresets.map(preset => preset.row), empty, more];
+  const frames = [];
+  for (const element of elements) {
+    if (element.hidden) continue;
+    const box = element.getBoundingClientRect();
     if (!inView(box)) continue;
-    const old = before.get(preset);
-    const offset = old ? old.top - box.top : 0;
-    if (old && Math.abs(offset) < 1) continue;
-    const from = old && inView(old) && Math.abs(offset) <= maxTravel
-      ? { transform: `translateY(${offset}px)` }
-      : { opacity: .4, transform: 'translateY(5px)' };
-    animateResult(preset.row, from, { opacity: 1, transform: 'translateY(0)' }, 195);
+    const old = before.get(element);
+    const shift = old ? old.top - box.top : 4;
+    const offset = Math.abs(shift) <= 72 ? shift : 4;
+    const opacity = old && Math.abs(shift) <= 72 ? old.opacity : .55;
+    if (Math.abs(offset) < 1 && opacity === 1) continue;
+    frames.push({ element, offset, opacity });
   }
-
-  if (!visible.size) {
-    animateResult(empty, { opacity: .4, transform: 'translateY(4px)' }, { opacity: 1, transform: 'translateY(0)' }, 175);
+  for (const { element, offset, opacity } of frames) {
+    const animation = element.animate([
+      { opacity, transform: `translateY(${offset}px)` },
+      { opacity: 1, transform: 'translateY(0)' },
+    ], { duration: 165, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+    resultMotion.add(animation);
+    animation.onfinish = () => resultMotion.delete(animation);
   }
 }
 
 function refreshKeywordLink() {
   const term = filter.value.replace(/["\u201c\u201d]/g, '').trim().replace(/\s+/g, ' ');
-  keywordLink.hidden = empty.hidden || !term || topic.value === 'community';
+  keywordLink.hidden = empty.hidden || !term;
   if (keywordLink.hidden) return;
   keywordLink.firstElementChild.textContent = `Search X for \u201c${term}\u201d`;
   setOpenQuery(keywordLink, originalQuery(`${peerInvites} "${term}"`));
@@ -334,21 +311,13 @@ function saveControls() {
 }
 
 function handleKeywordInput(event) {
-  if (event.isComposing) return;
-  if (!reducedMotion.matches && filter.value && typingMotion?.playState !== 'running') {
-    typingMotion = typingGlow.animate([
-      { opacity: .06, transform: 'scaleX(.88)' },
-      { opacity: .72, transform: 'scaleX(1)', offset: .26 },
-      { opacity: 0, transform: 'scaleX(1)' },
-    ], { duration: 265, easing: 'ease-out' });
-  }
+  if (event?.isComposing || filter.value === previousKeyword) return;
+  previousKeyword = filter.value;
   applyFilter();
 }
 
-reducedMotion.addEventListener('change', () => {
-  if (!reducedMotion.matches) return;
-  stopResultMotion();
-  typingMotion?.cancel();
+matchMedia(reduceMotionQuery).addEventListener('change', event => {
+  if (event.matches) stopResultMotion();
 });
 filter.addEventListener('input', handleKeywordInput);
 filter.addEventListener('compositionend', handleKeywordInput);
@@ -362,14 +331,17 @@ filter.addEventListener('keydown', event => {
 });
 clearKeyword.addEventListener('click', () => {
   filter.value = '';
-  applyFilter();
+  filter.focus({ preventScroll: true });
+  handleKeywordInput();
   saveControls();
-  filter.focus();
 });
 resetFilters.addEventListener('click', () => {
   filter.value = '';
   topic.value = 'all';
+  range.value = '0';
   syncTopic();
+  syncRange();
+  previousKeyword = filter.value;
   applyFilter();
   saveControls();
   visiblePresets[0].toggle.focus({ preventScroll: true });
@@ -389,14 +361,14 @@ window.addEventListener('focus', refreshVisibleQueries);
 more.addEventListener('click', () => {
   showAll = true;
   updateList(true);
-  visiblePresets[starters.length]?.toggle.focus();
+  visiblePresets[starters.length]?.toggle.focus({ preventScroll: true });
 });
 
 queryText.addEventListener('input', () => {
   editorPreset.edited = queryText.value === defaultQuery(editorPreset) ? null : queryText.value;
   resetQuery.setAttribute('aria-disabled', String(editorPreset.edited === null));
   refreshQuery(editorPreset);
-  setEditorNote();
+  hideEditorNote();
 });
 resetQuery.addEventListener('click', () => {
   if (editorPreset.edited === null) return;
@@ -404,13 +376,14 @@ resetQuery.addEventListener('click', () => {
   queryText.value = defaultQuery(editorPreset);
   resetQuery.setAttribute('aria-disabled', 'true');
   refreshQuery(editorPreset);
-  setEditorNote();
+  hideEditorNote();
   editorTitle.focus({ preventScroll: true });
 });
 scrim.addEventListener('click', () => dialog.close());
 dialog.addEventListener('close', () => {
   if (dialog.open) return;
-  editorOpener?.focus({ preventScroll: true });
+  const focused = document.activeElement;
+  if (focused === document.body || dialog.contains(focused)) editorOpener?.focus({ preventScroll: true });
   editorPreset = null;
 });
 viewport?.addEventListener('resize', updateEditorViewport);
@@ -419,5 +392,6 @@ viewport?.addEventListener('scroll', updateEditorViewport);
 readControls();
 const syncTopic = mountPicker(topic);
 const syncRange = mountPicker(range);
+previousKeyword = filter.value;
 updateList();
 controls.hidden = false;

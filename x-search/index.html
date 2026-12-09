@@ -5,6 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-visual">
   <meta name="theme-color" content="#080808">
   <meta name="description" content="Ready-to-use X searches for finding founders, developers and other people who want to connect.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="X Search">
+  <meta property="og:description" content="Find founders, developers and other people who want to connect on X.">
+  <meta property="og:url" content="https://samistudio.nl/x-search/">
+  <meta property="og:image" content="https://samistudio.nl/x-search/share-card.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="X Search. Find your people. A pixel-lit magnifying glass on a dark LED panel.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@TheXSami">
+  <meta name="twitter:image" content="https://samistudio.nl/x-search/share-card.jpg">
   <link rel="canonical" href="https://samistudio.nl/x-search/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -17,10 +29,16 @@
 <body class="search-page">
   <div class="ambient" aria-hidden="true"><div class="phosphor"></div><div class="chroma"><i></i></div></div>
   <main class="signal search-desk">
-    <a class="back-link" href="/links/">
-      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>
-      Sami’s links
-    </a>
+    <nav class="search-topbar" aria-label="Page">
+      <a class="back-link" href="/links/">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>
+        Sami’s links
+      </a>
+      <a class="share-link" href="https://x.com/intent/tweet?text=A+quick+way+to+find+people+to+connect+with+on+X.+Made+by+%40TheXSami&amp;url=https%3A%2F%2Fsamistudio.nl%2Fx-search%2F" target="_blank" rel="noopener noreferrer" aria-label="Share on X">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 12V3m-3 3 3-3 3 3M5 8H4v9h12V8h-1"/></svg>
+        Share
+      </a>
+    </nav>
     <header class="intro">
       <h1>X Search</h1>
       <p>Find your people</p>
@@ -29,9 +47,8 @@
     <div class="search-controls" hidden>
       <div class="search-field">
         <svg class="search-symbol" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="4.75"/><path d="m12 12 4 4"/></svg>
-        <span class="typing-glow" aria-hidden="true"></span>
         <label class="sr-only" for="filter">Filter searches</label>
-        <input type="search" id="filter" placeholder="Try iOS, Grok, Godot…" autocomplete="off" spellcheck="false" enterkeyhint="search">
+        <input type="text" inputmode="search" id="filter" placeholder="Try iOS, Grok, Godot…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
         <button class="clear-keyword" type="button" aria-label="Clear keyword" title="Clear keyword" disabled>
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7m0-7-7 7"/></svg>
         </button>
@@ -49,8 +66,8 @@
             <option value="business">Business</option>
             <option value="games">Games</option>
             <option value="languages">Languages</option>
-            <option value="community">X Communities</option>
           </select>
+          <svg class="picker-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 6.5 3.5 3.5 3.5-3.5"/></svg>
         </div>
         <div class="picker picker-date">
           <label class="sr-only" for="range">Search dates</label>
@@ -59,6 +76,7 @@
             <option value="1">Since yesterday</option>
             <option value="6">Last 7 days</option>
           </select>
+          <svg class="picker-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 6.5 3.5 3.5 3.5-3.5"/></svg>
         </div>
       </div>
     </div>
@@ -77,8 +95,6 @@
     <button class="quiet-action more" type="button" hidden>Show all searches</button>
     <noscript><p>Enable JavaScript to filter searches and use today’s date.</p></noscript>
   </main>
-
-  <div class="result-exits" aria-hidden="true" inert></div>
 
   <template id="preset">
     <li class="preset">
