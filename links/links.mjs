@@ -15,7 +15,20 @@ function makeGlyph(name) {
   icon.classList.add('glyph');
   icon.setAttribute('viewBox', '0 0 25 25');
   icon.setAttribute('aria-hidden', 'true');
-  for (const point of pixelIcons[name]) icon.append(makeCell(point));
+  for (const point of pixelIcons[name]) {
+    const cell = makeCell(point);
+    if (name === 'growth') {
+      const [x, y, , tone] = point;
+      const phase = (x * 17 + y * 11) % 23;
+      if (tone >= .55 && phase % 3 === 0) {
+        cell.classList.add('pixel-echo');
+        // Offset neighbouring sparks and give them different repeat periods.
+        cell.style.setProperty('--echo-delay', (1720 + (phase % 8) * 58 + x * 13) + 'ms');
+        cell.style.setProperty('--echo-period', (2050 + (y % 5) * 157 + (phase % 4) * 120) + 'ms');
+      }
+    }
+    icon.append(cell);
+  }
   return icon;
 }
 

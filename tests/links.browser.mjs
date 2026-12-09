@@ -44,7 +44,8 @@ const count = await (async () => {
           .filter(animation => animation.effect.getTiming().iterations !== Infinity)
           .map(animation => animation.finished)));
       const echoCycles = () => firstGlyph.evaluate(icon => icon.getAnimations({subtree:true})
-        .find(animation => animation.animationName === 'growth-echo')?.effect.getComputedTiming().currentIteration);
+        .filter(animation => animation.animationName === 'growth-echo')
+        .reduce((latest, animation) => Math.max(latest ?? 0, animation.effect.getComputedTiming().currentIteration ?? 0), undefined));
       const lightStartTime = () => firstGlyph.evaluate(icon =>
         icon.getAnimations({subtree:true}).find(animation => animation.animationName === 'growth-draw')?.startTime);
       const ambientFrame = () => page.locator('.ambient-light').evaluate(canvas => {
@@ -73,6 +74,11 @@ const count = await (async () => {
       assert.equal(initial.height, height, name);
       assert.equal(initial.docWidth, width, name);
       assert.ok(initial.headerLengths.every(h=>h >= 44), name);
+      assert.ok(await triggers.evaluateAll(buttons => buttons.every(button => {
+        const glyph = button.querySelector('.glyph').getBoundingClientRect();
+        const title = button.querySelector('.title').getBoundingClientRect();
+        return glyph.width === 36 && glyph.height === 36 && title.left - glyph.right >= 10;
+      })), name + ' larger icons retain their clearance');
       const publishCapture = output && ['mobile', 'desktop'].includes(name);
       const startFilm = async (label, recordFrames) => {
         await page.screencast.start({ path: path(name + '-' + label + '.webm'), fps: 60,
@@ -153,6 +159,10 @@ const count = await (async () => {
           .filter(animation => animation.animationName === 'growth-echo')
           .map(animation => animation.effect.getTiming().delay)));
         assert.ok(holdBeforeEcho >= 1400, name + ' holds before the first repeat');
+        const echoDurations = await firstGlyph.evaluate(icon => [...new Set(icon.getAnimations({subtree:true})
+          .filter(animation => animation.animationName === 'growth-echo')
+          .map(animation => animation.effect.getTiming().duration))]);
+        assert.ok(echoDurations.length > 1, name + ' sparks have independent repeat lengths');
         await page.waitForFunction(() => document.querySelector('#growth-trigger .glyph').getAnimations({subtree:true})
           .some(animation => animation.animationName === 'growth-echo' && animation.effect.getComputedTiming().currentIteration >= 1));
         assert.ok(await echoCycles() >= 1, name + ' repeats the draw while closed and hovered');

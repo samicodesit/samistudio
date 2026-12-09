@@ -219,7 +219,7 @@ body:has(.directory[data-enhanced]) { align-items: start; }
 .trigger:focus-visible { outline-offset: -2px; }
 .glyph {
   width: 100%;
-  scale: 1.25;
+  scale: 1.5;
   height: auto;
   overflow: visible;
   color: #f2f6f7;
@@ -236,50 +236,60 @@ body:has(.directory[data-enhanced]) { align-items: start; }
 .row:is([data-open], [data-pointer-hover], :has(:focus-visible)) .glyph {
   filter: drop-shadow(0 0 2px #f3f8ff81) drop-shadow(0 0 6px #edf5ff47);
 }
-/* All three inputs use the same animation, so handing off between them holds the final frame. */
+/* Keep the current draw when hover or keyboard focus hands off to an open row. */
 .row:is([data-open], [data-pointer-hover], :has(:focus-visible)) .pixel {
   opacity: var(--lit-tone);
-  animation: pixel-travel 210ms ease-out both;
+  animation: var(--pixel-draw) var(--pixel-duration) cubic-bezier(.22, .7, .27, 1) both;
   animation-delay: var(--wait);
 }
-@keyframes pixel-travel {
-  0% { opacity: var(--rest-tone); }
-  30% { opacity: 1; filter: drop-shadow(0 0 1px #fff); }
-  100% { opacity: var(--lit-tone); }
-}
+[data-row="growth"] { --pixel-draw: growth-draw; --pixel-duration: 260ms; }
+[data-row="build"] { --pixel-draw: box-unfold; --pixel-duration: 250ms; }
+[data-row="stream"] { --pixel-draw: monitor-scan; --pixel-duration: 215ms; }
+[data-row="coffee"] { --pixel-draw: steam-rise; --pixel-duration: 270ms; }
 
 [data-row="growth"] .pixel {
-  --lit-tone: min(1, calc(.38 + var(--tone) * .78));
-  --growth-halo: drop-shadow(0 0 .4px #fff6);
-  --growth-flare: drop-shadow(0 0 1px #fffc) drop-shadow(0 0 1.9px #f4fbff6b);
+  --lit-tone: min(1, calc(.31 + var(--tone) * .85));
+  --growth-halo: drop-shadow(0 0 .4px #fff5);
 }
 [data-row="growth"]:is([data-open], [data-pointer-hover], :has(:focus-visible)) .glyph {
-  filter: drop-shadow(0 0 1.2px #ffffffa6) drop-shadow(0 0 3.5px #edf7ff71) drop-shadow(0 0 7px #ccdfff35);
+  filter: drop-shadow(0 0 1.2px #ffffff86) drop-shadow(0 0 3.5px #edf7ff65) drop-shadow(0 0 7px #ccdfff33);
 }
 @media (prefers-reduced-motion: no-preference) {
-  [data-row="growth"]:is([data-open], [data-pointer-hover], :has(:focus-visible)) .pixel {
-    animation-name: growth-draw;
-    animation-duration: 260ms;
-  }
-  /* Keep the same draw animation when a hovered row opens. Only the echo stops. */
-  [data-row="growth"][data-pointer-hover]:not([data-open]) .pixel {
+  [data-row="growth"][data-pointer-hover]:not([data-open]) .pixel-echo {
     animation-name: growth-draw, growth-echo;
-    animation-duration: 260ms, 1950ms;
-    animation-timing-function: ease-out, ease-in-out;
-    animation-delay: var(--wait), calc(var(--wait) + 1500ms);
+    animation-duration: var(--pixel-duration), var(--echo-period);
+    animation-timing-function: cubic-bezier(.22, .7, .27, 1), ease-in-out;
+    animation-delay: var(--wait), var(--echo-delay);
     animation-iteration-count: 1, infinite;
     animation-fill-mode: both, none;
   }
 }
 @keyframes growth-draw {
-  from { opacity: calc(var(--rest-tone) * .45); filter: none; }
-  37% { opacity: 1; filter: var(--growth-flare); }
+  from { opacity: var(--rest-tone); filter: none; }
+  26% { opacity: 1; filter: drop-shadow(0 0 .85px #fffa); }
+  52% { opacity: calc(var(--lit-tone) * .84); filter: var(--growth-halo); }
   to { opacity: var(--lit-tone); filter: var(--growth-halo); }
 }
 @keyframes growth-echo {
-  0%, 34%, 100% { opacity: var(--lit-tone); filter: var(--growth-halo); }
-  8% { opacity: calc(var(--rest-tone) * .63); filter: none; }
-  17% { opacity: 1; filter: var(--growth-flare); }
+  0%, 27%, 100% { opacity: var(--lit-tone); filter: var(--growth-halo); }
+  8% { opacity: calc(var(--lit-tone) * .78); filter: none; }
+  13% { opacity: 1; filter: drop-shadow(0 0 .85px #fffa); }
+}
+@keyframes box-unfold {
+  from { opacity: calc(var(--rest-tone) * .50); }
+  47% { opacity: min(1, calc(var(--lit-tone) + .17)); filter: drop-shadow(0 0 .7px #fff8); }
+  to { opacity: var(--lit-tone); filter: none; }
+}
+@keyframes monitor-scan {
+  from { opacity: calc(var(--rest-tone) * .52); }
+  24% { opacity: min(1, calc(var(--lit-tone) + .27)); filter: drop-shadow(0 0 .8px #fff9); }
+  58% { opacity: calc(var(--lit-tone) * .85); filter: none; }
+  to { opacity: var(--lit-tone); }
+}
+@keyframes steam-rise {
+  from { opacity: calc(var(--rest-tone) * .72); }
+  43% { opacity: min(1, calc(var(--lit-tone) + .18)); filter: drop-shadow(0 0 .65px #fffa); }
+  to { opacity: var(--lit-tone); filter: none; }
 }
 
 .chevron {
