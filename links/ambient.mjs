@@ -100,12 +100,12 @@ export function mountAmbient(canvas, reduced) {
 
         // A dot gets a new chance to spark each cycle, independently of its neighbours.
         if (Math.abs(phase - peak) < radius && randomCell(column, row, cycle, seed ^ 0x298f9bd1) < .021 + .115 * intensity) {
-          glint = (1 - smooth(0, radius, Math.abs(phase - peak))) * (.14 + .86 * light);
+          glint = (1 - smooth(0, radius, Math.abs(phase - peak))) * (.20 + .80 * light);
         }
         data[pixel] = red + 57 * glint;
         data[pixel + 1] = green + 56 * glint;
         data[pixel + 2] = blue + 53 * glint;
-        data[pixel + 3] = 9 + 177 * intensity * (.67 + .33 * variation) + 127 * glint;
+        data[pixel + 3] = 9 + 177 * intensity * (.67 + .33 * variation) + 146 * glint;
       }
     }
     context.putImageData(image, 0, 0);
