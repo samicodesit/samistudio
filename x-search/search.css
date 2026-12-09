@@ -68,6 +68,9 @@ html:has(.query-dialog[open]) { overflow: hidden; }
   text-align: center;
   white-space: nowrap;
 }
+.search-page .alchemy-trigger:focus-visible { outline: none; }
+.alchemy-trigger:focus-visible .alchemy-icon { filter: drop-shadow(0 0 5px #bde8df); }
+.alchemy-trigger:focus-visible .alchemy-label { color: #e4f7f3; text-decoration: underline; text-underline-offset: 3px; }
 .alchemy-trigger:active .alchemy-icon { opacity: .76; }
 
 .search-topbar {
