@@ -30,10 +30,10 @@ function avatarTiles(side) {
   return tiles;
 }
 
-function paintTiles(context, image, tiles, side, time, arriving) {
+function paintTiles(context, image, tiles, side, time, arriving, arrivalStart = .34) {
   const sourceScale = image.naturalWidth / side;
   for (const tile of tiles) {
-    const delay = arriving ? .34 + tile.phase * .18 : tile.phase * .14;
+    const delay = arriving ? arrivalStart + tile.phase * .18 : tile.phase * .14;
     const progress = clamp((time - delay) / (arriving ? .43 : .49));
     const opacity = arriving ? 1 - (1 - progress) ** 2 : 1 - progress ** 1.5;
     if (opacity <= 0) continue;
@@ -66,6 +66,7 @@ function mountCircle(section) {
   let index = 0;
   let frame = 0;
   let firstShow = 0;
+  let introducing = false;
   let hovered = false;
 
   const timer = meter.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }],
@@ -88,6 +89,7 @@ function mountCircle(section) {
   function restart() {
     cancelAnimationFrame(frame);
     frame = 0;
+    introducing = false;
     canvas.hidden = true;
     canvas.style.removeProperty('opacity');
     portrait.style.removeProperty('opacity');
@@ -98,25 +100,29 @@ function mountCircle(section) {
     else timer.play();
   }
 
+  async function showFirst() {
+    const pending = firstShow;
+    try { await portrait.decode(); } catch { /* Leave the profile link available if its photo fails. */ }
+    if (pending !== firstShow) return;
+    firstShow = 0;
+    if (paused()) return;
+    animateProfile(index, null);
+    section.style.removeProperty('visibility');
+    section.removeAttribute('data-waiting');
+  }
+
   function reconcile() {
     if (section.hasAttribute('data-waiting')) {
       if (paused()) {
         clearTimeout(firstShow);
         firstShow = 0;
       } else if (!firstShow) {
-        firstShow = setTimeout(() => {
-          firstShow = 0;
-          if (paused()) return;
-          section.removeAttribute('data-waiting');
-          if (!reduced.matches) section.animate([{ opacity: 0 }, { opacity: 1 }],
-            { duration: 150, easing: 'ease-out' });
-          timer.play();
-        }, initialDelay);
+        firstShow = setTimeout(showFirst, initialDelay);
       }
       return;
     }
     if (paused()) {
-      if (frame) restart();
+      if (frame && !introducing) restart();
       else timer.pause();
     } else if (!frame) {
       timer.play();
@@ -128,17 +134,25 @@ function mountCircle(section) {
       restart();
       return;
     }
-    const next = (index + 1) % handles.length;
-    const from = images[index];
-    const to = images[next];
+    animateProfile((index + 1) % handles.length, images[index]);
+  }
+
+  function animateProfile(next, from) {
+    const opening = from === null;
+    const to = opening ? portrait : images[next];
     if (!to.naturalWidth) {
       restart();
       return;
     }
-    if (reduced.matches || !context || !from.naturalWidth) {
-      paintProfile(next);
+    if (reduced.matches || !context || (from && !from.naturalWidth)) {
+      if (next !== index) paintProfile(next);
       restart();
       return;
+    }
+    if (opening) {
+      introducing = true;
+      portrait.style.opacity = '0';
+      handle.style.opacity = '0';
     }
 
     const side = portrait.getBoundingClientRect().width;
@@ -158,16 +172,16 @@ function mountCircle(section) {
         return;
       }
       context.clearRect(0, 0, size, size);
-      paintTiles(context, from, tiles, side, time, false);
-      paintTiles(context, to, tiles, side, time, true);
+      if (from) paintTiles(context, from, tiles, side, time, false);
+      paintTiles(context, to, tiles, side, time, true, opening ? 0 : .34);
       const scatter = smooth(time / .16);
       const reveal = smooth((time - .64) / .30);
       const settle = smooth((time - .78) / .22);
       canvas.hidden = false;
       canvas.style.opacity = String(scatter * (1 - settle));
-      portrait.style.opacity = String(time < .5 ? 1 - scatter : reveal);
-      handle.style.opacity = String(.12 + .88 * smooth(Math.abs(2 * time - 1)));
-      meter.style.opacity = String(1 - smooth((time - .18) / .60));
+      portrait.style.opacity = String(!opening && time < .5 ? 1 - scatter : reveal);
+      handle.style.opacity = String(opening ? smooth((time - .36) / .56) : .12 + .88 * smooth(Math.abs(2 * time - 1)));
+      if (!opening) meter.style.opacity = String(1 - smooth((time - .18) / .60));
       frame = requestAnimationFrame(animate);
     }
     frame = requestAnimationFrame(animate);
