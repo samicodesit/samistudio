@@ -79,3 +79,11 @@ test('anonymous bursts are throttled without a paid service', async () => {
   assert.equal((await handler(request())).status, 429);
   assert.equal(provider.calls.length, 12);
 });
+
+test('Vercel invokes the signup function through the Web Handler fetch interface', async () => {
+  const { default: handler } = await import('../api/growth-signup.mjs');
+  assert.equal(typeof handler.fetch, 'function');
+  const response = await handler.fetch(new Request('https://samistudio.nl/api/growth-signup'));
+  assert.equal(response.status, 405);
+  assert.equal(response.headers.get('allow'), 'POST');
+});

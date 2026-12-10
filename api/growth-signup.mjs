@@ -1,4 +1,4 @@
-﻿const RESEND = 'https://api.resend.com';
+const RESEND = 'https://api.resend.com';
 const PRODUCTION_ORIGINS = ['https://samistudio.nl', 'https://www.samistudio.nl'];
 const WINDOW_MS = 60_000;
 const LIMIT = 12;
@@ -78,7 +78,7 @@ export function createSignupHandler({ key, segment, topic, previewOrigin, fetch:
   };
 }
 
-export default createSignupHandler({
+const signup = createSignupHandler({
   key: process.env.GROWTH_RESEND_API_KEY,
   segment: process.env.GROWTH_RESEND_SEGMENT_ID,
   topic: process.env.GROWTH_RESEND_TOPIC_ID,
@@ -86,3 +86,5 @@ export default createSignupHandler({
     ? 'https://' + process.env.VERCEL_URL
     : undefined,
 });
+
+export default { fetch: signup };
