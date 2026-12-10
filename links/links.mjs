@@ -93,12 +93,40 @@ directory.setAttribute('data-enhanced', '');
 function setupNewsletterForms() {
   for (const form of directory.querySelectorAll('[data-newsletter]')) {
     const status = form.querySelector('.form-status');
-    form.addEventListener('submit', event => {
+    const button = form.querySelector('button');
+    const email = form.querySelector('#growth-email');
+    const newsletter = form.querySelector('[name="newsletter"]');
+    form.addEventListener('submit', async event => {
       event.preventDefault();
-      status.textContent = 'Signup is unavailable.';
+      if (button.disabled) return;
+      button.disabled = true;
+      button.setAttribute('aria-busy', 'true');
+      form.dataset.signupState = 'pending';
+      status.textContent = 'Saving your request…';
+      try {
+        const response = await fetch('/api/growth-signup', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ email: email.value, newsletter: newsletter.checked }),
+        });
+        if (!response.ok) throw new Error('Signup failed');
+        form.reset();
+        form.dataset.signupState = 'success';
+        status.textContent = 'You’re on the list. I’ll email you the guide when it’s ready.';
+      } catch {
+        delete form.dataset.signupState;
+        status.textContent = 'Couldn’t save your request. Please try again.';
+      } finally {
+        button.removeAttribute('aria-busy');
+        button.disabled = false;
+      }
     });
-    form.addEventListener('input', () => { status.textContent = ''; });
-    form.querySelector('button').disabled = false;
+    form.addEventListener('input', () => {
+      if (button.disabled) return;
+      delete form.dataset.signupState;
+      status.textContent = '';
+    });
+    button.disabled = false;
   }
 }
 

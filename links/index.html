@@ -22,7 +22,7 @@
   <main class="signal">
     <header class="intro">
       <h1>Hi, I’m Sami.</h1>
-      <p>What brings you here?</p>
+      <p>Here&rsquo;s what I&rsquo;m up to.</p>
     </header>
 
     <section class="directory" aria-label="Sami’s links">
@@ -33,7 +33,7 @@
             <div class="drawer-body">
               <form class="newsletter growth-form" data-newsletter method="post">
                 <div class="signup-copy">
-                  <p class="signup-note" id="growth-signup-note"><span>What helped me grow on X,</span> <span>straight to your inbox.</span></p>
+                  <p class="signup-note" id="growth-signup-note"><span>What helped me grow on X,</span> <span>in a guide I&rsquo;m writing.</span></p>
                   <span class="form-status" role="status"></span>
                 </div>
                 <label class="sr-only" for="growth-email">Email address</label>
@@ -41,11 +41,23 @@
                   <input id="growth-email" type="email" placeholder="you@example.com" autocomplete="email" aria-describedby="growth-signup-note" required>
                   <button class="action icon-action signup-send" type="submit" aria-label="Subscribe" title="Subscribe" disabled>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <rect x="3.3" y="5.6" width="17.4" height="12.8" rx="2.1"/>
-                      <path d="m4.2 7.2 6.5 5.2a2 2 0 0 0 2.6 0l6.5-5.2"/>
+                      <g class="signup-envelope">
+                        <rect x="3.3" y="5.6" width="17.4" height="12.8" rx="2.1"/>
+                        <path d="m4.2 7.2 6.5 5.2a2 2 0 0 0 2.6 0l6.5-5.2"/>
+                      </g>
+                      <g class="signup-pixels" fill="currentColor" stroke="none">
+                        <rect x="3" y="10.5" width="3" height="3" rx=".35"/>
+                        <rect x="10.5" y="10.5" width="3" height="3" rx=".35"/>
+                        <rect x="18" y="10.5" width="3" height="3" rx=".35"/>
+                      </g>
+                      <path class="signup-check" d="m5 12 4.5 4.5L19 7" pathLength="1"/>
                     </svg>
                   </button>
                 </div>
+                <label class="newsletter-opt-in">
+                  <input type="checkbox" name="newsletter">
+                  <span>Also send me your newsletter</span>
+                </label>
               </form>
             </div>
           </div>
@@ -65,7 +77,7 @@
           <div class="drawer-clip">
             <div class="drawer-body">
               <div class="panel-actions">
-                <a class="action" href="mailto:hello@samistudio.nl?subject=30-minute%20project%20call&amp;body=Hi%20Sami%2C%0D%0A%0D%0AI'd%20like%20to%20book%20a%2030-minute%20call%20about%20a%20project.%0D%0A%0D%0AWhat%20I'm%20building%3A%0D%0ATimes%20that%20work%20for%20me%3A%0D%0A">Request a 30-min call <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h15m-7-7 7 7-7 7" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                <a class="action" href="https://calendly.com/hello-samistudio/30min">Request a 30-min call <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h15m-7-7 7 7-7 7" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
                 <a class="text-action" href="mailto:hello@samistudio.nl?subject=Project%20brief&amp;body=Hi%20Sami%2C%0D%0A%0D%0AHere's%20what%20I'd%20like%20to%20build%3A%0D%0A%0D%0ATimeline%3A%0D%0A">Send a brief</a>
               </div>
             </div>
@@ -82,7 +94,7 @@
                   <p class="stream-name">Christmas market tech stream</p>
                   <p class="stream-meta">Netherlands · <time datetime="2026-12-12T19:00:00+01:00">Sat 12 Dec · 19:00 CET</time></p>
                 </div>
-                <a class="action icon-action" href="https://kick.com/" aria-label="Open Kick" title="Open Kick">
+                <a class="action icon-action" href="https://kick.com/thexsami" aria-label="Open Kick" title="Open Kick">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M8.5 5.3v13.4l10-6.7z"/>
                   </svg>

@@ -2,6 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "",
-  "buildCommand": "node --test tests/studio.test.mjs && node scripts/build-studio.mjs",
+  "buildCommand": "node --test tests/studio.test.mjs tests/links.test.mjs tests/growth-signup.test.mjs && node scripts/build-studio.mjs",
+  "functions": { "api/growth-signup.mjs": { "maxDuration": 6 } },
   "outputDirectory": "dist"
 }

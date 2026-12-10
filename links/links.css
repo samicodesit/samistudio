@@ -457,6 +457,24 @@ body:has(.directory[data-enhanced]) { align-items: start; }
   gap: 14px;
 }
 .growth-form .signup-line input { padding: 12px 2px 0; }
+.growth-form .newsletter-opt-in {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 24px;
+  margin-block-start: 9px;
+  color: #b7b7bd;
+  font-size: 13px;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.growth-form .newsletter-opt-in input {
+  flex: none;
+  inline-size: 14px;
+  block-size: 14px;
+  margin: 0;
+  accent-color: #f5f4f0;
+}
 .growth-form .signup-line input::placeholder { font-size: var(--signup-copy-size); }
 .growth-form .signup-copy {
   display: grid;
@@ -473,6 +491,45 @@ body:has(.directory[data-enhanced]) { align-items: start; }
 }
 .growth-form .signup-note span { display: inline-block; max-width: 100%; }
 .growth-form .signup-copy:has(.form-status:not(:empty)) .signup-note { visibility: hidden; }
+.signup-send .signup-pixels, .signup-send .signup-check { opacity: 0; }
+.growth-form[data-signup-state="pending"] .signup-send { opacity: 1; cursor: progress; }
+.growth-form:is([data-signup-state="pending"], [data-signup-state="success"]) .signup-envelope { opacity: 0; }
+.growth-form[data-signup-state="pending"] .signup-pixels,
+.growth-form[data-signup-state="success"] .signup-check { opacity: 1; }
+.growth-form[data-signup-state="success"] .form-status { color: var(--ink); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .signup-send .signup-envelope, .signup-send .signup-pixels {
+    transition: opacity 130ms ease-out;
+  }
+  .growth-form[data-signup-state="pending"] .signup-pixels rect {
+    animation: signup-signal 840ms ease-in-out infinite;
+  }
+  .growth-form[data-signup-state="pending"] .signup-pixels rect:nth-child(2) { animation-delay: 105ms; }
+  .growth-form[data-signup-state="pending"] .signup-pixels rect:nth-child(3) { animation-delay: 210ms; }
+  .growth-form[data-signup-state="pending"] .form-status { animation: signup-status-in 170ms var(--drawer-ease) both; }
+  .growth-form[data-signup-state="success"] .form-status { animation: signup-confirmation-in 320ms var(--drawer-ease) both; }
+  .growth-form[data-signup-state="success"] .signup-check {
+    stroke-dasharray: 1;
+    animation: signup-check-in 250ms var(--drawer-ease) both;
+  }
+}
+@keyframes signup-signal {
+  0%, 66%, 100% { opacity: .31; }
+  26% { opacity: 1; }
+}
+@keyframes signup-status-in {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes signup-confirmation-in {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes signup-check-in {
+  from { opacity: 0; stroke-dashoffset: 1; }
+  to { opacity: 1; stroke-dashoffset: 0; }
+}
 
 .row[data-open] #stream-details .drawer-clip { overflow: clip; overflow-clip-margin: 12px; }
 .stream-details {

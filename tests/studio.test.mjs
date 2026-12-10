@@ -209,7 +209,7 @@ test('Vercel builds the static site rather than serving the repository', async (
   const config = JSON.parse(await text('vercel.json'));
   assert.equal(config.framework, null);
   assert.equal(config.installCommand, '');
-  assert.equal(config.buildCommand, 'node --test tests/studio.test.mjs && node scripts/build-studio.mjs');
+  assert.equal(config.buildCommand, 'node --test tests/studio.test.mjs tests/links.test.mjs tests/growth-signup.test.mjs && node scripts/build-studio.mjs');
   assert.equal(config.outputDirectory, 'dist');
 });
 
