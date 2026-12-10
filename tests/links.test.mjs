@@ -13,7 +13,7 @@ test('links page and its runtime are included in the explicit studio build', asy
   const html = await read('links/index.html');
   assert.match(html, /rel="canonical" href="https:\/\/samistudio\.nl\/links\/"/);
   assert.deepEqual([...html.matchAll(/data-row="([^"]+)"/g)].map(([, row]) => row), ['growth', 'search', 'build', 'collabs', 'stream', 'coffee']);
-  assert.match(html, /<a class="trigger row-link" href="\/x-search\/">\s*<span class="title">Find people on X<\/span>/);
+  assert.match(html, /<a class="trigger row-link search-link" href="\/x-search\/">\s*<span class="title">Find people on X<\/span>/);
   assert.match(html, /Glad you&rsquo;re here\./);
   assert.match(html, /<h2 class="row-heading"><span class="title">What can I build for you\?<\/span><\/h2>/);
   assert.match(html, /id="build-details">\s*<div class="drawer-clip">\s*<div class="drawer-body">\s*<p class="drawer-note">Web apps, mobile apps, Chrome extensions, and more\.<\/p>/);
@@ -21,6 +21,16 @@ test('links page and its runtime are included in the explicit studio build', asy
   assert.ok(studioFiles.includes('x-search/index.html'));
   assert.match(html, /How I went from 16 to 10k <span class="title-tail">in 2 months<\/span>/);
   assert.doesNotMatch(html, /href="#"|javascript:/);
+});
+
+test('the links page and entry module request matching revisions of the glyphs', async () => {
+  const html = await read('links/index.html');
+  const runtime = await read('links/links.mjs');
+  const revision = html.match(/src="\/links\/links\.mjs\?v=([a-z0-9-]+)"/)?.[1];
+  assert.ok(revision);
+  assert.ok(html.includes(`href="/links/links.css?v=${revision}"`));
+  assert.ok(html.includes(`href="/links/pixel-icons.mjs?v=${revision}"`));
+  assert.ok(runtime.includes(`from './pixel-icons.mjs?v=${revision}'`));
 });
 
 test('drawers use a faster close than open', async () => {

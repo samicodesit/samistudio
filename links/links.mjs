@@ -1,5 +1,5 @@
 import { CLOSE_MS, OPEN_MS } from './motion.mjs';
-import { pixelIcons, tipIcons } from './pixel-icons.mjs';
+import { pixelIcons, tipIcons } from './pixel-icons.mjs?v=partnerships';
 import { mountAmbient } from './ambient.mjs';
 
 const directory = document.querySelector('.directory');
@@ -76,8 +76,9 @@ for (const [i, row] of rows.entries()) {
   button.addEventListener('click', () => toggle(i));
 }
 
-for (const link of directory.querySelectorAll('.row-link')) {
-  link.prepend(makeGlyph(link.closest('.row').dataset.row));
+for (const link of directory.querySelectorAll('.row a.trigger')) {
+  const name = link.closest('.row').dataset.row;
+  if (pixelIcons[name]) link.prepend(makeGlyph(name));
 }
 
 for (const row of directory.querySelectorAll('.row')) {
