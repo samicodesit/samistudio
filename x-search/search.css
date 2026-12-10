@@ -374,30 +374,17 @@ html:has(.query-dialog[open]) { overflow: hidden; }
 .open-x {
   display: inline-flex;
   justify-content: center;
-  gap: 4px;
+  gap: 5px;
   min-width: 98px;
+  padding-inline: 10px;
   white-space: nowrap;
+  border-color: #666b72;
+  background: #26282c;
+  box-shadow: inset 0 1px #ffffff12;
+  color: #f5f6f7;
 }
 
-.open-x {
-  border-color: #ffffff29;
-  background: #ffffff08;
-  box-shadow: inset 0 1px #ffffff0a;
-}
-
-.open-x svg { width: 12px; height: 12px; }
-.preset > .open-x {
-  min-width: 0;
-  gap: 6px;
-  padding-inline: 8px;
-  border-color: transparent;
-  background: transparent;
-  box-shadow: none;
-  color: #e2e5e6;
-  font-weight: 555;
-}
-.preset > .open-x svg { color: #b7c0c3; }
-.preset > .open-x:focus-visible { color: #fff; outline-offset: -2px; }
+.open-x svg { width: 12px; height: 12px; color: #c6cbd0; }
 
 :is(.copy, .open-x):active { transform: scale(.97); }
 
@@ -920,15 +907,8 @@ html:has(.query-dialog[open]) { overflow: hidden; }
   :is(.clear-keyword, .icon-button):hover { color: var(--ink); background: #ffffff0b; }
   .preset-toggle:hover { background: #ffffff05; }
   .open-x[href]:hover {
-    border-color: #e3f4fa62;
-    background: #d8f8ff12;
-    box-shadow: inset 0 1px #ffffff18, 0 0 12px #caeaf516;
-  }
-  .preset > .open-x[href]:hover {
-    border-color: transparent;
-    background: #d7eff00d;
-    box-shadow: none;
-    color: #fff;
+    border-color: #a2aab2;
+    background: #373a3f;
   }
   .copy:not(:disabled, [data-copied]):hover { color: var(--ink); }
   .quiet-action:not(:disabled, [aria-disabled="true"]):hover { color: var(--ink); }
@@ -945,7 +925,7 @@ html:has(.query-dialog[open]) { overflow: hidden; }
   .preset-toggle { grid-template-columns: 26px minmax(0, 1fr); gap: 7px; }
   .preset-toggle .preset-icon { width: 26px; height: 26px; }
   .editor-actions { gap: 3px; }
-  .open-x { min-width: 76px; padding-inline: 4px; gap: 2px; font-size: 12px; }
+  .open-x { min-width: 84px; padding-inline: 8px; font-size: 12px; }
   .copy { width: 61px; font-size: 12px; }
   .copy-done svg { width: 12px; height: 12px; }
   .more { margin-inline-start: 28px; }
@@ -966,7 +946,6 @@ html:has(.query-dialog[open]) { overflow: hidden; }
   .search-page { padding-inline: max(14px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-right)); }
   .preset-toggle { grid-template-columns: 24px minmax(0, 1fr); gap: 6px; }
   .preset-toggle .preset-icon { width: 24px; height: 24px; }
-  .open-x { min-width: 70px; padding-inline: 3px; }
   .copy { width: 55px; }
   .copy-done { gap: 1px; }
   .dialog-inner { padding-inline: 12px; }
