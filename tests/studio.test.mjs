@@ -47,6 +47,7 @@ const runtimeFiles = [
   'products/catalog-cutover/index.html', 'products/caption-bench/index.html', 'products/bid-revision/index.html',
   'products/store-shot-preflight/index.html', 'products/saas-renewal-desk/index.html', 'products/invoice-review/index.html',
   'x-search/index.html', 'x-search/search.css', 'x-search/search.mjs', 'x-search/queries.mjs', 'x-search/pickers.mjs', 'x-search/share-card.jpg', 'x-search/pixel-icons.mjs', 'x-search/alchemy-dialog.mjs',
+  'x-search/circle.mjs', 'x-search/avatars/bisyriy.jpg', 'x-search/avatars/ayodejiolujare.jpg', 'x-search/avatars/adammalherbe.jpg', 'x-search/avatars/nthntrvls.jpg', 'x-search/avatars/marycher_18.jpg',
   'links/index.html', 'links/og-image.jpg', 'links/links.css', 'links/links.mjs', 'links/motion.mjs', 'links/pixel-icons.mjs', 'links/ambient.mjs',
   'assets/merchant-center-guide.css',
   'guides/merchant-center-feed-migration/index.html', 'guides/merchant-center-feed-migration/current-feed.csv', 'guides/merchant-center-feed-migration/replacement-feed.csv',

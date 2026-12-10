@@ -74,6 +74,83 @@ html:has(.query-dialog[open]) { overflow: hidden; }
 .alchemy-trigger:focus-visible .alchemy-label { color: #e4f7f3; text-decoration: underline; text-underline-offset: 3px; }
 .alchemy-trigger:active .alchemy-icon { opacity: .76; }
 
+.circle-feature {
+  grid-area: 2 / 2 / 4;
+  align-self: center;
+  justify-self: end;
+  width: min(100%, 112px);
+  text-align: center;
+}
+.search-hero:has(.alchemy-trigger:not([hidden])) > .circle-feature { display: none; }
+
+.circle-profile {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 2px 0 3px;
+  border-radius: 6px;
+  color: #d3dad9;
+  text-decoration: none;
+  transition: color 140ms ease;
+}
+.circle-photo {
+  position: relative;
+  display: block;
+  width: clamp(40px, 11vw, 48px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #121b1a;
+  box-shadow: 0 0 0 1px #e1efec45, 0 0 13px #d1efe323;
+  transition: box-shadow 160ms ease;
+}
+.circle-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.circle-photo canvas {
+  position: absolute;
+  inset: -9px;
+  width: calc(100% + 18px);
+  height: calc(100% + 18px);
+  pointer-events: none;
+}
+.circle-handle {
+  display: block;
+  max-width: 100%;
+  font-size: clamp(10px, 2.7vw, 12px);
+  font-weight: 525;
+  letter-spacing: -.025em;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.circle-meter {
+  display: block;
+  width: 22px;
+  height: 2px;
+  margin: 4px auto 0;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #d8ede42a;
+}
+.circle-meter > span {
+  display: block;
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: #abd2c5ad;
+}
+@media (hover: hover) {
+  .circle-profile:hover { color: #f0fff9; }
+  .circle-profile:hover .circle-photo { box-shadow: 0 0 0 1px #e1efec7a, 0 0 15px #d1efe340; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .circle-meter { visibility: hidden; }
+}
+
 .search-topbar {
   display: flex;
   align-items: center;
@@ -967,6 +1044,11 @@ html:has(.query-dialog[open]) { overflow: hidden; }
   .preset { min-height: 58px; }
   .preset-toggle { min-height: 56px; }
   .more { margin-block-start: 0; }
+}
+
+@media (max-width: 339px) {
+  .search-hero { column-gap: 6px; }
+  .search-desk .search-hero h1 { font-size: min(var(--search-title-size), 42px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

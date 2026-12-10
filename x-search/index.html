@@ -28,6 +28,7 @@
   <link rel="modulepreload" href="./pixel-icons.mjs">
   <link rel="modulepreload" href="./pickers.mjs">
   <script type="module" src="./search.mjs" blocking="render"></script>
+  <script type="module" src="./circle.mjs"></script>
 </head>
 <body class="search-page">
   <div class="ambient" aria-hidden="true"><div class="phosphor"></div><div class="chroma"><i></i></div></div>
@@ -45,6 +46,17 @@
       </nav>
       <h1>X Search</h1>
       <p>Find your people</p>
+      <section class="circle-feature" aria-label="Featured profiles">
+        <a class="circle-profile" href="https://x.com/bisyriy" target="_blank" rel="noopener noreferrer">
+          <span class="circle-photo">
+            <img src="./avatars/bisyriy.jpg" width="48" height="48" decoding="async" alt="">
+            <canvas aria-hidden="true" hidden></canvas>
+          </span>
+          <span class="circle-handle">@bisyriy</span>
+        </a>
+        <span class="circle-meter" aria-hidden="true"><span></span></span>
+      </section>
+
       <button class="alchemy-trigger" type="button" hidden aria-label="Mix topics in Alchemy" aria-haspopup="dialog" aria-controls="alchemy-dialog" title="Alchemy">
         <canvas class="alchemy-icon" width="270" height="270" aria-hidden="true"></canvas>
         <span class="alchemy-label">Mix topics</span>
