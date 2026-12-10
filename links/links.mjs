@@ -76,7 +76,9 @@ for (const [i, row] of rows.entries()) {
   button.addEventListener('click', () => toggle(i));
 }
 
-directory.querySelector('.search-link').prepend(makeGlyph('search'));
+for (const link of directory.querySelectorAll('.row-link')) {
+  link.prepend(makeGlyph(link.closest('.row').dataset.row));
+}
 
 for (const row of directory.querySelectorAll('.row')) {
   row.addEventListener('pointerenter', event => {

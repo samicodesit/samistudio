@@ -32,7 +32,7 @@ const count = await (async () => {
       assert.equal((await page.goto(origin + '/links/')).status(), 200);
       await page.locator('.directory[data-enhanced]').waitFor();
       await page.evaluate(() => document.fonts.ready);
-      assert.equal(await page.locator('.trigger').count(), 5);
+      assert.equal(await page.locator('.trigger').count(), 6);
       const triggers = page.locator('button.trigger');
       const firstGlyph = triggers.first().locator('.glyph');
       const pixelOpacity = () => firstGlyph.evaluate(icon => {
@@ -198,9 +198,9 @@ const count = await (async () => {
         const style = getComputedStyle(button);
         return width === 44 && height === 44 && style.boxShadow !== 'none';
       }), name + ' visible 44px glowing CTA');
-      assert.equal(await growth.locator('input').evaluate(input => getComputedStyle(input).paddingTop), '12px');
+      assert.equal(await growth.getByRole('textbox', {name:'Email address'}).evaluate(input => getComputedStyle(input).paddingTop), '12px');
       assert.equal(await growth.getByRole('link').count(), 0, name + ' signup is the only action');
-      assert.ok(await growth.getByText('What helped me grow on X, straight to your inbox.').isVisible(), name);
+      assert.ok(await growth.getByText(/^What helped me grow on X,/).isVisible(), name);
       assert.ok(await growth.evaluate(panel => {
         const input = panel.querySelector('input'), note = panel.querySelector('.signup-note');
         return getComputedStyle(input, '::placeholder').fontSize === getComputedStyle(note).fontSize;
@@ -312,6 +312,7 @@ const count = await (async () => {
 
     const flowContext = await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
     const flow = await flowContext.newPage();
+    await flow.route(origin + '/api/growth-signup', route => route.fulfill({ status: 503 }));
     await flow.goto(origin + '/links/');
     const submissions = [];
     flow.on('request', request => {
@@ -326,10 +327,10 @@ const count = await (async () => {
     assert.equal(await form.getByRole('status').textContent(), '');
     await email.fill('preview@example.net');
     await form.getByRole('button',{name:'Subscribe'}).tap();
-    assert.equal(await form.getByRole('status').textContent(), 'Signup is unavailable.');
+    await form.getByText(/^Couldn.t save your request/).waitFor();
     assert.equal(await form.getByRole('link').count(), 0);
     await email.fill('another@example.net');
-    assert.ok(await form.getByText('What helped me grow on X, straight to your inbox.').isVisible());
+    assert.ok(await form.getByText(/^What helped me grow on X,/).isVisible());
 
     await flow.locator('#coffee-trigger').tap();
     const slider = flow.getByRole('slider',{name:'Tip amount'});
@@ -356,12 +357,12 @@ const count = await (async () => {
       assert.equal(await tip.getAttribute('aria-disabled'), 'true');
       assert.equal(await tip.getAttribute('href'), null);
     }
-    assert.deepEqual(submissions, [], 'preview submitted no data');
+    assert.deepEqual(submissions, [origin + '/api/growth-signup'], 'only the local signup fixture receives a request');
     assert.equal(flow.url(), origin + '/links/');
     await flow.locator('#build-trigger').tap();
-    assert.match(await flow.getByRole('link',{name:'Request a 30-min call'}).getAttribute('href'), /^mailto:hello@samistudio[.]nl/);
+    assert.equal(await flow.getByRole('link',{name:'Request a 30-min call'}).getAttribute('href'), 'https://calendly.com/hello-samistudio/30min');
     await flow.locator('#stream-trigger').tap();
-    assert.equal(await flow.getByRole('link',{name:'Open Kick'}).getAttribute('href'), 'https://kick.com/');
+    assert.equal(await flow.getByRole('link',{name:'Open Kick'}).getAttribute('href'), 'https://kick.com/thexsami');
     // Exercise routing with a local fixture, without creating or charging a payment.
     const fixture = await flowContext.newPage();
     await fixture.route(origin + '/links/', async route => {

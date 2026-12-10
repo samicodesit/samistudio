@@ -64,6 +64,14 @@ export const pixelIcons = {
     line([[14, 19], [19, 16], [19, 12]], 242, 7, .29);
     star(21, 3, 295); dot(2, 20, 346, .62);
   }),
+  collabs: glyph((dot, line) => {
+    line([[3, 7], [5, 5], [19, 5], [21, 7], [21, 15], [19, 17]], 0, 7);
+    line([[3, 7], [3, 15], [5, 17], [7, 17], [7, 21], [12, 17], [19, 17]], 45, 8);
+    for (const [x, delay] of [[8, 159], [12, 182], [16, 205]]) {
+      dot(x, 11, delay, .88);
+      dot(x + 1, 11, delay + 8, .53);
+    }
+  }),
   stream: glyph((dot, line, star) => {
     // Scan down the screen, then light the play symbol from its centre.
     for (let x = 3; x <= 19; x++) {
