@@ -13,11 +13,12 @@ test('links page and its runtime are included in the explicit studio build', asy
   const html = await read('links/index.html');
   assert.match(html, /rel="canonical" href="https:\/\/samistudio\.nl\/links\/"/);
   assert.deepEqual([...html.matchAll(/data-row="([^"]+)"/g)].map(([, row]) => row), ['growth', 'search', 'build', 'collabs', 'stream', 'coffee']);
-  assert.match(html, /<a class="trigger row-link search-link" href="\/x-search\/">\s*<span class="title">Find people on X<\/span>/);
+  assert.deepEqual([...html.matchAll(/class="reveal" id="([^"]+)-details"/g)].map(([, row]) => row), ['growth', 'search', 'build', 'collabs', 'stream', 'coffee']);
+  assert.match(html, /id="search-details">[\s\S]*?<a class="action" href="\/x-search\/">Open X Search/);
   assert.match(html, /Glad you&rsquo;re here\./);
   assert.match(html, /<h2 class="row-heading"><span class="title">What can I build for you\?<\/span><\/h2>/);
   assert.match(html, /id="build-details">\s*<div class="drawer-clip">\s*<div class="drawer-body">\s*<p class="drawer-note">Web apps, mobile apps, Chrome extensions, and more\.<\/p>/);
-  assert.match(html, /href="https:\/\/x\.com\/messages\/compose\?recipient_id=1054696011866759169"/);
+  assert.match(html, /id="collabs-details">[\s\S]*?<a class="action" href="https:\/\/x\.com\/messages\/compose\?recipient_id=1054696011866759169">DM me on X/);
   assert.ok(studioFiles.includes('x-search/index.html'));
   assert.match(html, /How I went from 16 to 10k <span class="title-tail">in 2 months<\/span>/);
   assert.doesNotMatch(html, /href="#"|javascript:/);

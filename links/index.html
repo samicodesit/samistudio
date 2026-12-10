@@ -26,13 +26,13 @@
   <meta name="twitter:image:alt" content="Hi, I&rsquo;m Sami. samistudio.nl/links beside two interlocking links made of glowing pixels.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/links/links.css?v=partnerships">
+  <link rel="stylesheet" href="/links/links.css?v=drawer-motion">
   <title>Hi, I’m Sami.</title>
   <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
   <link rel="modulepreload" href="/links/motion.mjs">
-  <link rel="modulepreload" href="/links/pixel-icons.mjs?v=partnerships">
+  <link rel="modulepreload" href="/links/pixel-icons.mjs?v=drawer-motion">
   <link rel="modulepreload" href="/links/ambient.mjs">
-  <script type="module" src="/links/links.mjs?v=partnerships" blocking="render"></script>
+  <script type="module" src="/links/links.mjs?v=drawer-motion" blocking="render"></script>
 </head>
 <body>
   <div class="ambient" aria-hidden="true"><div class="phosphor"><canvas class="ambient-light" width="1" height="1"></canvas></div><div class="chroma"><i></i></div></div>
@@ -81,12 +81,17 @@
         </div>
       </article>
       <article class="row" data-row="search">
-        <h2 class="row-heading">
-          <a class="trigger row-link search-link" href="/x-search/">
-            <span class="title">Find people on X</span>
-            <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.4 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </a>
-        </h2>
+        <h2 class="row-heading"><span class="title">Find people on X</span></h2>
+        <div class="reveal" id="search-details">
+          <div class="drawer-clip">
+            <div class="drawer-body">
+              <p class="drawer-note">Browse ready-made searches by topic.</p>
+              <div class="panel-actions">
+                <a class="action" href="/x-search/">Open X Search <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h15m-7-7 7 7-7 7" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+              </div>
+            </div>
+          </div>
+        </div>
       </article>
       <article class="row" data-row="build">
         <h2 class="row-heading"><span class="title">What can I build for you?</span></h2>
@@ -103,12 +108,17 @@
         </div>
       </article>
       <article class="row" data-row="collabs">
-        <h2 class="row-heading">
-          <a class="trigger row-link" href="https://x.com/messages/compose?recipient_id=1054696011866759169">
-            <span class="title">Collabs &amp; paid partnerships <span class="sr-only">DM me on X</span></span>
-            <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.4 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </a>
-        </h2>
+        <h2 class="row-heading"><span class="title">Collabs &amp; paid partnerships</span></h2>
+        <div class="reveal" id="collabs-details">
+          <div class="drawer-clip">
+            <div class="drawer-body">
+              <p class="drawer-note">Tell me about your idea or campaign.</p>
+              <div class="panel-actions">
+                <a class="action" href="https://x.com/messages/compose?recipient_id=1054696011866759169">DM me on X <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h15m-7-7 7 7-7 7" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+              </div>
+            </div>
+          </div>
+        </div>
       </article>
       <article class="row" data-row="stream">
         <h2 class="row-heading"><span class="title">Watch the next <span class="live-word">livestream<span class="standby" aria-hidden="true"></span></span></span></h2>

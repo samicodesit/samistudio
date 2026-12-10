@@ -34,6 +34,7 @@ const count = await (async () => {
       await page.evaluate(() => document.fonts.ready);
       assert.equal(await page.locator('.trigger').count(), 6);
       const triggers = page.locator('button.trigger');
+      assert.equal(await triggers.count(), 6);
       const firstGlyph = triggers.first().locator('.glyph');
       const pixelOpacity = () => firstGlyph.evaluate(icon => {
         const cells = [...icon.querySelectorAll('.pixel')];
@@ -217,10 +218,18 @@ const count = await (async () => {
         await page.screenshot({path: path(name + '-open.png')});
         await resumeAmbient();
       }
-      for (const i of [1, 2, 3, 1]) {
+      for (const i of [1, 2, 3, 4, 5, 1]) {
         await engage(i);
         assert.equal(await page.locator('.trigger[aria-expanded=true]').count(), 1, name);
         assert.equal(await triggers.nth(i).getAttribute('aria-expanded'), 'true', name);
+        if (i <= 3) {
+          const motion = await triggers.nth(i).locator('.glyph').evaluate(icon => {
+            const traces = icon.getAnimations({subtree:true}).filter(animation => animation.animationName === 'pixel-trace');
+            return { pixels: icon.querySelectorAll('.pixel').length, delays: traces.map(trace => trace.effect.getTiming().delay) };
+          });
+          assert.equal(motion.delays.length, motion.pixels, name + ' all glyph pixels trace in ' + i);
+          assert.ok(new Set(motion.delays).size > 5, name + ' glyph pixels are staggered in ' + i);
+        }
         fixedHeaders(await getLayout());
         await settleDrawers();
         fixedHeaders(await getLayout());
@@ -232,7 +241,7 @@ const count = await (async () => {
             return rect.width > 0 && rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1;
           });
         }), name + ' controls fit ' + i);
-        if (i === 3) {
+        if (i === 5) {
           const slider = page.getByRole('slider', {name:'Tip amount'});
           await slider.press('End');
           assert.ok(await page.getByRole('button', {name:'Buy me a Claude subscription'}).isVisible());
@@ -359,6 +368,16 @@ const count = await (async () => {
     }
     assert.deepEqual(submissions, [origin + '/api/growth-signup'], 'only the local signup fixture receives a request');
     assert.equal(flow.url(), origin + '/links/');
+    for (const [row, label, href] of [
+      ['search', 'Open X Search', '/x-search/'],
+      ['collabs', 'DM me on X', 'https://x.com/messages/compose?recipient_id=1054696011866759169'],
+    ]) {
+      const action = flow.getByRole('link', {name: label});
+      assert.equal(await action.count(), 0);
+      await flow.locator('#' + row + '-trigger').tap();
+      assert.equal(flow.url(), origin + '/links/');
+      assert.equal(await action.getAttribute('href'), href);
+    }
     await flow.locator('#build-trigger').tap();
     assert.equal(await flow.getByRole('link',{name:'Request a 30-min call'}).getAttribute('href'), 'https://calendly.com/hello-samistudio/30min');
     await flow.locator('#stream-trigger').tap();
@@ -404,4 +423,4 @@ if (output) {
   const { writeFile } = await import('node:fs/promises');
   await writeFile(path('frame-times.json'), JSON.stringify(frameInfo));
 }
-console.log('Verified all four panels, fixed headers, single glass borders, keyboard and touch, safe form states, four tip icons and checkout handoff, contact and stream links, reduced motion and no-JS links.');
+console.log('Verified all six panels, fixed headers, single glass borders, keyboard and touch, safe form states, four tip icons and checkout handoff, contact and stream links, reduced motion and no-JS links.');

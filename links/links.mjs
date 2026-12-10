@@ -1,5 +1,5 @@
 import { CLOSE_MS, OPEN_MS } from './motion.mjs';
-import { pixelIcons, tipIcons } from './pixel-icons.mjs?v=partnerships';
+import { pixelIcons, tipIcons } from './pixel-icons.mjs?v=drawer-motion';
 import { mountAmbient } from './ambient.mjs';
 
 const directory = document.querySelector('.directory');
