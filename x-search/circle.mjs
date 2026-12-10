@@ -1,10 +1,16 @@
 const handles = ['bisyriy', 'ayodejiolujare', 'adammalherbe', 'nthntrvls', 'marycher_18'];
+const initialDelay = 1800;
 const dwell = 5400;
 const duration = 440;
 const bleed = 9;
 const tileSize = 3;
 
 const clamp = (value) => Math.min(1, Math.max(0, value));
+
+function smooth(value) {
+  const x = clamp(value);
+  return x * x * (3 - 2 * x);
+}
 
 function avatarTiles(side) {
   const tiles = [];
@@ -59,13 +65,16 @@ function mountCircle(section) {
 
   let index = 0;
   let frame = 0;
+  let firstShow = 0;
   let hovered = false;
 
   const timer = meter.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }],
     { duration: dwell, fill: 'both' });
+  timer.pause();
+  timer.currentTime = 0;
 
   function paused() {
-    return hovered || document.hidden || section.matches(':focus-within');
+    return hovered || document.hidden || document.prerendering || section.matches(':focus-within');
   }
 
   function paintProfile(next) {
@@ -80,14 +89,32 @@ function mountCircle(section) {
     cancelAnimationFrame(frame);
     frame = 0;
     canvas.hidden = true;
+    canvas.style.removeProperty('opacity');
     portrait.style.removeProperty('opacity');
     handle.style.removeProperty('opacity');
+    meter.style.removeProperty('opacity');
     timer.currentTime = 0;
     if (paused()) timer.pause();
     else timer.play();
   }
 
   function reconcile() {
+    if (section.hasAttribute('data-waiting')) {
+      if (paused()) {
+        clearTimeout(firstShow);
+        firstShow = 0;
+      } else if (!firstShow) {
+        firstShow = setTimeout(() => {
+          firstShow = 0;
+          if (paused()) return;
+          section.removeAttribute('data-waiting');
+          if (!reduced.matches) section.animate([{ opacity: 0 }, { opacity: 1 }],
+            { duration: 150, easing: 'ease-out' });
+          timer.play();
+        }, initialDelay);
+      }
+      return;
+    }
     if (paused()) {
       if (frame) restart();
       else timer.pause();
@@ -114,11 +141,12 @@ function mountCircle(section) {
       return;
     }
 
-    const side = Math.round(portrait.getBoundingClientRect().width);
+    const side = portrait.getBoundingClientRect().width;
     const size = side + 2 * bleed;
     const scale = Math.min(devicePixelRatio || 1, 2);
     canvas.width = canvas.height = Math.round(size * scale);
-    context.setTransform(scale, 0, 0, scale, 0, 0);
+    const pixelRatio = canvas.width / size;
+    context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     const tiles = avatarTiles(side);
     const start = performance.now();
 
@@ -132,9 +160,14 @@ function mountCircle(section) {
       context.clearRect(0, 0, size, size);
       paintTiles(context, from, tiles, side, time, false);
       paintTiles(context, to, tiles, side, time, true);
+      const scatter = smooth(time / .16);
+      const reveal = smooth((time - .64) / .30);
+      const settle = smooth((time - .78) / .22);
       canvas.hidden = false;
-      portrait.style.opacity = '0';
-      handle.style.opacity = String(.12 + .88 * Math.abs(2 * time - 1));
+      canvas.style.opacity = String(scatter * (1 - settle));
+      portrait.style.opacity = String(time < .5 ? 1 - scatter : reveal);
+      handle.style.opacity = String(.12 + .88 * smooth(Math.abs(2 * time - 1)));
+      meter.style.opacity = String(1 - smooth((time - .18) / .60));
       frame = requestAnimationFrame(animate);
     }
     frame = requestAnimationFrame(animate);
@@ -150,6 +183,7 @@ function mountCircle(section) {
   section.addEventListener('focusin', reconcile);
   section.addEventListener('focusout', () => queueMicrotask(reconcile));
   document.addEventListener('visibilitychange', reconcile);
+  document.addEventListener('prerenderingchange', reconcile, { once: true });
   reduced.addEventListener('change', () => {
     if (reduced.matches && frame) restart();
   });
