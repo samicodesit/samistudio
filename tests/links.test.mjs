@@ -58,3 +58,29 @@ test('expanded rows expose one signup, project contact, stream and tip controls'
   assert.match(html, /a Claude subscription/);
   assert.match(html, /€100/);
 });
+
+test('share crawlers get the same versioned links-page image on Open Graph and X', async () => {
+  const page = await read('links/index.html');
+  const getMeta = field => [...page.matchAll(/<meta\b[^>]*>/gi)]
+    .map(match => match[0])
+    .find(tag => tag.includes('property="' + field + '"') || tag.includes('name="' + field + '"'))
+    ?.match(/\bcontent="([^"]*)"/)?.[1];
+  assert.equal(getMeta('og:url'), 'https://samistudio.nl/links/');
+  assert.equal(getMeta('og:type'), 'website');
+  assert.equal(getMeta('twitter:card'), 'summary_large_image');
+  assert.equal(getMeta('og:image:width'), '1200');
+  assert.equal(getMeta('og:image:height'), '630');
+  assert.equal(getMeta('og:image:type'), 'image/jpeg');
+  assert.ok(getMeta('og:image:alt'));
+  assert.equal(getMeta('twitter:image:alt'), getMeta('og:image:alt'));
+  assert.ok(studioFiles.includes('links/og-image.jpg'));
+  const bytes = await readFile(new URL('../links/og-image.jpg', import.meta.url));
+  assert.deepEqual([...bytes.subarray(0, 3)], [0xff, 0xd8, 0xff]);
+  assert.ok(bytes.length < 150_000, 'share image should be small');
+  const { createHash } = await import('node:crypto');
+  const version = createHash('sha256').update(bytes).digest('hex').slice(0, 8);
+  const image = 'https://samistudio.nl/links/og-image.jpg?v=' + version;
+  assert.equal(getMeta('og:image'), image);
+  assert.equal(getMeta('og:image:secure_url'), image);
+  assert.equal(getMeta('twitter:image'), image);
+});
