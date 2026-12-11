@@ -639,6 +639,69 @@
           gap: 0.23em;
         }
       }
+      #tips {
+        display: grid;
+        text-align: left;
+        gap: 14px;
+        width: fit-content;
+        margin: 18px auto 24px;
+        font:
+          500 clamp(15px, 3.8vw, 18px)/1.35 system-ui,
+          sans-serif;
+        letter-spacing: -0.02em;
+      }
+      #tips div {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+      }
+      #tips canvas {
+        width: 26px;
+        flex-shrink: 0;
+      }
+      #tips b {
+        font-weight: 700;
+      }
+      .paper:not(.finished) {
+        padding-inline: clamp(20px, 5.1vw, 36px);
+      }
+      .paper:not(.finished) #medal,
+      .paper:not(.finished) #result,
+      .finished #tips {
+        display: none;
+      }
+      .finished #result {
+        font:
+          550 clamp(15px, 3.9vw, 18px)/1.32 system-ui,
+          sans-serif;
+        letter-spacing: -0.015em;
+        margin: 14px auto;
+      }
+      @media (max-height: 500px) {
+        #tips {
+          font-size: clamp(14px, 4.1dvh, 17px);
+          gap: clamp(6px, 2.4dvh, 12px);
+          margin: 10px auto 15px;
+        }
+        #tips canvas {
+          width: 22px;
+        }
+        .paper:not(.finished) {
+          padding: 14px 28px 20px;
+        }
+        .finished #result {
+          font-size: clamp(14px, 3.8dvh, 16px);
+          margin: 0 auto;
+        }
+      }
+      @media (max-width: 370px) {
+        #tips div {
+          gap: 9px;
+        }
+        #tips canvas {
+          width: 21px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -673,6 +736,20 @@
           <canvas id="medal"></canvas>
           <h1 id="headline"></h1>
           <img id="shareCard" hidden alt="" />
+          <div id="tips">
+            <div>
+              <canvas id="tapTip"></canvas><span>Tap to fly. <b>Every 5th tap dives.</b></span>
+            </div>
+            <div>
+              <canvas id="heartTip"></canvas><span>Catch <b>5 hearts</b> in a row to go viral.</span>
+            </div>
+            <div>
+              <canvas id="trollTip"></canvas><span>Dodge red trolls. <b>Chase gold.</b></span>
+            </div>
+            <div>
+              <canvas id="dealTip"></canvas><span>Dive for <b>$1K, $10K, then $100K.</b></span>
+            </div>
+          </div>
           <div id="result"></div>
           <div class="actions">
             <button id="tweet" hidden>Share on X</button><button id="again">Play again</button>
@@ -2335,6 +2412,14 @@
           g.fillRect(0, 0, W, H);
         }
       }
+      for (const [id, pic] of [
+        ["tapTip", hand],
+        ["heartTip", heart],
+        ["trollTip", troll],
+        ["dealTip", bag],
+      ]) {
+        bitmap(pic.width, pic.height, (_, c) => c.drawImage(pic, 0, 0), $(id));
+      }
       function pause() {
         if (state === "over") return;
         if (state === "pause") {
@@ -2345,8 +2430,6 @@
         formerly = state;
         state = "pause";
         $("headline").textContent = "Paused";
-        $("result").textContent =
-          "Tap to fly. Every fifth tap dives. Don’t spam!\nHearts give 15 followers. Dive for 50 and $9 MRR.\n5 in a row turns trolls from −50 to +150. Water costs 50.\nDive through all 3 bags for $1K, $10K and $100K deals.";
         $("home").hidden = true;
         $("again").textContent = "Resume";
         $("copy").hidden = true;
