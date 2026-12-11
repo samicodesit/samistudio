@@ -4,5 +4,14 @@
   "installCommand": "",
   "buildCommand": "node --test tests/studio.test.mjs tests/links.test.mjs tests/growth-signup.test.mjs && node scripts/build-studio.mjs",
   "functions": { "api/growth-signup.mjs": { "maxDuration": 6 } },
+  "headers": [
+    {
+      "source": "/love/Astra-c919a3c7.mp4",
+      "headers": [
+        { "key": "Content-Disposition", "value": "attachment; filename=Astra-X-60.mp4" },
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
+    }
+  ],
   "outputDirectory": "dist"
 }
