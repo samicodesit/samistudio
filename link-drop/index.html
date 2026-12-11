@@ -507,6 +507,108 @@
           font-size: min(5.4dvh, 22px);
         }
       }
+      #shareCard {
+        display: block;
+        width: 100%;
+        height: auto;
+        border: 3px solid var(--ink);
+        border-radius: 8px;
+        image-rendering: auto;
+        user-select: auto;
+        -webkit-touch-callout: default;
+      }
+      .paper.finished {
+        width: min(94vw, 560px);
+        padding: 18px 20px 24px;
+        font-size: clamp(21px, 5.75vw, 29px);
+      }
+      .finished #medal,
+      .finished #headline {
+        display: none;
+      }
+      .finished #result {
+        margin: 0.48em 0.2em;
+        text-wrap: balance;
+        font-size: 0.95em;
+      }
+      .finished #home,
+      .finished #best {
+        margin-top: 0.45em;
+      }
+      #best {
+        display: block;
+        margin-inline: auto;
+        cursor: pointer;
+        background: none;
+        padding: 0;
+        line-height: 1.2;
+      }
+      #best:before {
+        display: none;
+      }
+      #best:disabled {
+        cursor: default;
+      }
+      #best:enabled {
+        text-decoration: underline;
+        text-underline-offset: 0.14em;
+      }
+      #extras {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 1em;
+        margin-top: 0.38em;
+      }
+      #extras button {
+        font-size: 0.86em;
+        background: none;
+        text-decoration: underline;
+        text-underline-offset: 0.15em;
+        padding: 4px 0;
+      }
+      #extras button:before {
+        display: none;
+      }
+      #tweet {
+        --fill: #222641;
+        --shade: #0b0f24;
+        color: white;
+      }
+      .finished #home {
+        font-size: 0.8em;
+      }
+      @media (max-height: 590px) {
+        .paper.finished {
+          padding: 10px 12px 15px;
+          font-size: clamp(18px, 4.4dvh, 23px);
+          width: min(94vw, 74dvh);
+        }
+      }
+      @media (max-height: 490px) and (orientation: landscape) {
+        .paper.finished {
+          display: grid;
+          grid-template-columns: 1.15fr 1fr;
+          width: min(94vw, 202dvh);
+          column-gap: 15px;
+          align-items: center;
+          padding: 14px 20px 20px;
+          font-size: 5.25dvh;
+        }
+        #shareCard {
+          grid-column: 1;
+          grid-row: 1/6;
+        }
+        .finished #result,
+        .finished #best,
+        .finished #home,
+        .finished #extras {
+          margin: 0 auto;
+        }
+        .finished .actions {
+          gap: 4px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -540,12 +642,15 @@
         <div class="paper" role="dialog" aria-modal="true" aria-labelledby="headline">
           <canvas id="medal"></canvas>
           <h1 id="headline"></h1>
+          <img id="shareCard" hidden alt="" />
           <div id="result"></div>
           <div class="actions">
-            <button id="copy">Copy result</button><button id="again">Play again</button>
+            <button id="tweet" hidden>Share on X</button><button id="again">Play again</button>
           </div>
-          <div id="best"></div>
-          <button id="home">Change city</button>
+          <div id="extras" hidden>
+            <button id="copy">Copy result</button><button id="save">Save card</button>
+          </div>
+          <button id="best"></button><button id="home">Change city</button>
         </div>
       </section>
     </main>
@@ -1420,6 +1525,69 @@
 
       let sound = false,
         audio;
+      let lastPost = -1,
+        fast = 0;
+      let streak = 0,
+        viral = 0,
+        peaks = 0,
+        flips = 0,
+        streakGlow = 0,
+        scoredAt = -10;
+      const duration = 3.6;
+      const hotTroll = bitmap(troll.width, troll.height, (b, c) => {
+        c.drawImage(troll, 0, 0);
+        const frame = c.getImageData(0, 0, troll.width, troll.height);
+        for (let i = 0; i < frame.data.length; i += 4) {
+          const p = frame.data;
+          if (p[i] > 160 && p[i + 1] < 200) {
+            p[i + 1] = p[i] > 200 ? 206 : 111;
+            p[i] = 255;
+            p[i + 2] = 21;
+          }
+        }
+        c.putImageData(frame, 0, 0);
+      });
+      const pip = bitmap(heart.width, heart.height, (b, c) => {
+        c.drawImage(heart, 0, 0);
+        c.globalCompositeOperation = "source-in";
+        b(0, 0, heart.width, heart.height, ink);
+      });
+      function goViral() {
+        peaks++;
+        viral = duration;
+        streak = 0;
+        points += 75;
+        scoredAt = t;
+        emit(px, y, 29, gold, 2.1);
+        [660, 830, 988, 1320].forEach((f, i) => tone(f, f * 1.04, 0.21, i * 0.062));
+      }
+      function addHeart() {
+        if (!viral) {
+          streak++;
+          streakGlow = 0.19;
+          if (streak === 5) goViral();
+        }
+      }
+      function streakDisplay() {
+        const gap = U * (compact ? 16 : 13),
+          cx = compact ? W * 0.232 : W * 0.5,
+          cy = compact
+            ? Math.min(H * 0.103, $("score").getBoundingClientRect().y + $("score").offsetHeight / 2)
+            : 0.134 * H;
+        if (!viral) {
+          for (let i = 0; i < 5; i++) {
+            const pop = !reduced && i === streak - 1 ? streakGlow : 0;
+            stamp(i < streak ? heart : pip, cx + gap * (i - 2), cy, (compact ? 0.84 : 0.68) * U * (1 + pop));
+          }
+        } else {
+          const width = gap * 5.25;
+          textAt("VIRAL!", cx, cy - 2 * U, 15 * U, gold, 2.35 * U);
+          g.fillStyle = ink;
+          g.fillRect(cx - width / 2, cy + 5 * U, width, 4 * U);
+          g.fillStyle = gold;
+          g.fillRect(cx - width / 2 + U, cy + 6 * U, ((width - 2 * U) * viral) / duration, 2 * U);
+        }
+      }
       function tone(freq, end, dur, delay = 0, wave = "square") {
         if (!sound || !audio) return;
         const o = audio.createOscillator(),
@@ -1484,13 +1652,23 @@
         let n = posts % 5;
         slots.forEach((s, i) => (s.className = "slot" + (i < n ? " done" : i === n ? " on" : "")));
         $("rule").innerHTML =
-          dive > 0
-            ? "<b>Reach tanked!</b> Hearts pay $9"
-            : n === 4
-              ? "<b>Next tap</b> posts a link. Dive!"
-              : t < 3
-                ? "Every <b>5th post</b> is a link. <b>You dive!</b>"
-                : "Hearts <b>+25</b> · Dive <b>+100</b> · Trolls <b>−50</b>";
+          viral > 0
+            ? "<b>Viral!</b> Trolls now give <b>+150</b>"
+            : dive > 0
+              ? "<b>Reach tanked!</b> Hearts pay $9"
+              : n === 4
+                ? "<b>Next tap</b> posts a link. Dive!"
+                : t < 3
+                  ? "Every <b>5th post</b> is a link. <b>You dive!</b>"
+                  : streak >= 2
+                    ? "<b>" + streak + "/5</b> hearts in a row. Go viral!"
+                    : "Hearts <b>+15</b> · Dive <b>+50</b> · Trolls <b>−50</b>";
+        if (t === scoredAt && !reduced) {
+          $("amount")
+            .getAnimations()
+            .forEach((a) => a.cancel());
+          $("amount").animate([{ transform: "scale(1.19)" }, { transform: "scale(1)" }], { duration: 140 });
+        }
       }
       function course() {
         const add = (at, h, bad = false) => items.push({ at, h, bad });
@@ -1504,9 +1682,10 @@
         add(4.96, 0.6, true);
         const r = rng((day * 104729 + city * 7103) >>> 0);
         for (let i = 0; i < 11; i++) {
-          const start = 5.28 + i * 2.26,
-            high = 0.3 + r(0.065),
-            low = 0.533 + r(0.063),
+          const start = 5.28 + i * 2.26;
+          const band = [0, 0.075, -0.04, 0.065, -0.01, 0.082, -0.034, 0.095, 0.006, 0.06, -0.035][i];
+          const high = 0.307 + r(0.058) + band,
+            low = 0.551 + r(0.062) + band,
             asc = r() > 0.44;
           for (let j = 0; j < 5; j++) {
             const u = j / 4;
@@ -1518,25 +1697,152 @@
                   : city === 3
                     ? [0.1, 0.42, 0.3, 0.85, 0.96][j]
                     : u;
-            add(start + j * 0.426, high + (low - high) * (asc ? 1 - path : path));
+            add(start + j * (0.43 - i * 0.006), high + (low - high) * (asc ? 1 - path : path));
           }
           add(start + 0.16, asc ? high : low, true);
           if (i > 1) add(start + 1.66, city === 2 ? (asc ? high : low) : asc ? low : high, true);
-          if (i > 5) add(start + 0.76, asc ? 0.66 : 0.242, true);
+          if (i > 5) add(start + 0.7, asc ? Math.min(0.72, low + 0.067) : Math.max(0.25, high - 0.078), true);
         }
       }
+      let bestRun = null,
+        currentRun = null,
+        selected = null;
+      const query = new URLSearchParams(location.search);
+      function goal() {
+        const b = Number(query.get("beat"));
+        return query.get("city") === codes[city].toLowerCase() &&
+          Number.isInteger(b) &&
+          b > 0 &&
+          b <= 9999 &&
+          Number(query.get("day")) === day
+          ? b
+          : 0;
+      }
+      function scoreArt(run) {
+        const w = 1200,
+          h = 630;
+        const skyline = city ? metropolis(520, 273, city === 2, city === 1) : scenery(520, 273);
+        return bitmap(w, h, (b, c) => {
+          c.drawImage(skyline, 0, 0, w, h);
+          const drawText = (txt, x, y, size, fill = white, align = "center", outline = 10) => {
+            c.textAlign = align;
+            c.textBaseline = "middle";
+            c.font = size + "px Jersey,monospace";
+            c.lineJoin = "round";
+            c.lineWidth = outline;
+            c.strokeStyle = ink;
+            c.fillStyle = fill;
+            c.strokeText(txt, x, y + outline * 0.38);
+            c.strokeText(txt, x, y);
+            c.fillText(txt, x, y);
+          };
+          c.drawImage($("logo"), 50, 34, 400, 69);
+          drawText(names[city], 1145, 70, 69, white, "right", 11);
+          const digits = run.points.toLocaleString("en-US"),
+            noun = "follower" + (run.points === 1 ? "" : "s"),
+            count = digits + " " + noun;
+          c.font = "164px Jersey";
+          const size = Math.min(164, (164 * 885) / c.measureText(count).width);
+          c.font = size + "px Jersey";
+          const width = c.measureText(count).width;
+          const left = 600 - (width + 181) / 2;
+          c.drawImage(birds[0], left, 141, 166, 132);
+          drawText(digits, left + 181, 211, size, gold, "left", 18);
+          drawText(noun, left + 181 + c.measureText(digits + " ").width, 211, size, white, "left", 18);
+          drawText("$" + run.mrr + " MRR in 30s", 600, 311, 74, gold, "center", 11);
+          const colors = { "🟩": "#61ed9a", "🟨": "#ffce32", "🟦": "#5bbdff", "🟥": "#ff5368" };
+          for (const [i, tile] of [...run.blocks].entries()) {
+            let x = 600 - 176 + i * 60;
+            b(x, 537, 52, 55, ink);
+            b(x + 5, 542, 42, 42, colors[tile]);
+            b(x + 5, 542, 42, 6, "#ffffff8c");
+            b(x + 5, 577, 42, 7, "#12193338");
+          }
+        }).toDataURL("image/png");
+      }
+      function showRun(run) {
+        selected = run;
+        result =
+          "Link Drop · " +
+          names[city] +
+          " · " +
+          dayLabel +
+          "\n" +
+          run.points.toLocaleString("en-US") +
+          " follower" +
+          (run.points === 1 ? "" : "s") +
+          " in 30s. " +
+          run.posts +
+          " posts. $" +
+          run.mrr +
+          " MRR.\n" +
+          run.joke +
+          "\n\n" +
+          run.blocks +
+          " Can you beat me?";
+        $("shareCard").src = scoreArt(run);
+        $("shareCard").alt = result;
+        $("result").textContent = run.joke;
+        $("copy").textContent = "Copy result";
+        $("save").textContent = "Save card";
+        const isBest = run === bestRun;
+        $("best").disabled = !bestRun || currentRun === bestRun;
+        $("best").textContent = !$("best").disabled
+          ? isBest
+            ? "Showing your best · View last run"
+            : "Show today’s best · " + best + " followers"
+          : (goal() && run.points > goal() ? "Challenge won!  " : "") +
+            "Your best today in " +
+            codes[city] +
+            " · " +
+            best;
+      }
+      function shareMessage() {
+        return (
+          result +
+          "\nhttps://samistudio.nl/link-drop/?city=" +
+          codes[city].toLowerCase() +
+          "&beat=" +
+          selected.points +
+          "&day=" +
+          day
+        );
+      }
+      $("best").onclick = () => showRun(selected === currentRun ? bestRun : currentRun);
+      $("save").onclick = () => {
+        const link = document.createElement("a");
+        link.download = "Link-Drop-" + codes[city] + "-" + selected.points + ".png";
+        link.href = $("shareCard").src;
+        document.body.append(link);
+        link.click();
+        link.remove();
+      };
+      $("tweet").onclick = () =>
+        window.open(
+          "https://x.com/intent/tweet?text=" + encodeURIComponent(shareMessage()),
+          "_blank",
+          "noopener,noreferrer",
+        );
       function reset() {
         const date = new Date();
         day = Math.floor(date.getTime() / 86400000);
         dayLabel = date.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
         saveKey = "linkdrop." + city;
         best = 0;
+        bestRun = currentRun = selected = null;
         try {
           const saved = JSON.parse(localStorage.getItem(saveKey));
-          if (saved?.day === day) best = saved.best;
+          if (saved?.day === day && saved.run) {
+            best = saved.best;
+            bestRun = saved.run;
+          }
         } catch {}
         $("city").textContent = names[city];
         $("town").hidden = false;
+        fast = 0;
+        lastPost = -1;
+        streak = viral = peaks = flips = streakGlow = 0;
+        scoredAt = -10;
         t = points = posts = hit = links = dunks = v = dive = lock = bump = flash = life = 0;
         y = 0.5;
         queued = false;
@@ -1551,6 +1857,12 @@
         $("overlay").hidden = true;
         state = "idle";
         sync();
+        if (goal()) {
+          $("amount").textContent = "Beat " + goal().toLocaleString("en-US");
+          $("unit").textContent = "";
+        }
+        document.querySelector(".paper").classList.remove("finished");
+        for (const id of ["tweet", "extras", "shareCard"]) $(id).hidden = true;
       }
       reset();
       function emit(x, y, n, color, power = 1) {
@@ -1586,6 +1898,18 @@
         }
         queued = false;
         const i = posts % 5;
+        fast = t - lastPost < 0.315 ? fast + 1 : 0;
+        lastPost = t;
+        if (i !== 4 && fast >= 2) {
+          fast = 0;
+          lock = 0.53;
+          life = 0.55;
+          word = "Rate limited!";
+          v = 0.045;
+          tone(290, 110, 0.25);
+          emit(px, y, 7, "#ffb03c");
+          return;
+        }
         const line = Math.floor(posts / 5) % lines.length;
         word = (localLines[city][line] || lines[line])[i];
         posts++;
@@ -1608,6 +1932,7 @@
       }
       function strike(floor) {
         if (bump <= 0) {
+          streak = 0;
           const lost = Math.min(50, points);
           points -= lost;
           hit++;
@@ -1626,6 +1951,7 @@
       function step(dt) {
         t += dt;
         if (t >= 30) {
+          t = 30;
           finish();
           return;
         }
@@ -1633,6 +1959,11 @@
         const left = Math.ceil(30 - t);
         $("clock").textContent = left + "s";
         if (left <= 5) $("clock").parentElement.classList.add("urgent");
+        streakGlow = Math.max(0, streakGlow - dt);
+        if (viral > 0) {
+          viral = Math.max(0, viral - dt);
+          if (!viral) sync();
+        }
         life -= dt;
         flash -= dt;
         bump -= dt;
@@ -1666,22 +1997,41 @@
           if (o.taken || Math.abs(o.at - t) > 0.68) continue;
           const dx = (o.at - t) * (94 + 0.98 * t),
             dy = (o.h - y) * 319;
+          if (dx < -23 && !o.bad && !o.missed) {
+            o.missed = true;
+            if (streak) {
+              streak = 0;
+              sync();
+            }
+          }
           if ((dx / (o.bad ? 17 : 23)) ** 2 + (dy / (o.bad ? 14 : 19)) ** 2 < 1) {
             o.taken = true;
-            if (o.bad) strike(false);
+            if (o.bad && viral) {
+              points += 150;
+              flips++;
+              scoredAt = t;
+              emit(px, y, 21, gold, 1.55);
+              label("+150  Troll!", px + 0.02, y + 0.105, gold);
+              tone(660, 1220, 0.18);
+              tone(1320, 1680, 0.19, 0.09);
+              sync();
+            } else if (o.bad) strike(false);
             else {
-              let bonus = dive > 0 ? 100 : 25;
+              let bonus = dive > 0 ? 50 : 15;
+              const chain = streak === 4;
               points += bonus;
+              scoredAt = t;
               if (dive > 0) dunks++;
+              addHeart();
               emit(px, y, 13, dive > 0 ? gold : "#ff4265");
               label(
-                dive > 0 ? "+100  +$9" : "+" + bonus,
+                "+" + (bonus + (chain ? 75 : 0)) + (dive > 0 ? "  +$9" : ""),
                 px + 0.014,
                 Math.min(y + 0.13, 0.765),
                 dive > 0 ? gold : white,
               );
-              tone(840, 1020, 0.08);
-              tone(dive > 0 ? 1680 : 1240, 1480, 0.14, 0.065);
+              tone(620 + streak * 88, 880 + streak * 98, 0.08);
+              tone(dive > 0 ? 1680 : 1020 + streak * 90, 1480 + streak * 90, 0.14, 0.065);
               sync();
             }
           }
@@ -1719,13 +2069,13 @@
         g.fillText(s, x, y);
       }
       function speech(txt, x, y, idle) {
-        const unit = U * (compact ? (idle ? 0.83 : 0.98) : 1),
+        const unit = U * (compact ? (idle ? 0.83 : Math.min(0.98, H / (U * 405))) : 1),
           size = unit * (idle ? 15 : 12);
         g.font = size + "px Jersey,monospace";
         const w = round(g.measureText(txt).width + unit * (idle ? 29 : 13)),
           h = round(unit * (idle ? 26 : 19));
         const cx = clamp(x + unit * (idle ? -12 : -16), w / 2 + 6, W - w / 2 - 6);
-        const cy = round(y - (h / 2 + (idle ? 25 : 22) * U)),
+        const cy = round(y - (h / 2 + (idle ? 25 : 21) * U)),
           left = round(cx - w / 2),
           top = round(cy - h / 2),
           r = round(2 * unit);
@@ -1739,7 +2089,7 @@
           g.fillRect(X + r, Y + r, ww - 2 * r, hh - 2 * r);
           g.fillRect(X, Y + 2 * r, ww, hh - 4 * r);
         }
-        const bg = posts % 5 === 0 && !idle ? "#ffcd38" : white;
+        const bg = txt === "Rate limited!" ? "#ff8b89" : posts % 5 === 0 && !idle ? "#ffcd38" : white;
         panel(0, ink, r);
         panel(0, ink);
         panel(r, "#c6e1f7");
@@ -1775,7 +2125,11 @@
             g.fillStyle = "#ffefc2";
             g.fillRect(x + 10 * U, yy - 3 * U, 8 * U, U);
             g.fillRect(x + 12 * U, yy + 2 * U, 11 * U, U);
-            stamp(troll, x, yy, U * 1.21);
+            stamp(viral ? hotTroll : troll, x, yy, U * 1.21);
+            if (viral) {
+              stamp(shine, x + 9 * U, yy - 9 * U, U);
+              textAt("+150", x, yy - 15 * U, 10.5 * U, gold, 2 * U);
+            }
           } else {
             stamp(heart, x, yy, U);
             if (sin(beat * 4 + o.at * 13) > 0.38) stamp(shine, x + U * 7, yy - U * 7, U * 0.8);
@@ -1791,13 +2145,19 @@
         for (let j = 0; j < trail.length; j++) {
           const p = trail[j];
           g.globalAlpha = (1 - j / 19) * 0.45;
-          g.fillStyle = p.d ? gold : white;
+          g.fillStyle = viral || p.d ? gold : white;
           g.fillRect(X - (j * 1.45 + 5) * U, p.y * H - 2 * U, 5 * U, 5 * U);
         }
         g.globalAlpha = 1;
         for (let p of particles) {
           g.fillStyle = p.color;
           g.fillRect(p.x * W, p.y * H, p.size * U, p.size * U);
+        }
+        if (viral) {
+          for (let j = 0; j < 7; j++) {
+            let a = (j * 6.283) / 7 + beat * 2;
+            stamp(shine, X + Math.cos(a) * 21 * U, Y + sin(a) * 17 * U, U * (0.65 + 0.25 * sin(beat * 6 + j)));
+          }
         }
         g.save();
         g.translate(round(X), round(Y));
@@ -1819,6 +2179,7 @@
         g.globalAlpha = 1;
         if (idle) speech("Tap to post on X", X, Y, true);
         else if (life > 0) speech(word, X, Y, false);
+        if (!idle) streakDisplay();
         if (flash > 0 && !reduced) {
           g.fillStyle = "rgba(255,54,51," + flash + ")";
           g.fillRect(0, 0, W, H);
@@ -1835,7 +2196,7 @@
         state = "pause";
         $("headline").textContent = "Paused";
         $("result").textContent =
-          "Tap to fly. Every fifth tap dives.\nHearts give 25 followers. Grab one in a dive for 100 and $9 MRR.\nTrolls and water cost 50 followers.\nCan you reach 1,000?";
+          "Tap to fly. Every fifth tap dives.\nHearts give 15 followers. Dive for 50 and $9 MRR.\nCatch 5 in a row to go viral. Gold trolls give 150!\nTrolls and water cost 50. Tap too fast and X rate limits you.";
         $("home").hidden = true;
         $("again").textContent = "Resume";
         $("copy").hidden = true;
@@ -1857,60 +2218,42 @@
           })
           .join("");
         const joke =
-          dunks === 0
-            ? "All that reach. Even my mom stayed on the free plan."
-            : [
-                "My AI bill is $200. We’re so back.",
-                "Built a fintech in Lagos traffic. Still in traffic.",
-                "Shipped at 3 AM. My sleep schedule is now open source.",
-                "Built on the Mumbai local. My entire cap table is in the family chat.",
-              ][city];
-        result =
-          "I gained " +
-          points +
-          " follower" +
-          (points === 1 ? "" : "s") +
-          " on X in 30s.\n" +
-          posts +
-          " posts. $" +
-          dunks * 9 +
-          " MRR.\n" +
-          joke +
-          "\n\nLink Drop · " +
-          codes[city] +
-          " · " +
-          dayLabel +
-          "\n" +
-          blocks;
-        best = Math.max(points, best);
-        try {
-          localStorage.setItem(saveKey, JSON.stringify({ day, best }));
-        } catch {}
-        $("headline").textContent =
-          points >= 1000
-            ? "1K club!"
-            : dunks === 0
-              ? "All hype!"
-              : points >= 500
-                ? "Founder mode!"
-                : "Side hustler!";
-        $("result").textContent = result;
-        $("best").hidden = false;
-        $("best").textContent = "Your best today in " + codes[city] + " · " + best + " followers";
-        $("home").hidden = false;
+          flips === 1
+            ? "My biggest hater just became my head of growth."
+            : flips > 1
+              ? "I monetized " + flips + " hate replies. Thanks for the engagement."
+              : dunks === 0
+                ? "All that reach. Even my mom stayed on the free plan."
+                : [
+                    "My AI bill is $200. We’re so back.",
+                    "Built a fintech in Lagos traffic. Still in traffic.",
+                    "Shipped at 3 AM. My sleep schedule is now open source.",
+                    "Built on the Mumbai local. My entire cap table is in the family chat.",
+                  ][city];
+        currentRun = { points, posts, mrr: 9 * dunks, joke, blocks };
+        if (!bestRun || points > best || (points === best && currentRun.mrr >= bestRun.mrr)) {
+          best = points;
+          bestRun = currentRun;
+          try {
+            localStorage.setItem(saveKey, JSON.stringify({ day, best, run: bestRun }));
+          } catch {}
+        }
+        $("headline").textContent = "Link Drop result";
+        document.querySelector(".paper").classList.add("finished");
+        for (const id of ["shareCard", "tweet", "extras", "best", "home", "copy", "overlay"])
+          $(id).hidden = false;
         $("home").textContent = "Fly to " + names[(city + 1) % names.length];
         $("again").textContent = "Play again";
-        $("copy").hidden = false;
-        $("copy").textContent = "Copy result";
-        $("overlay").hidden = false;
+        showRun(currentRun);
         $("again").focus();
         [440, 554, 659, 880].forEach((f, i) => tone(f, f, 0.21, i * 0.095));
       }
       async function copyResult() {
-        const shareText = result + "\nhttps://samistudio.nl/link-drop/?city=" + codes[city].toLowerCase();
+        const shareText = shareMessage();
         try {
           await navigator.clipboard.writeText(shareText);
         } catch {
+          $("result").textContent = shareText;
           const sel = getSelection(),
             r = document.createRange();
           r.selectNodeContents($("result"));
@@ -1930,6 +2273,7 @@
             return;
           }
           sel.removeAllRanges();
+          $("result").textContent = selected.joke;
         }
         $("copy").textContent = "Copied!";
       }
@@ -1974,7 +2318,7 @@
       });
       let last = performance.now();
       function frame(now) {
-        let dt = Math.min(0.5, (now - last) / 1000);
+        let dt = clamp((now - last) / 1000, 0, 0.5);
         last = now;
         if (state === "play" || state === "idle") {
           age += dt;
