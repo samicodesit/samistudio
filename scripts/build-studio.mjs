@@ -7,6 +7,7 @@ const indexablePages = [
   '/x-search/',
   '/link-drop/',
   '/clout-run/',
+  '/love/',
   '/products/',
   '/products/website-client-handoff-kit/',
   '/products/reseller-profit-workbook/',
@@ -26,6 +27,7 @@ const origin = 'https://samistudio.nl';
 export const studioFiles = [
   'link-drop/icon.png', 'link-drop/share.png',
   'clout-run/icon.png', 'clout-run/share.png',
+  'love/share.jpg',
   'assets/contact-terminal.mjs','assets/contact-terminal.css','assets/contact-screen-frame.png',
   'assets/terminal-inner-board.webp','assets/terminal-inner-shell.webp',
   'assets/terminal-scene-motion.mjs','assets/terminal-room.mjs',
