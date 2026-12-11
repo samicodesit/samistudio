@@ -549,10 +549,7 @@
       #best:disabled {
         cursor: default;
       }
-      #best:enabled {
-        text-decoration: underline;
-        text-underline-offset: 0.14em;
-      }
+
       #extras {
         display: flex;
         justify-content: center;
@@ -609,6 +606,39 @@
           gap: 4px;
         }
       }
+      #records {
+        display: flex;
+        justify-content: center;
+        gap: 0.45em;
+        font-size: 0.81em;
+        margin: 0.4em 0 0;
+      }
+      #records button {
+        padding: 0.25em 0.34em 0.36em;
+        --b: 2px;
+        white-space: nowrap;
+        min-height: 1.75em;
+      }
+      #records button:disabled {
+        --fill: #ffe573;
+        --shade: #ebbe59;
+        cursor: default;
+      }
+      #best {
+        cursor: default;
+      }
+      @media (max-height: 490px) and (orientation: landscape) {
+        #records {
+          margin: 0 auto;
+          font-size: 0.75em;
+        }
+      }
+      @media (max-width: 370px) {
+        #records {
+          font-size: 0.72em;
+          gap: 0.23em;
+        }
+      }
     </style>
   </head>
   <body>
@@ -650,7 +680,11 @@
           <div id="extras" hidden>
             <button id="copy">Copy result</button><button id="save">Save card</button>
           </div>
-          <button id="best"></button><button id="home">Change city</button>
+          <div id="records" hidden>
+            <button id="lastRun"></button><button id="topPoints"></button><button id="topCash"></button>
+          </div>
+          <div id="best"></div>
+          <button id="home">Change city</button>
         </div>
       </section>
     </main>
@@ -1646,23 +1680,73 @@
           ["chai break", "fixed a bug", "created two", "v3 is live"],
         ],
       ];
+      const bag = outline(
+        sprite(
+          [
+            "...yoooyooy...",
+            "....yyyyyy....",
+            ".....xxxx.....",
+            "....yyyyyy....",
+            "...cggggggg...",
+            "..ccggxxgggg..",
+            ".ccggxxxxgggg.",
+            ".cggxxggggggg.",
+            "cggggxxxgggggd",
+            "gggggggxxggggd",
+            "ggggxxxxggggdd",
+            ".gggggxxgggdd.",
+            ".ddgggggggddd.",
+            "..dddddddddd..",
+          ],
+          { o: "#ff782e", g: "#56f58a", d: "#14af70", c: "#d2ffbc" },
+        ),
+        1,
+        1,
+      );
+      let deals = 0,
+        mrr = 0,
+        richRun = null,
+        showOffer = false,
+        dealsList = [],
+        notice = "",
+        until = 0;
+      const payouts = [1000, 10000, 100000],
+        cash = (n) => "$" + n.toLocaleString("en-US");
+      function nextDeal() {
+        return dealsList.find((o) => !o.taken && !o.missed && o.at - t <= 2.25);
+      }
+      function contractResult(won) {
+        notice = won
+          ? "<b>Deal!</b> " +
+            cash(mrr) +
+            " MRR" +
+            (deals === 3 ? " · <b>Rich AF!</b>" : " · Next $" + payouts[deals] / 1000 + "K")
+          : "<b>Missed deal!</b> Time your 5th tap.";
+        until = t + 1.25;
+        sync();
+      }
       function sync() {
         $("amount").textContent = points.toLocaleString("en-US");
         $("unit").textContent = points === 1 ? "follower" : "followers";
         let n = posts % 5;
         slots.forEach((s, i) => (s.className = "slot" + (i < n ? " done" : i === n ? " on" : "")));
+        const offer = nextDeal();
         $("rule").innerHTML =
-          viral > 0
-            ? "<b>Viral!</b> Trolls now give <b>+150</b>"
-            : dive > 0
-              ? "<b>Reach tanked!</b> Hearts pay $9"
-              : n === 4
-                ? "<b>Next tap</b> posts a link. Dive!"
-                : t < 3
-                  ? "Every <b>5th post</b> is a link. <b>You dive!</b>"
-                  : streak >= 2
-                    ? "<b>" + streak + "/5</b> hearts in a row. Go viral!"
-                    : "Hearts <b>+15</b> · Dive <b>+50</b> · Trolls <b>−50</b>";
+          until > t
+            ? notice
+            : offer
+              ? "<b>" + cash(payouts[deals]) + " deal!</b> Dive through the bag."
+              : viral > 0
+                ? "<b>Viral!</b> Trolls now give <b>+150</b>"
+                : dive > 0
+                  ? "<b>Link dive!</b> Catch hearts for $9"
+                  : n === 4
+                    ? "<b>Next tap</b> posts a link. Dive!"
+                    : t < 3
+                      ? "Every <b>5th post</b> is a link. <b>You dive!</b>"
+                      : streak >= 2
+                        ? "<b>" + streak + "/5</b> hearts in a row. Go viral!"
+                        : "<b>" + cash(mrr) + " MRR</b> · Chain 5 hearts!";
         if (t === scoredAt && !reduced) {
           $("amount")
             .getAnimations()
@@ -1703,6 +1787,11 @@
           if (i > 1) add(start + 1.66, city === 2 ? (asc ? high : low) : asc ? low : high, true);
           if (i > 5) add(start + 0.7, asc ? Math.min(0.72, low + 0.067) : Math.max(0.25, high - 0.078), true);
         }
+        // Leave a clear approach to each of three enterprise deals.
+        dealsList = [9.15, 18.25, 27.4].map((at, i) => ({ at, h: [0.47, 0.585, 0.515][i], deal: true }));
+        items = items.filter((o) => !dealsList.some((d) => Math.abs(o.at - d.at) < 0.36));
+        items.push(...dealsList);
+        items.sort((a, b) => a.at - b.at);
       }
       let bestRun = null,
         currentRun = null,
@@ -1713,7 +1802,7 @@
         return query.get("city") === codes[city].toLowerCase() &&
           Number.isInteger(b) &&
           b > 0 &&
-          b <= 9999 &&
+          b <= (query.has("mrr") ? 120000 : 9999) &&
           Number(query.get("day")) === day
           ? b
           : 0;
@@ -1749,7 +1838,15 @@
           c.drawImage(birds[0], left, 141, 166, 132);
           drawText(digits, left + 181, 211, size, gold, "left", 18);
           drawText(noun, left + 181 + c.measureText(digits + " ").width, 211, size, white, "left", 18);
-          drawText("$" + run.mrr + " MRR in 30s", 600, 311, 74, gold, "center", 11);
+          drawText(
+            cash(run.mrr) + " MRR in 30s",
+            600,
+            311,
+            74,
+            run.mrr >= 1000 ? "#62ff97" : gold,
+            "center",
+            11,
+          );
           const colors = { "🟩": "#61ed9a", "🟨": "#ffce32", "🟦": "#5bbdff", "🟥": "#ff5368" };
           for (const [i, tile] of [...run.blocks].entries()) {
             let x = 600 - 176 + i * 60;
@@ -1773,42 +1870,56 @@
           (run.points === 1 ? "" : "s") +
           " in 30s. " +
           run.posts +
-          " posts. $" +
-          run.mrr +
+          " posts. " +
+          cash(run.mrr) +
           " MRR.\n" +
           run.joke +
           "\n\n" +
           run.blocks +
-          " Can you beat me?";
+          (run.mrr >= 1000 ? " Beat my MRR?" : " Can you beat me?");
         $("shareCard").src = scoreArt(run);
         $("shareCard").alt = result;
         $("result").textContent = run.joke;
         $("copy").textContent = "Copy result";
         $("save").textContent = "Save card";
-        const isBest = run === bestRun;
-        $("best").disabled = !bestRun || currentRun === bestRun;
-        $("best").textContent = !$("best").disabled
-          ? isBest
-            ? "Showing your best · View last run"
-            : "Show today’s best · " + best + " followers"
-          : (goal() && run.points > goal() ? "Challenge won!  " : "") +
-            "Your best today in " +
-            codes[city] +
-            " · " +
-            best;
+        const hasOther = bestRun !== currentRun || richRun !== currentRun;
+        $("records").hidden = !hasOther;
+        $("best").hidden = hasOther;
+        $("best").textContent =
+          (goal() && (query.has("mrr") ? run.mrr : run.points) > goal() ? "Challenge won!  " : "") +
+          "Your best today in " +
+          codes[city] +
+          " · " +
+          best;
+        for (const [id, entry] of [
+          ["lastRun", currentRun],
+          ["topPoints", bestRun],
+          ["topCash", richRun],
+        ]) {
+          const btn = $(id);
+          btn.disabled = run === entry;
+          btn.textContent =
+            id === "lastRun" ? "Last run" : id === "topPoints" ? "Best " + best : "Best " + cash(entry.mrr);
+        }
+        $("lastRun").hidden = currentRun === bestRun || currentRun === richRun;
+        $("topCash").hidden = richRun === bestRun;
       }
       function shareMessage() {
+        const money =
+          selected.mrr >= 1000 || (selected === richRun && selected !== bestRun && selected.mrr > 0);
         return (
           result +
           "\nhttps://samistudio.nl/link-drop/?city=" +
           codes[city].toLowerCase() +
           "&beat=" +
-          selected.points +
+          (money ? selected.mrr + "&mrr=1" : selected.points) +
           "&day=" +
           day
         );
       }
-      $("best").onclick = () => showRun(selected === currentRun ? bestRun : currentRun);
+      $("lastRun").onclick = () => showRun(currentRun);
+      $("topPoints").onclick = () => showRun(bestRun);
+      $("topCash").onclick = () => showRun(richRun);
       $("save").onclick = () => {
         const link = document.createElement("a");
         link.download = "Link-Drop-" + codes[city] + "-" + selected.points + ".png";
@@ -1829,12 +1940,17 @@
         dayLabel = date.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
         saveKey = "linkdrop." + city;
         best = 0;
-        bestRun = currentRun = selected = null;
+        bestRun = currentRun = selected = richRun = null;
+        deals = mrr = until = 0;
+        showOffer = false;
+        notice = "";
+        $("records").hidden = true;
         try {
           const saved = JSON.parse(localStorage.getItem(saveKey));
           if (saved?.day === day && saved.run) {
             best = saved.best;
             bestRun = saved.run;
+            richRun = saved.rich || bestRun;
           }
         } catch {}
         $("city").textContent = names[city];
@@ -1858,7 +1974,7 @@
         state = "idle";
         sync();
         if (goal()) {
-          $("amount").textContent = "Beat " + goal().toLocaleString("en-US");
+          $("amount").textContent = "Beat " + (query.has("mrr") ? "$" : "") + goal().toLocaleString("en-US");
           $("unit").textContent = "";
         }
         document.querySelector(".paper").classList.remove("finished");
@@ -1919,7 +2035,7 @@
           links++;
           v = 0.535;
           dive = lock = 0.41;
-          word = "my.app  $9";
+          word = nextDeal() ? "Book a demo" : "my.app  $9";
           tone(540, 78, 0.4, 0, "sawtooth");
           emit(px, y, 14, "#ffb03c");
         } else {
@@ -1936,7 +2052,12 @@
           const lost = Math.min(50, points);
           points -= lost;
           hit++;
-          label((floor ? "Splash! " : "Troll! ") + "−" + lost, px + 0.06, Math.max(0.24, y - 0.07), "#ffb4a0");
+          label(
+            (floor ? "Splash!" : "Troll!") + (lost ? " −" + lost : ""),
+            px + 0.06,
+            Math.max(0.24, y - 0.07),
+            "#ffb4a0",
+          );
           tone(130, 46, 0.3, 0, "sawtooth");
           bump = 0.78;
           flash = 0.16;
@@ -1954,6 +2075,12 @@
           t = 30;
           finish();
           return;
+        }
+        const approaching = !!nextDeal();
+        if (showOffer !== approaching || (until > 0 && until <= t)) {
+          showOffer = approaching;
+          if (until <= t) until = 0;
+          sync();
         }
         if (beats.length < Math.floor(t / 5)) beats.push(points);
         const left = Math.ceil(30 - t);
@@ -1997,6 +2124,22 @@
           if (o.taken || Math.abs(o.at - t) > 0.68) continue;
           const dx = (o.at - t) * (94 + 0.98 * t),
             dy = (o.h - y) * 319;
+          if (o.deal) {
+            if (dx < -24) {
+              o.taken = true;
+              o.missed = true;
+              contractResult(false);
+            } else if (dive > 0 && (dx / 24) ** 2 + (dy / 23) ** 2 < 1) {
+              o.taken = true;
+              const sale = payouts[deals++];
+              mrr += sale;
+              emit(px, y, 38, "#65ff91", 2.2);
+              label("+" + cash(sale), px + 0.03, y + 0.127, "#7aff9e");
+              [660, 880, 1320, 1760].forEach((f, i) => tone(f, f, 0.21, i * 0.073));
+              contractResult(true);
+            }
+            continue;
+          }
           if (dx < -23 && !o.bad && !o.missed) {
             o.missed = true;
             if (streak) {
@@ -2021,7 +2164,10 @@
               const chain = streak === 4;
               points += bonus;
               scoredAt = t;
-              if (dive > 0) dunks++;
+              if (dive > 0) {
+                dunks++;
+                mrr += 9;
+              }
               addHeart();
               emit(px, y, 13, dive > 0 ? gold : "#ff4265");
               label(
@@ -2121,7 +2267,11 @@
           const x = (px + offset(o.at)) * W,
             yy = o.h * H + sin(beat * 3 + o.at) * 1.45 * U;
           if (o.taken || x < -22 * U || x > W + 22 * U) continue;
-          if (o.bad) {
+          if (o.deal) {
+            stamp(bag, x, yy, U * 1.52);
+            stamp(shine, x + 11 * U, yy - 9 * U, U);
+            textAt("$" + payouts[deals] / 1000 + "K", x, yy - 19 * U, 13 * U, "#83ffa4", 2.2 * U);
+          } else if (o.bad) {
             g.fillStyle = "#ffefc2";
             g.fillRect(x + 10 * U, yy - 3 * U, 8 * U, U);
             g.fillRect(x + 12 * U, yy + 2 * U, 11 * U, U);
@@ -2170,7 +2320,7 @@
           textAt(
             l.text,
             Math.max(l.x * W, l.text.length * 3.2 * U),
-            (l.text.startsWith("+") ? Math.max(l.y, y + 0.09) : l.y) * H,
+            Math.min(0.814, Math.max(l.y, y + 0.092)) * H,
             14 * U,
             l.color,
             2.4 * U,
@@ -2196,7 +2346,7 @@
         state = "pause";
         $("headline").textContent = "Paused";
         $("result").textContent =
-          "Tap to fly. Every fifth tap dives.\nHearts give 15 followers. Dive for 50 and $9 MRR.\nCatch 5 in a row to go viral. Gold trolls give 150!\nTrolls and water cost 50. Tap too fast and X rate limits you.";
+          "Tap to fly. Every fifth tap dives. Don’t spam!\nHearts give 15 followers. Dive for 50 and $9 MRR.\n5 in a row turns trolls from −50 to +150. Water costs 50.\nDive through all 3 bags for $1K, $10K and $100K deals.";
         $("home").hidden = true;
         $("again").textContent = "Resume";
         $("copy").hidden = true;
@@ -2218,26 +2368,38 @@
           })
           .join("");
         const joke =
-          flips === 1
-            ? "My biggest hater just became my head of growth."
-            : flips > 1
-              ? "I monetized " + flips + " hate replies. Thanks for the engagement."
-              : dunks === 0
-                ? "All that reach. Even my mom stayed on the free plan."
-                : [
-                    "My AI bill is $200. We’re so back.",
-                    "Built a fintech in Lagos traffic. Still in traffic.",
-                    "Shipped at 3 AM. My sleep schedule is now open source.",
-                    "Built on the Mumbai local. My entire cap table is in the family chat.",
-                  ][city];
-        currentRun = { points, posts, mrr: 9 * dunks, joke, blocks };
+          deals === 3
+            ? "Rich AF. Still on the free hosting plan."
+            : deals === 2
+              ? "Two enterprise deals. The dashboard is still a spreadsheet."
+              : deals === 1
+                ? "Landed my first $1K customer. Time to build the product."
+                : flips === 1
+                  ? "My biggest hater just became my head of growth."
+                  : flips > 1
+                    ? "I monetized " + flips + " hate replies. Thanks for the engagement."
+                    : dunks === 0
+                      ? "All that reach. Even my mom stayed on the free plan."
+                      : [
+                          "My AI bill is $200. We’re so back.",
+                          "Built a fintech in Lagos traffic. Still in traffic.",
+                          "Shipped at 3 AM. My sleep schedule is now open source.",
+                          "Built on the Mumbai local. My entire cap table is in the family chat.",
+                        ][city];
+        currentRun = { points, posts, mrr, joke, blocks };
+        if (!richRun || mrr > richRun.mrr || (mrr === richRun.mrr && points >= richRun.points))
+          richRun = currentRun;
         if (!bestRun || points > best || (points === best && currentRun.mrr >= bestRun.mrr)) {
           best = points;
           bestRun = currentRun;
-          try {
-            localStorage.setItem(saveKey, JSON.stringify({ day, best, run: bestRun }));
-          } catch {}
         }
+        if (bestRun.points === richRun.points && bestRun.mrr === richRun.mrr) richRun = bestRun;
+        try {
+          localStorage.setItem(
+            saveKey,
+            JSON.stringify({ day, best, run: bestRun, rich: richRun === bestRun ? null : richRun }),
+          );
+        } catch {}
         $("headline").textContent = "Link Drop result";
         document.querySelector(".paper").classList.add("finished");
         for (const id of ["shareCard", "tweet", "extras", "best", "home", "copy", "overlay"])
