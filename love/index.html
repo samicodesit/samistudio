@@ -320,6 +320,13 @@ vec2 portrait(float u,float side,float k,float phase,float b,float w,float f,flo
    p.y+=sin(j*14.23+phase)*j*.26;
    glow=(1.-j*.9)*(.29+.29*mask);
  }
+ // Let the hair and neck trail into individual glints, with no common endpoint.
+ float fringe=smoothstep(.70,1.,u);
+ float endFade=1.-smoothstep(.76+.085*seed,.998,u);
+ if(lane<33.||lane>=42.){
+   glow*=endFade;
+   p+=fringe*vec2(.068*f+.052*(seed-.5),.09*w);
+ }
  if(side<0.){p.x-=.034*mask;p.x+=.04*cheek;p.y*=1.08;}
  p=turn((side<0.?-.145:.045)+.021*sin(t*.71+side))*p;
  p.x+=.011+.032*sin(.83*t)+.032*(1.-mask);
@@ -381,7 +388,7 @@ vec2 figure(int scene,float act,float u,float side,float k,float phase,float see
    float lift=smoothstep(.39,1.,act);
    float rim=.35+.038*sin(phase+a*6.+t)+.076*k*w;
    float angle=a+side*1.6+f*.08;
-   vec2 ring=vec2(0.,-.99+.66*lift)+vec2(cos(angle),sin(angle))*rim;
+   vec2 ring=vec2(0.,-.59+.26*lift)+vec2(cos(angle),sin(angle))*rim;
    float path=sin(orbit*3.14159);
    p=turn(side*path*(.44+seed))*mix(p,ring,orbit)
        +path*vec2(1.71*side*sin(u*3.14),.6*w+.17);
@@ -453,6 +460,9 @@ void main(){
  float cross=sin(mixT*3.141592);
  p=mix(p,next,mixT)+cross*vec2(.38*sin(phase+u*5.)+.54*side,.58*cos(phase+u*4.));
  p=turn(cross*(.8+1.6*seed))*p;
+ // Pull the departing profiles inward and up as the particles change orbits.
+ p*=1.-cross*(before==1?.26:.15);
+ p.y+=cross*(before==1?.23:.12);
  vec2 delta=p-cursor;
  p+=delta*.38*(after==1?1.-.94*story:1.)*exp(-dot(delta,delta)*9.);
  float luminosity=(.09+.84*pow(.5+.5*sin(u*9.+phase-time*.55),2.))*(.36+.64*seed);
@@ -521,6 +531,13 @@ void main(){
  inertia=vec4(offset,vel);
  p+=offset;
  flux*=1.+min(1.35,length(vel)*.78);
+ // Roll the lowest strands into the air instead of clipping the point cloud.
+ // Stagger the turn by strand and fade very distant dust before the shoreline.
+ float shore=(centerY-.435*size.y)/radius;
+ float band=.295+.085*seed;
+ float dip=max(0.,-p.y-shore+band+.045);
+ p.y+=dip-band*(1.-exp(-dip/band));
+ flux*=exp(-dip*dip*7.);
  vec2 pixel=vec2(size.x*.5,centerY)+p*radius;
  gl_Position=vec4(pixel*2./size-1.,0.,1.);
  gl_PointSize=max(1.,pointSize*density);
@@ -620,6 +637,8 @@ void main(){
  float t=time;
  float horizon=.435;
  float depth=max(0.,horizon-uv.y);
+ float waterMix=smoothstep(0.,.028,depth);
+ float nearHaze=exp(-abs(uv.y-horizon)*67.);
  float dx=(uv.x-.5)*size.x/radius;
  float dy=(uv.y*size.y-centerY)/radius;
  vec2 loc=vec2(dx,dy);
@@ -646,9 +665,12 @@ void main(){
    st.y+=wave*.009*roll;
    q.y=horizon+depth*.92+wave*(.31*depth+.079)*roll;
    q.x+=wave*(.23+depth*1.8)*roll*radius/size.x;
-   shine=(.052+.35*smoothstep(.14,.53,wave))*(1.-smoothstep(.0,.41,depth));
+   q=mix(uv,q,waterMix);
+   shine=mix(1.,(.064+.32*smoothstep(.14,.53,wave))*(1.-smoothstep(.0,.41,depth)),waterMix);
  }
- vec3 bg=texture(landscape,st).rgb;
+ // Let atmospheric scattering blur the far shore while preserving near waves.
+ float fogLOD=nearHaze*2.35;
+ vec3 bg=mix(texture(landscape,st).rgb,textureLod(landscape,st,fogLOD).rgb,nearHaze*.91);
  vec3 tint=mix(fog(before),fog(after),stepMix);
  float night=mix(before==2?1.-previous:0.,after==2?1.-story:0.,stepMix);
  float dawn=mix(before==4?1.:before==2?previous:0.,after==4?1.:after==2?story:0.,stepMix);
@@ -663,30 +685,34 @@ void main(){
  float sunrise=mix(before==2?smoothstep(.19,.97,previous):0.,after==2?smoothstep(.19,.97,story):0.,stepMix);
  float garden=mix(before==3?1.:0.,after==3?1.:0.,stepMix);
  if(sunrise+garden>0.){
-   vec3 morning=texture(daySky,st).rgb;
+   vec3 morning=mix(texture(daySky,st).rgb,textureLod(daySky,st,fogLOD).rgb,nearHaze*.91);
    float elevation=abs(horizon-uv.y);
    float wash=smoothstep(.0,.69,sunrise-elevation*.56);
    bg=mix(bg,morning*vec3(.69,.26,.56),garden*.29);
    bg=mix(bg,morning,wash);
    vec2 solar=vec2((q.x-.5)*size.x,q.y*size.y-centerY)/radius;
-   float lift=mix(before==2?smoothstep(.39,1.,previous):0.,after==2?smoothstep(.39,1.,story):0.,stepMix);
-   solar.y+=.99-.66*lift;
+   // Separate altitude from visibility so the setting transition cannot
+   // force the disc back through the shore as the heart appears.
+   float lift=(before==2||after==2)?smoothstep(.39,1.,before==2?previous:story):0.;
+   float visible=lift*(before==2&&after!=2?1.-smoothstep(.01,.65,stepMix):after==2&&before!=2?stepMix:1.);
+   solar.y+=.59-.26*lift;
    float disc=length(solar);
-   vec3 sun=vec3(1.,.72,.24)*exp(-2.87*disc)*1.62+vec3(1.,1.,.94)*(1.-smoothstep(.342,.352,disc));
-   float line=smoothstep(.0,.012,uv.y-horizon);
-   bg+=sun*(depth>0.?shine*.85:line)*lift;
-   float solid=1.-smoothstep(.334,.351,disc);
-   vec3 gradient=mix(vec3(1.,.64,.21),vec3(1.,.982,.83),smoothstep(-.4,.11,solar.y));
-   bg=mix(bg,gradient,solid*line*lift*.87);
-   bg+=vec3(.9,.65,.31)*smoothstep(.08,.51,wave)*exp(-abs(dx)*3.-depth*3.)*wash;
+   float solid=1.-smoothstep(.331,.35,disc);
+   vec3 gradient=mix(vec3(1.,.68,.22),vec3(1.,.98,.83),smoothstep(-.4,.11,solar.y));
+   vec3 radiance=vec3(1.,.64,.21)*exp(-2.87*disc)*1.32;
+   bg+=radiance*visible*shine*.75;
+   bg=mix(bg,gradient,solid*(1.-waterMix)*smoothstep(0.,.68,visible)*.89);
+   bg+=gradient*solid*shine*waterMix*visible*.67;
+   bg+=vec3(.9,.65,.31)*waterMix*smoothstep(.08,.51,wave)*exp(-abs(dx)*3.-depth*3.)*wash;
    bg*=1.-wash*.52*smoothstep(.8,1.,uv.y);
-   bg*=1.-(wash+garden*.55)*(.81+.13*exp(-abs(dx)*1.3))*smoothstep(.0,.075,depth);
+   float ink=.72+.21*exp(-abs(dx)*.8);
+   bg*=1.-(wash+garden*.55)*ink*smoothstep(.0,.081,depth);
  }
- vec3 e=glow(q,depth>0.?1.45:0.)*shine;
+ vec3 e=glow(q,waterMix*1.45)*shine*(1.-.56*sunrise);
  if(depth>0.){
     float crest=max(0.,dot(slope,vec2(.47,.86)));
     e+=mix(tint,vec3(1.,.76,.68),.49)*crest*(.85+1.3*max(0.,wave));
-    e+=tint*(.16+.56*power)*exp(-abs(dx)*4.-depth*8.)*(1.+wave);
+    e+=waterMix*tint*(.16+.56*power)*exp(-abs(dx)*4.-depth*8.)*(1.+wave);
  }
  float shade=smoothstep(.02,.075,depth)*(1.-smoothstep(.19,.28,depth))*(1.-smoothstep(.6,1.42,abs(dx)));
  vec3 col=bg*(1.-shade*.31)+1.-exp(-e*1.24*(1.-shade*.83));
@@ -975,7 +1001,7 @@ function makeAir(surface){
          const dim=c.createLinearGradient(0,.565*h,0,.7*h);
          dim.addColorStop(0,'#0000');dim.addColorStop(.5,'#060413c9');dim.addColorStop(1,'#060413e8');
          c.fillStyle=dim;c.fillRect(0,0,w,h);c.fillStyle='#fff9ce';
-         c.beginPath();c.arc(w/2,h*.49-day*h*.1,s.radius*.34,0,tau);c.fill();c.restore();
+         c.beginPath();c.arc(w/2,h-s.centerY+s.radius*(.59-.26*Math.min(1,day*1.6)),s.radius*.34,0,tau);c.fill();c.restore();
        }
        c.save();c.translate(w/2,h-s.centerY);
        if(day<.35)simpleFigure(s.stepMix>.5?s.after:s.before,s.radius,t,s.power,s.story,s.grip,s.hand);
