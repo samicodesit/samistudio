@@ -34,7 +34,7 @@ export const studioFiles = [
   'assets/terminal-viewport.mjs', 'assets/motion-preferences.mjs', 'motion-study.mjs', 'motion-study.css', 'entry-paths.mjs',
   ...indexablePages.map(path => `${path.slice(1)}index.html`),
   'x-search/search.css', 'x-search/search.mjs', 'x-search/queries.mjs', 'x-search/pickers.mjs', 'x-search/share-card.jpg', 'x-search/pixel-icons.mjs', 'x-search/alchemy-dialog.mjs',
-  'x-search/circle.mjs', 'x-search/avatars/bisyriy.jpg', 'x-search/avatars/ayodejiolujare.jpg', 'x-search/avatars/adammalherbe.jpg', 'x-search/avatars/nthntrvls.jpg', 'x-search/avatars/marycher_18.jpg',
+  'x-search/circle.mjs', 'x-search/avatars/bisyriy.jpg', 'x-search/avatars/ayodejiolujare.jpg', 'x-search/avatars/adammalherbe.jpg', 'x-search/avatars/nthntrvls.jpg', 'x-search/avatars/marycher_18.jpg', 'x-search/avatars/ilyapion.jpg',
   'links/index.html', 'links/og-image.jpg', 'links/links.css', 'links/links.mjs', 'links/motion.mjs', 'links/pixel-icons.mjs', 'links/ambient.mjs',
   'assets/merchant-center-guide.css',
   'guides/merchant-center-feed-migration/current-feed.csv', 'guides/merchant-center-feed-migration/replacement-feed.csv',

@@ -1,4 +1,4 @@
-const handles = ['bisyriy', 'ayodejiolujare', 'adammalherbe', 'nthntrvls', 'marycher_18'];
+const handles = ['bisyriy', 'ayodejiolujare', 'adammalherbe', 'nthntrvls', 'marycher_18', 'ilyapion'];
 const initialDelay = 1800;
 const dwell = 5400;
 const duration = 440;
