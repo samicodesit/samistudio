@@ -7,18 +7,12 @@
       content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
     />
     <title>Link Drop | Can you get 1,000 followers on X in 30 seconds?</title>
-    <meta
-      name="description"
-      content="Tap to post. Every fifth post links to your app and tanks your reach. Catch hearts on the way down to turn followers into paying customers."
-    />
+    <meta name="description" content="Tap to fly. Every fifth post drops a link and sends you diving." />
     <link rel="canonical" href="https://samistudio.nl/link-drop/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Sami Studio" />
     <meta property="og:title" content="Link Drop | Can you get 1,000 followers on X in 30 seconds?" />
-    <meta
-      property="og:description"
-      content="Tap to post. Every fifth post links to your app and tanks your reach. Catch hearts on the way down to win paying customers."
-    />
+    <meta property="og:description" content="Tap to fly. Every fifth post drops a link and sends you diving." />
     <meta property="og:url" content="https://samistudio.nl/link-drop/" />
     <meta property="og:image" content="https://samistudio.nl/link-drop/share.png" />
     <meta property="og:image:type" content="image/png" />
@@ -32,7 +26,7 @@
     <meta name="twitter:title" content="Link Drop | Can you get 1,000 followers on X in 30 seconds?" />
     <meta
       name="twitter:description"
-      content="A 30-second game for indie builders. Every fifth post tanks your reach."
+      content="Tap to fly. Every fifth post drops a link and sends you diving."
     />
     <meta name="twitter:image" content="https://samistudio.nl/link-drop/share.png" />
     <meta name="twitter:image:alt" content="A pixel bird chases hearts above San Francisco in Link Drop." />
@@ -166,6 +160,9 @@
       }
       #buttons canvas {
         width: 0.67em;
+      }
+      #buttons #question {
+        width: 0.62em;
       }
       .clock {
         cursor: default;
@@ -724,12 +721,14 @@
           <button id="sound" aria-label="Turn sound on" title="Sound (M)">
             <canvas id="speaker"></canvas>
           </button>
-          <button id="pause" aria-label="Pause" title="Pause (P)"><canvas id="bars"></canvas></button>
+          <button id="pause" aria-label="How to play" title="How to play (?)">
+            <canvas id="question"></canvas><canvas id="bars" hidden></canvas>
+          </button>
         </div>
       </header>
       <div id="instructions">
         <div id="meter" aria-hidden="true"></div>
-        <div id="rule">Every <b>5th post</b> is a link. <b>You dive!</b></div>
+        <div id="rule">Every <b>5th post</b> drops a link</div>
       </div>
       <section id="overlay" hidden>
         <div class="paper" role="dialog" aria-modal="true" aria-labelledby="headline">
@@ -738,16 +737,17 @@
           <img id="shareCard" hidden alt="" />
           <div id="tips">
             <div>
-              <canvas id="tapTip"></canvas><span>Tap to fly. <b>Every 5th tap dives.</b></span>
+              <canvas id="tapTip"></canvas
+              ><span><span id="flyTip">Tap</span> to fly. <b>Links make you dive.</b></span>
             </div>
             <div>
-              <canvas id="heartTip"></canvas><span>Catch <b>5 hearts</b> in a row to go viral.</span>
+              <canvas id="heartTip"></canvas><span><b>5 hearts in a row</b> turn trolls gold.</span>
             </div>
             <div>
-              <canvas id="trollTip"></canvas><span>Dodge red trolls. <b>Chase gold.</b></span>
+              <canvas id="trollTip"></canvas><span>Dodge red trolls. <b>Catch gold.</b></span>
             </div>
             <div>
-              <canvas id="dealTip"></canvas><span>Dive for <b>$1K, $10K, then $100K.</b></span>
+              <canvas id="dealTip"></canvas><span>Dive for deals up to <b>$100K.</b></span>
             </div>
           </div>
           <div id="result"></div>
@@ -1578,7 +1578,30 @@
       );
       const names = ["San Francisco", "Lagos", "Tokyo", "Mumbai"],
         codes = ["SF", "Lagos", "Tokyo", "Mumbai"];
-      let day, dayLabel, saveKey;
+      let day, saveKey;
+      const touch = matchMedia("(pointer:coarse)");
+      sprite(
+        [
+          "..xxxx..",
+          ".xxxxxx.",
+          "xx....xx",
+          "xx....xx",
+          ".....xxx",
+          "...xxxx.",
+          "...xx...",
+          "........",
+          "...xx...",
+          "...xx...",
+        ],
+        {},
+        "question",
+      );
+      function setControl(playing) {
+        $("bars").hidden = !playing;
+        $("question").hidden = playing;
+        $("pause").setAttribute("aria-label", playing ? "Pause" : "How to play");
+        $("pause").title = playing ? "Pause (P)" : "How to play (?)";
+      }
       function setCity(d) {
         city = (city + d + names.length) % names.length;
         $("city").textContent = names[city];
@@ -1794,11 +1817,8 @@
       }
       function contractResult(won) {
         notice = won
-          ? "<b>Deal!</b> " +
-            cash(mrr) +
-            " MRR" +
-            (deals === 3 ? " · <b>Rich AF!</b>" : " · Next $" + payouts[deals] / 1000 + "K")
-          : "<b>Missed deal!</b> Time your 5th tap.";
+          ? "<b>" + cash(mrr) + " MRR</b>" + (deals === 3 ? " · Rich AF!" : "")
+          : "Missed! Dive on <b>post 5</b>";
         until = t + 1.25;
         sync();
       }
@@ -1808,22 +1828,21 @@
         let n = posts % 5;
         slots.forEach((s, i) => (s.className = "slot" + (i < n ? " done" : i === n ? " on" : "")));
         const offer = nextDeal();
+        const input = touch.matches ? "tap" : "click";
         $("rule").innerHTML =
           until > t
             ? notice
             : offer
-              ? "<b>" + cash(payouts[deals]) + " deal!</b> Dive through the bag."
-              : viral > 0
-                ? "<b>Viral!</b> Trolls now give <b>+150</b>"
-                : dive > 0
-                  ? "<b>Link dive!</b> Catch hearts for $9"
-                  : n === 4
-                    ? "<b>Next tap</b> posts a link. Dive!"
-                    : t < 3
-                      ? "Every <b>5th post</b> is a link. <b>You dive!</b>"
-                      : streak >= 2
-                        ? "<b>" + streak + "/5</b> hearts in a row. Go viral!"
-                        : "<b>" + cash(mrr) + " MRR</b> · Chain 5 hearts!";
+              ? "Dive for <b>$" + payouts[deals] / 1000 + "K</b>"
+              : n === 4
+                ? "Next " + input + " <b>dives!</b>"
+                : viral > 0
+                  ? "Catch <b>gold trolls</b>"
+                  : posts < 5
+                    ? "Every <b>5th post</b> drops a link"
+                    : streak >= 2
+                      ? "<b>5 in a row</b> to go viral"
+                      : "<b>" + cash(mrr) + " MRR</b>";
         if (t === scoredAt && !reduced) {
           $("amount")
             .getAnimations()
@@ -1937,23 +1956,17 @@
       function showRun(run) {
         selected = run;
         result =
-          "Link Drop · " +
-          names[city] +
-          " · " +
-          dayLabel +
-          "\n" +
           run.points.toLocaleString("en-US") +
           " follower" +
           (run.points === 1 ? "" : "s") +
-          " in 30s. " +
-          run.posts +
-          " posts. " +
+          " and " +
           cash(run.mrr) +
-          " MRR.\n" +
+          " MRR in 30s.\n" +
           run.joke +
           "\n\n" +
           run.blocks +
-          (run.mrr >= 1000 ? " Beat my MRR?" : " Can you beat me?");
+          " " +
+          names[city];
         $("shareCard").src = scoreArt(run);
         $("shareCard").alt = result;
         $("result").textContent = run.joke;
@@ -1961,13 +1974,12 @@
         $("save").textContent = "Save card";
         const hasOther = bestRun !== currentRun || richRun !== currentRun;
         $("records").hidden = !hasOther;
-        $("best").hidden = hasOther;
+        $("best").hidden = !goal();
+        const target = goal().toLocaleString("en-US");
         $("best").textContent =
-          (goal() && (query.has("mrr") ? run.mrr : run.points) > goal() ? "Challenge won!  " : "") +
-          "Your best today in " +
-          codes[city] +
-          " · " +
-          best;
+          (query.has("mrr") ? run.mrr : run.points) > goal()
+            ? "Challenge won!"
+            : "Target · " + (query.has("mrr") ? "$" + target + " MRR" : target + " followers");
         for (const [id, entry] of [
           ["lastRun", currentRun],
           ["topPoints", bestRun],
@@ -1983,7 +1995,9 @@
       }
       function shareMessage() {
         const money =
-          selected.mrr >= 1000 || (selected === richRun && selected !== bestRun && selected.mrr > 0);
+          selected === bestRun && richRun !== bestRun
+            ? false
+            : selected.mrr >= 1000 || (selected === richRun && selected !== bestRun && selected.mrr > 0);
         return (
           result +
           "\nhttps://samistudio.nl/link-drop/?city=" +
@@ -2014,7 +2028,6 @@
       function reset() {
         const date = new Date();
         day = Math.floor(date.getTime() / 86400000);
-        dayLabel = date.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
         saveKey = "linkdrop." + city;
         best = 0;
         bestRun = currentRun = selected = richRun = null;
@@ -2048,7 +2061,9 @@
         $("clock").textContent = "30s";
         $("clock").parentElement.classList.remove("urgent");
         $("overlay").hidden = true;
+        $("hud").inert = false;
         state = "idle";
+        setControl(false);
         sync();
         if (goal()) {
           $("amount").textContent = "Beat " + (query.has("mrr") ? "$" : "") + goal().toLocaleString("en-US");
@@ -2083,6 +2098,7 @@
           if (Math.floor(Date.now() / 86400000) !== day) reset();
           state = "play";
           $("town").hidden = true;
+          setControl(true);
         }
         if (state !== "play") return;
         if (lock > 0) {
@@ -2404,7 +2420,7 @@
           );
         }
         g.globalAlpha = 1;
-        if (idle) speech("Tap to post on X", X, Y, true);
+        if (idle) speech(touch.matches ? "Tap to fly" : "Click to fly", X, Y, true);
         else if (life > 0) speech(word, X, Y, false);
         if (!idle) streakDisplay();
         if (flash > 0 && !reduced) {
@@ -2425,21 +2441,25 @@
         if (state === "pause") {
           state = formerly;
           $("overlay").hidden = true;
+          $("hud").inert = false;
           return;
         }
         formerly = state;
         state = "pause";
-        $("headline").textContent = "Paused";
+        $("headline").textContent = formerly === "idle" ? "How to play" : "Paused";
+        $("flyTip").textContent = touch.matches ? "Tap" : "Click";
         $("home").hidden = true;
-        $("again").textContent = "Resume";
+        $("again").textContent = formerly === "idle" ? "Play" : "Resume";
         $("copy").hidden = true;
         $("best").hidden = true;
         $("overlay").hidden = false;
+        $("hud").inert = true;
         $("again").focus();
       }
       let result = "";
       function finish() {
         state = "over";
+        $("hud").inert = true;
         $("clock").textContent = "0s";
         beats.push(points);
         let prev = 0;
@@ -2454,20 +2474,20 @@
           deals === 3
             ? "Rich AF. Still on the free hosting plan."
             : deals === 2
-              ? "Two enterprise deals. The dashboard is still a spreadsheet."
+              ? "Two enterprise clients. One spreadsheet."
               : deals === 1
-                ? "Landed my first $1K customer. Time to build the product."
+                ? "First $1K customer. Better build the app."
                 : flips === 1
-                  ? "My biggest hater just became my head of growth."
+                  ? "My biggest hater is now head of growth."
                   : flips > 1
-                    ? "I monetized " + flips + " hate replies. Thanks for the engagement."
+                    ? "My growth team? " + flips + " trolls."
                     : dunks === 0
-                      ? "All that reach. Even my mom stayed on the free plan."
+                      ? "Even my mom picked the free plan."
                       : [
                           "My AI bill is $200. We’re so back.",
                           "Built a fintech in Lagos traffic. Still in traffic.",
-                          "Shipped at 3 AM. My sleep schedule is now open source.",
-                          "Built on the Mumbai local. My entire cap table is in the family chat.",
+                          "Shipped at 3 AM. Reverted at 3:01.",
+                          "My cap table is a family group chat.",
                         ][city];
         currentRun = { points, posts, mrr, joke, blocks };
         if (!richRun || mrr > richRun.mrr || (mrr === richRun.mrr && points >= richRun.points))
@@ -2524,11 +2544,16 @@
       }
       $("copy").onclick = copyResult;
       $("again").onclick = () => {
-        if (state === "pause") pause();
-        else {
+        if (state === "pause") {
+          pause();
+          if (state === "idle") post();
+        } else {
           reset();
           post();
         }
+      };
+      $("overlay").onclick = (e) => {
+        if (e.target === $("overlay") && state === "pause" && formerly === "idle") pause();
       };
       $("pause").onclick = pause;
       $("sound").onclick = switchSound;
@@ -2544,7 +2569,7 @@
       });
       window.addEventListener("keydown", (e) => {
         if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
-        if (e.code === "Escape" || e.code === "KeyP") {
+        if (e.code === "Escape" || e.code === "KeyP" || e.key === "?") {
           pause();
           return;
         }
