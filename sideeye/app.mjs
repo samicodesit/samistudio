@@ -16,6 +16,9 @@ import { symbols, label, icon, check, pencil } from './icons.mjs';
 
 const $ = (s) => document.querySelector(s);
 const dialog = $('dialog');
+// WebKit can match :focus-visible on controls after a tap, including on dialog close.
+document.addEventListener('pointerdown', () => document.documentElement.setAttribute('data-pointer', ''), true);
+document.addEventListener('keydown', () => document.documentElement.removeAttribute('data-pointer'), true);
 const storage = 'studio.sideeye.v1';
 let today = key(new Date()),
   day = today;
@@ -69,6 +72,8 @@ function render() {
       ? 'No habits scheduled for today.'
       : 'Add a habit to get started.'
     : 'Nothing scheduled that day.';
+  // Closing an editor can return keyboard focus to a row we're about to replace.
+  const editIndex = [...document.querySelectorAll('#habits button.description')].indexOf(document.activeElement);
   $('#habits').replaceChildren(
     ...rows.map((h) => {
       const row = document.createElement('li');
@@ -118,11 +123,19 @@ function render() {
       return row;
     })
   );
+  if (editIndex >= 0 && current && !document.documentElement.hasAttribute('data-pointer')) {
+    const edits = document.querySelectorAll('#habits button.description');
+    (edits[editIndex] ?? edits[edits.length - 1] ?? $('#add')).focus({ preventScroll: true });
+  }
 }
 function modal(title, html) {
-  $('#title').textContent = title;
+  const heading = $('#title');
+  heading.textContent = title;
   $('#content').innerHTML = html;
   if (!dialog.open) dialog.showModal();
+  // The dialog stays open when moving between Settings, the editor and confirmations.
+  dialog.scrollTop = 0;
+  if (document.activeElement !== heading) heading.focus({ preventScroll: true });
 }
 $('#close').onclick = () => dialog.close();
 dialog.onclick = (e) => {
@@ -139,7 +152,7 @@ function editor(h) {
     h ? 'Edit habit' : 'Add habit',
     `<form>
     <label for="name">Habit name</label>
-    <input id="name" autocomplete="off" placeholder="e.g. Stretch for 5 minutes" maxlength="64" required autofocus>
+    <input id="name" autocomplete="off" placeholder="e.g. Stretch for 5 minutes" maxlength="64" required>
     <fieldset><legend>Icon</legend><div class="symbols">${symbols.map((k) => `<button type="button" aria-label="${label(k)}" data-icon="${k}">${icon(k)}</button>`).join('')}</div></fieldset>
     <fieldset><legend>Repeat</legend><div class="days">${dayNames.map((d, i) => `<button type="button" data-day="${i}" aria-label="${d}">${d[0]}</button>`).join('')}</div></fieldset>
     <p id="note"></p>
@@ -148,7 +161,6 @@ function editor(h) {
   );
   const name = $('#name');
   name.value = h?.name || '';
-  name.focus();
   function update() {
     document
       .querySelectorAll('[data-icon]')
@@ -194,7 +206,6 @@ function editor(h) {
         `<p id="confirm"></p><div class="actions"><button id="cancel">Cancel</button><button class="solid" id="delete">Delete habit</button></div>`
       );
       $('#confirm').textContent = 'This removes “' + h.name + '” and all its check-ins.';
-      $('#cancel').focus();
       $('#cancel').onclick = () => editor(h);
       $('#delete').onclick = () => {
         remove(state, h.id);
@@ -273,7 +284,6 @@ function settings() {
         '<p id="confirm"></p><div class="actions"><button id="cancel">Cancel</button><button class="solid" id="delete">Remove</button></div>'
       );
       $('#confirm').textContent = untouched.map((h) => h.name).join(', ');
-      $('#cancel').focus();
       $('#cancel').onclick = settings;
       $('#delete').onclick = () => {
         untouched.forEach((h) => remove(state, h.id));

@@ -71,8 +71,12 @@ button:disabled {
 button:active:enabled {
   opacity: 0.68;
 }
-:focus-visible {
-  outline: 3px solid #3475ce;
+#title:focus,
+:where([data-pointer]) button:where(:focus) {
+  outline: none;
+}
+:root:not([data-pointer]) button:focus-visible {
+  outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
 svg {
@@ -334,6 +338,16 @@ input {
   border: 1px solid #cfcfc9;
   border-radius: 12px;
 }
+input:focus {
+  outline: none;
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+@media (forced-colors: active) {
+  input:focus {
+    outline: 2px solid Highlight;
+  }
+}
 fieldset {
   border: 0;
   min-width: 0;
@@ -360,8 +374,7 @@ fieldset {
   stroke-width: 3.25;
 }
 .symbols [aria-pressed='true'] {
-  outline: 2px solid var(--ink);
-  outline-offset: 1px;
+  background: #ffefae;
 }
 .days,
 .tones {
