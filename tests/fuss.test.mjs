@@ -18,11 +18,21 @@ test('Fuss ages tasks independently and previewing leaves the real clock untouch
     assert.equal(mood(task,now + time).pose, index)
     assert.equal(mood(task,now + time - 1).pose, Math.max(0,index - 1))
   }
-  assert.match(mood(task, now + 3 * day).line, /CC’D/)
+  assert.match(mood(task, now + 3 * day).line, /next of kin/)
   assert.equal(mood(task, now + 365 * day).age, '1 year')
   assert.equal(mood(task, now).age, 'Just now')
   assert.equal(elapsed(day), '1 day')
   assert.equal(elapsed(23 * hour), '23 hours')
+})
+
+test('Fuss continues the same story across days and keeps the delivery deadpan', () => {
+  const plant = {...task,title:'Water the plants'}
+  assert.match(mood(plant,now+day).line,/priest/)
+  assert.match(mood(plant,now+7*day).line,/buried/)
+  for (const n of [0,1,3,7,30,365]) {
+    const {speech,line} = mood(task,now+day*n)
+    assert.doesNotMatch(speech+line, /[A-Z]{3}|[!]{2}|[|]/)
+  }
 })
 
 test('Fuss gives the three examples different dialogue even a year later', () => {

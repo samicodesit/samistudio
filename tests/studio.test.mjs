@@ -37,7 +37,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const runtimeFiles = [
   'fuss/index.html',
   'fuss/app.mjs', 'fuss/model.mjs', 'fuss/style.css', 'fuss/mark.svg', 'fuss/share.jpg',
-  'fuss/poses.webp', 'fuss/bricolage-grotesque.woff2', 'fuss/dm-sans.woff2', 'fuss/caveat.woff2', 'fuss/licenses.txt',
+  'fuss/crew.webp', 'fuss/bricolage-grotesque.woff2', 'fuss/dm-sans.woff2', 'fuss/feedback.mjs', 'fuss/licenses.txt',
   'money-printer/index.html',
   'money-printer/app.mjs', 'money-printer/style.css', 'money-printer/bill.svg',
   'money-printer/plex.woff2', 'money-printer/plex-LICENSE.txt', 'money-printer/share.jpg',

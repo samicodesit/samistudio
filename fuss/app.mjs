@@ -1,5 +1,7 @@
 import { minute, hour, day, key, mood, elapsed, parseList } from './model.mjs'
 
+import { animate, chime, complete, positionList, speak } from './feedback.mjs'
+
 const $ = selector => document.querySelector(selector)
 const panel = $('#panel')
 const tasks = $('#tasks')
@@ -8,8 +10,7 @@ const field = $('#task')
 let list = []
 let viewingDone = false
 let newest = false
-let selected = null
-let take = 0
+const takes = new Map()
 let editing = null
 let offset = 0
 let undoTimer
@@ -57,45 +58,44 @@ window.addEventListener('storage', e => {
   render()
 })
 
-function say(pose, speech, title = '') {
-  $('#mascot').style.backgroundPosition = (pose % 3 * 50) + '% ' + (pose < 3 ? '0%' : '100%')
-  const [first, last] = speech.split('|')
-  const label = title ? title + '. ' : ''
-  if ($('#first').textContent !== first || $('#speaker').textContent !== label) {
-    $('#speaker').textContent = label
-    $('#first').textContent = first
-    $('#last').textContent = last
+function react(preview = false) {
+  const now = Date.now()
+  const recent = []
+  const reactions = new Map()
+  const counts = [0,0,0,0,0,0]
+  for (const task of list) {
+    if (task.done !== null) continue
+    const reaction = mood(task, now + offset, (takes.get(task.id) || 1) - 1, recent)
+    recent.push(reaction.line)
+    if (recent.length > 10) recent.shift()
+    reaction.variant = counts[reaction.pose]++ % 4
+    reactions.set(task, reaction)
+  }
+  for (const [i,row] of Array.from(tasks.children).entries()) {
+    const task = row.task
+    const time = row.querySelector('.age span')
+    if (task.done !== null) {
+      time.textContent = 'Done ' + ago(elapsed(now - task.done))
+      continue
+    }
+    const { pose, age, line, speech, variant } = reactions.get(task)
+    const changed = row.hasAttribute('data-pose') && +row.dataset.pose !== pose
+    if (changed) takes.delete(task.id)
+    row.dataset.pose = pose
+    time.textContent = age === 'Just now' ? age : 'Waiting ' + age
+    const portrait = row.querySelector('.portrait')
+    const tint = [0,-26,24,51][variant]
+    portrait.style.filter = tint ? 'hue-rotate(' + tint + 'deg)' : ''
+    portrait.style.scale = ['1','.94','1.04','.98'][variant]
+    const text = takes.get(task.id) ? speech : line
+    const target = row.querySelector('.line')
+    if (target.textContent !== text) target.textContent = text
+    if (preview || changed) speak(row,Math.min(i*45,180),changed)
   }
 }
 
-function react() {
-  const now = Date.now()
-  const pending = list.filter(t => t.done === null)
-  const star = pending.find(t => t.id === selected) || pending[0]
-  const recent = []
-  const reactions = new Map()
-  for (const task of pending) {
-    const reaction = mood(task, now + offset, task.id === selected ? take : 0, recent)
-    recent.push(reaction.line)
-    if (recent.length > 10) recent.shift()
-    reactions.set(task, reaction)
-  }
-  if (viewingDone) say(0, pending.length === list.length ? 'I’ve saved you|a spot.' : 'I always said|you had it in you.')
-  else if (!star) say(0, list.length ? 'I can cancel|the violins!' : 'It’s quiet.|Too quiet.')
-  for (const row of tasks.children) {
-    const task = row.task
-    if (task.done !== null) {
-      row.querySelector('.age').textContent = elapsed(now - task.done)
-      continue
-    }
-    const { pose, age, line, speech } = reactions.get(task)
-    const active = star === task
-    row.dataset.pose = pose
-    row.querySelector('.age').textContent = age
-    row.querySelector('.story span').textContent = line
-    row.querySelector('.story').setAttribute('aria-pressed', active)
-    if (active) say(pose, speech, task.title)
-  }
+function ago(age) {
+  return age === 'Just now' ? 'just now' : age + ' ago'
 }
 
 function createRow(task) {
@@ -108,8 +108,13 @@ function createRow(task) {
   check.setAttribute('aria-label', task.title)
   check.onclick = () => {
     const adjacent = row.nextElementSibling || row.previousElementSibling
+    const settle = positionList(tasks)
+    if (!viewingDone) complete(row)
+    else chime('add')
     change(list.map(t => t === task ? {...t, done:viewingDone ? null : Date.now()} : t),
-      viewingDone ? 'Task reopened' : 'Task completed')
+      viewingDone ? 'Task reopened' : 'Done')
+    settle(viewingDone ? 0 : 375)
+    if (!viewingDone && !tasks.childElementCount) animate($('#empty'),{opacity:[0,1],transform:['translateY(12px)','none']},400,420)
     if (keyboard) (adjacent?.querySelector('.check') || (viewingDone ? $('#done') : $('#todo'))).focus()
   }
   story.querySelector('b').textContent = task.title
@@ -119,10 +124,11 @@ function createRow(task) {
     story.setAttribute('aria-label', 'Edit ' + task.title)
   } else {
     story.onclick = () => {
-      take = story.getAttribute('aria-pressed') === 'true' ? take + 1 : 0
-      selected = task.id
+      takes.set(task.id, ((takes.get(task.id) || 0) + 1) % 4)
+      chime('talk', +row.dataset.pose)
       react()
-      if ($('#mascot').getBoundingClientRect().bottom < 60) $('#stage').scrollIntoView({block:'start'})
+      speak(row)
+      $('#announce').textContent = row.querySelector('.line').textContent
     }
   }
   options.setAttribute('aria-label','Edit or delete ' + task.title)
@@ -135,7 +141,7 @@ function render() {
   const completed = list.filter(t => t.done !== null)
   const visible = viewingDone ? completed : pending
   if (!pending.length || viewingDone) offset = 0
-  if (!pending.some(t => t.id === selected)) { selected = null; take = 0 }
+  for (const id of takes.keys()) if (!list.some(t => t.id === id)) takes.delete(id)
   $('#skip').disabled = !pending.length
   $('#todo span').textContent = pending.length
   $('#done span').textContent = completed.length
@@ -145,8 +151,10 @@ function render() {
   $('#sort span').textContent = newest ? 'Newest first' : 'Oldest first'
   $('#sort').hidden = visible.length < 2
   $('#empty').hidden = !!visible.length
-  $('#empty').textContent = viewingDone ? 'Finished tasks will show up here.' :
-    completed.length ? 'All done.' : 'Add your first task above.'
+  $('#empty h2').textContent = viewingDone ? 'Nothing here yet.' : completed.length ? 'Everyone’s calm again.' : 'All quiet here.'
+  $('#empty p').textContent = viewingDone ? 'Finished tasks will show up here.' :
+    completed.length ? 'You’re all caught up.' : 'Add a task above.'
+  $('#empty').dataset.pose = viewingDone ? '1' : '0'
   $('#clear').hidden = !visible.some(t => t.example)
   const by = viewingDone ? 'done' : 'created'
   visible.sort((a,b) => (a[by] - b[by]) * (newest ? -1 : 1))
@@ -165,15 +173,16 @@ function hideUndo() {
 function change(next, message) {
   hideUndo()
   const before = list
-  const focus = selected
   list = next
   save()
   render()
   if (!message) return
   toast.hidden = false
+  animate(toast,{opacity:[0,1],translate:['0 10px','0 0']},240)
   $('#toast span').textContent = message
   $('#toast button').onclick = () => {
-    selected = focus
+    document.querySelectorAll('.finishing').forEach(n => n.remove())
+    chime('add')
     change(before)
     $('#announce').textContent = 'Change undone'
     if (keyboard) (viewingDone ? $('#done') : $('#todo')).focus()
@@ -184,18 +193,51 @@ function change(next, message) {
 }
 
 function setTime(value) {
+  const preview = value !== offset
+  if (preview) takes.clear()
   offset = value
+  $('#add').hidden = !!offset
+  $('#skip span').textContent = offset ? 'Back to now' : 'Skip time'
   $('#travel').hidden = !offset
   $('#skip').setAttribute('aria-expanded', !!offset)
   for (const btn of $('#times').children) btn.setAttribute('aria-pressed', +btn.value === offset)
-  react()
+  react(preview)
+  if (preview) {
+    const active = $('#times [aria-pressed=true]')
+    if (active) $('#times').style.setProperty('--step', Array.from($('#times').children).indexOf(active))
+    chime('tick',active ? Array.from($('#times').children).indexOf(active) : 0)
+    $('#announce').textContent = active ? 'Previewing ' + active.textContent : 'Back to now'
+  }
 }
-for (const [label, amount] of [['+15 min',15*minute],['+2 hrs',2*hour],['+1 day',day],['+3 days',3*day],['+1 wk',7*day],['+1 yr',365*day]]) {
+for (const [label, amount] of [['+15m',15*minute],['+2h',2*hour],['+1d',day],['+3d',3*day],['+1w',7*day],['+1y',365*day]]) {
   const button = document.createElement('button')
   button.textContent = label
   button.value = amount
-  button.onclick = () => setTime(amount)
+  button.setAttribute('aria-label', 'Skip ahead ' + elapsed(amount))
+  button.onclick = e => {
+    if (!e.detail || !scrubbed) setTime(amount)
+  }
   $('#times').append(button)
+}
+let scrubbed = false
+const times = $('#times')
+times.onpointerdown = e => {
+  scrubbed = false
+  if (e.button !== 0 || !e.target.matches('button')) return
+  const start = e.clientX
+  const button = e.target
+  button.setPointerCapture(e.pointerId)
+  button.onpointermove = move => {
+    if (!button.hasPointerCapture(move.pointerId)) return
+    if (!scrubbed && Math.abs(start-move.clientX) < 6) return
+    scrubbed = true
+    const rect = times.getBoundingClientRect()
+    const n = times.children.length
+    const step = Math.floor(n * (move.clientX - rect.left) / rect.width)
+    const value = Number(times.children[Math.max(0, Math.min(n-1,step))].value)
+    if (value !== offset) setTime(value)
+  }
+  button.onlostpointercapture = () => { button.onpointermove = null }
 }
 $('#skip').onclick = () => {
   if (viewingDone) {
@@ -210,7 +252,12 @@ $('#reset').onclick = () => {
 }
 $('#todo').onclick = () => { viewingDone = false; render() }
 $('#done').onclick = () => { viewingDone = true; render() }
-$('#sort').onclick = () => { newest = !newest; render() }
+$('#sort').onclick = () => {
+  const settle = positionList(tasks)
+  newest = !newest
+  render()
+  settle()
+}
 $('#clear').onclick = () => {
   change(list.filter(t => !t.example || (t.done !== null) !== viewingDone), 'Examples cleared')
   if (keyboard) (viewingDone ? $('#done') : $('#todo')).focus()
@@ -228,9 +275,13 @@ $('#add').onsubmit = e => {
   field.value = ''
   viewingDone = false
   offset = 0
-  selected = task.id
-  take = 0
+  const settle = positionList(tasks)
   change([...list, task])
+  settle()
+  chime('add')
+  const added = newest ? tasks.firstElementChild : tasks.lastElementChild
+  animate(added,{opacity:[.2,1],transform:['translateY(-12px) scale(.96)','none']},280)
+  speak(added,90,true)
   $('#announce').textContent = 'Added ' + task.title
   if (matchMedia('(pointer:coarse)').matches) field.blur()
   else field.focus({preventScroll:true})
@@ -240,8 +291,8 @@ $('#add').onsubmit = e => {
     $('#toast button').textContent = 'View'
     $('#toast button').onclick = () => {
       hideUndo()
-      tasks.lastElementChild.scrollIntoView({block:'center'})
-      if (keyboard) tasks.lastElementChild.querySelector('.story').focus()
+      added.scrollIntoView({block:'center'})
+      if (keyboard) added.querySelector('.story').focus()
     }
     undoTimer = setTimeout(hideUndo, 5000)
   }
@@ -257,6 +308,7 @@ function openPanel(task) {
     $('#rename').setCustomValidity('')
   }
   panel.showModal()
+  animate(panel,{opacity:[0,1],transform:['translateY(10px) scale(.98)','none']},220)
 }
 $('#help').onclick = () => openPanel()
 $('#close').onclick = () => panel.close()
