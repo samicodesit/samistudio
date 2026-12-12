@@ -191,6 +191,16 @@ test('Money Printer loads all assets with or without a trailing slash', async ()
   }
 });
 
+test('all public pages resolve resources and downloads identically on shared URLs', async () => {
+  for (const file of runtimeFiles.filter(path => path.endsWith('/index.html'))) {
+    const url = 'https://samistudio.nl/' + dirname(file).replaceAll('\\', '/');
+    const html = await text(file);
+    for (const [, ref] of html.matchAll(/\b(?:src|href|poster|action)=["']([^"'#?][^"']*)["']/gi)) {
+      assert.equal(new URL(ref, url).href, new URL(ref, url + '/').href, file + ' ' + ref);
+    }
+  }
+});
+
 test('HTML, CSS and JavaScript relative asset references resolve locally', async () => {
   for (const path of ['index.html', 'assets/studio.css', 'assets/studio.js', 'assets/key-spring.mjs',
     'assets/contact-terminal.css', 'assets/contact-terminal.mjs',
@@ -327,7 +337,7 @@ test('Caption Bench publishes only a fixed sample alongside the paid download', 
   assert.match(sample, /00:00:08,100/);
   assert.match(sample, /<button[^>]*type="button"[^>]*>Use this change<\/button>/);
   assert.doesNotMatch(sample, /<input|<textarea|<form|\sdownload\b/i);
-  assert.match(html, /type="module" src="\.\/sample-repair\.mjs"/);
+  assert.ok(html.includes('type="module" src="/products/caption-bench/sample-repair.mjs"'));
   assert.ok(runtimeFiles.includes('products/caption-bench/sample-repair.mjs'));
 });
 
@@ -338,7 +348,7 @@ test('the Merchant Center guide and Catalog Cutover lead visitors to each other'
   assert.ok(guide.includes('href="/products/catalog-cutover/"'));
   assert.match(guide, /utm_source=samistudio&amp;utm_medium=referral&amp;utm_campaign=merchant-center-feed-migration/);
   for (const file of ['current-feed.csv', 'replacement-feed.csv']) {
-    assert.ok(guide.includes('href="./' + file + '" download'), file);
+    assert.ok(guide.includes('href="/' + path + '/' + file + '" download'), file);
   }
   const product = await text('products/catalog-cutover/index.html');
   assert.ok(product.includes('href="/' + path + '/"'));
@@ -352,12 +362,12 @@ test('the iPhone Duo guide offers a practice set and a path back to the paid too
   assert.ok(product.includes('href="/' + path + '/"'));
   assert.ok(guide.includes('href="/products/store-shot-preflight/"'));
   assert.match(guide, /utm_source=samistudio&amp;utm_medium=referral&amp;utm_campaign=iphone-duo-screenshots/);
-  assert.ok(guide.includes('href="./sample-screenshot-sets.zip" download'));
+  assert.ok(guide.includes('href="/' + path + '/sample-screenshot-sets.zip" download'));
 });
 
 test('the iPhone Duo guide publishes a local single-image checker and an itch.io link', async () => {
   const guide = await text('guides/iphone-duo-app-store-screenshots/index.html');
-  assert.match(guide, /<script type="module" src="\.\/screenshot-checker\.mjs"><\/script>/);
+  assert.ok(guide.includes('<script type="module" src="/guides/iphone-duo-app-store-screenshots/screenshot-checker.mjs"></script>'));
   assert.match(guide, /<input\b[^>]*id="screenshot-file"[^>]*type="file"/);
   assert.match(guide, /https:\/\/mests\.itch\.io\/store-shot-preflight\?utm_source=samistudio&amp;utm_medium=referral&amp;utm_campaign=iphone-duo-checker/);
   assert.match(guide, /class="checker-batch"[^>]*>[^<]*<a[^>]*>See the current price on itch\.io<\/a>/);

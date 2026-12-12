@@ -59,7 +59,7 @@ function mountCircle(section) {
     const image = new Image();
     image.decoding = 'async';
     image.fetchPriority = 'low';
-    image.src = './avatars/' + name + '.jpg';
+    image.src = '/x-search/avatars/' + name + '.jpg';
     return image;
   });
 
