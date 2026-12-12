@@ -1,4 +1,5 @@
 import './terminal-viewport.test.mjs';
+import './sideeye.test.mjs';
 import './contact-terminal.test.mjs';
 import './terminal-preparation.test.mjs';
 import './terminal-exploded.test.mjs';
@@ -32,6 +33,10 @@ import { tmpdir } from 'node:os';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const runtimeFiles = [
+  'sideeye/index.html',
+  'sideeye/app.mjs', 'sideeye/icons.mjs', 'sideeye/model.mjs', 'sideeye/style.css',
+  'sideeye/cat.svg', 'sideeye/eyes.svg', 'sideeye/share.jpg',
+  'sideeye/dm.woff2', 'sideeye/kalam.woff2', 'sideeye/licenses.txt',
   'wallkit/index.html',
   'wallkit/editor.js', 'wallkit/editor.css', 'wallkit/mark.svg', 'wallkit/share.jpg',
   'wallkit/inter.woff2', 'wallkit/manrope.woff2', 'wallkit/licenses.txt',
@@ -195,6 +200,7 @@ test('build publishes only listed files and a sitemap for the canonical pages', 
       'https://samistudio.nl/x-search/',
       'https://samistudio.nl/link-drop/',
       'https://samistudio.nl/wallkit/',
+      'https://samistudio.nl/sideeye/',
       'https://samistudio.nl/clout-run/',
       'https://samistudio.nl/love/',
       'https://samistudio.nl/products/',

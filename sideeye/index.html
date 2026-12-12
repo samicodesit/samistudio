@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#fcfcfa" />
+    <title>Sideeye | A habit tracker that roasts you</title>
+    <meta
+      name="description"
+      content="Check off your daily habits. Skip one and a very judgmental cat has something to say."
+    />
+    <link rel="canonical" href="https://samistudio.nl/sideeye/" />
+    <meta property="og:url" content="https://samistudio.nl/sideeye/" />
+    <meta property="og:title" content="Sideeye | A habit tracker that roasts you" />
+    <meta property="og:description" content="A daily checklist and a cat who knows all your excuses." />
+    <meta property="og:image" content="https://samistudio.nl/sideeye/share.jpg" />
+    <meta name="twitter:image" content="https://samistudio.nl/sideeye/share.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/sideeye/eyes.svg" />
+    <link rel="preload" href="/sideeye/dm.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/sideeye/style.css" />
+    <script type="module" src="/sideeye/app.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand"><img src="/sideeye/eyes.svg" alt="" width="42" height="31" />Sideeye</div>
+      <nav aria-label="Habit tools">
+        <button id="history">
+          <svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v5l3 2" /></svg>History
+        </button>
+        <button id="settings" aria-label="Settings" title="Settings">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="m9.5 4 .6-2h3.8l.6 2 2.4 1.4 2.2-.5L21 8.2l-1.6 1.7v4.2l1.6 1.7-1.9 3.3-2.2-.5-2.4 1.4-.6 2h-3.8l-.6-2-2.4-1.4-2.2.5L3 15.8l1.6-1.7V9.9L3 8.2l1.9-3.3 2.2.5Z"
+            />
+            <circle cx="12" cy="12" r="3.3" />
+          </svg>
+        </button>
+      </nav>
+    </header>
+    <main>
+      <p id="warning" role="alert" hidden>Storage is unavailable. Changes will be lost when you reload.</p>
+      <section class="banner" aria-label="Daily progress">
+        <img src="/sideeye/cat.svg" alt="" class="cat" fetchpriority="high" />
+        <div id="reaction" role="status" aria-atomic="true">
+          <p id="remark"></p>
+          <div class="progress">
+            <div id="meter" aria-hidden="true"></div>
+            <span id="score"></span>
+          </div>
+        </div>
+      </section>
+      <div class="heading">
+        <div>
+          <h1>Today</h1>
+          <p id="date"></p>
+        </div>
+        <button id="add" class="solid">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>Add habit
+        </button>
+        <button id="back" class="solid" hidden>Back to today</button>
+      </div>
+      <ul id="habits"></ul>
+      <p id="empty" hidden></p>
+      <noscript>Turn on JavaScript to track your habits.</noscript>
+    </main>
+    <dialog aria-labelledby="title">
+      <div class="top">
+        <h2 id="title"></h2>
+        <button aria-label="Close" id="close">
+          <svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" /></svg>
+        </button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

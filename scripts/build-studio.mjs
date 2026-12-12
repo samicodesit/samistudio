@@ -7,6 +7,7 @@ const indexablePages = [
   '/x-search/',
   '/link-drop/',
   '/wallkit/',
+  '/sideeye/',
   '/clout-run/',
   '/love/',
   '/products/',
@@ -26,6 +27,9 @@ const origin = 'https://samistudio.nl';
 
 // Publish only the explicitly listed site files.
 export const studioFiles = [
+  'sideeye/app.mjs', 'sideeye/icons.mjs', 'sideeye/model.mjs', 'sideeye/style.css',
+  'sideeye/cat.svg', 'sideeye/eyes.svg', 'sideeye/share.jpg',
+  'sideeye/dm.woff2', 'sideeye/kalam.woff2', 'sideeye/licenses.txt',
   'wallkit/editor.js', 'wallkit/editor.css', 'wallkit/mark.svg', 'wallkit/share.jpg',
   'wallkit/inter.woff2', 'wallkit/manrope.woff2', 'wallkit/licenses.txt',
   'wallkit/loft.webp', 'wallkit/bedroom.webp', 'wallkit/reading.webp', 'wallkit/console.webp',
