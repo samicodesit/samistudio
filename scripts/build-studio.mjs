@@ -27,7 +27,7 @@ const origin = 'https://samistudio.nl';
 export const studioFiles = [
   'link-drop/icon.png', 'link-drop/share.png',
   'clout-run/icon.png', 'clout-run/share.png',
-  'love/share.jpg', 'love/Astra-c919a3c7.mp4',
+  'love/share.jpg', 'love/Astra-c919a3c7.mp4', 'love/Astra-17b11703.mp4',
   'assets/contact-terminal.mjs','assets/contact-terminal.css','assets/contact-screen-frame.png',
   'assets/terminal-inner-board.webp','assets/terminal-inner-shell.webp',
   'assets/terminal-scene-motion.mjs','assets/terminal-room.mjs',
