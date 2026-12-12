@@ -1,4 +1,5 @@
 import './terminal-viewport.test.mjs';
+import './headstart.test.mjs';
 import './sideeye.test.mjs';
 import './contact-terminal.test.mjs';
 import './terminal-preparation.test.mjs';
@@ -33,6 +34,10 @@ import { tmpdir } from 'node:os';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const runtimeFiles = [
+  'headstart/index.html',
+  'headstart/app.mjs', 'headstart/style.css', 'headstart/mark.svg', 'headstart/portrait.jpg',
+  'headstart/listener.js', 'headstart/timing.mjs', 'headstart/summit.wav', 'headstart/credits.txt',
+  'headstart/english.tar.gz', 'headstart/vosk.js', 'headstart/apache.txt',
   'sideeye/index.html',
   'sideeye/app.mjs', 'sideeye/icons.mjs', 'sideeye/model.mjs', 'sideeye/style.css',
   'sideeye/cat.svg', 'sideeye/eyes.svg', 'sideeye/share.jpg',
@@ -197,6 +202,7 @@ test('build publishes only listed files and a sitemap for the canonical pages', 
     const entries = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), match => match[1]);
     assert.deepEqual(entries, [
       'https://samistudio.nl/',
+      'https://samistudio.nl/headstart/',
       'https://samistudio.nl/x-search/',
       'https://samistudio.nl/link-drop/',
       'https://samistudio.nl/wallkit/',

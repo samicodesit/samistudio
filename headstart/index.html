@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Headstart | Trump says “crypto”</title>
+  <meta name="description" content="Hear a chime five seconds before “crypto” in delayed playback of a Trump speech. Try it with a real White House clip.">
+  <link rel="canonical" href="https://samistudio.nl/headstart/">
+  <link rel="icon" href="/headstart/mark.svg">
+  <link rel="stylesheet" href="/headstart/style.css">
+  <script type="module" src="/headstart/app.mjs"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="/headstart/mark.svg" alt="" width="31" height="31">Headstart</div>
+    <button id="info" aria-haspopup="dialog">How it works
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="M9.3 9a2.76 2.76 0 1 1 4.12 2.34Q12 12 12 13.35M12 16.4v.1"/></svg>
+    </button>
+  </header>
+  <main>
+    <div id="instrument" aria-hidden="true">
+      <div id="wave"></div>
+      <div class="dial">
+        <div class="photo"><img alt="" src="/headstart/portrait.jpg"></div>
+        <svg viewBox="0 0 240 240" id="scale">
+          <circle cx="120" cy="120" r="110" pathLength="120" stroke-dasharray=".22 .78"/>
+          <circle id="progress" cx="120" cy="120" r="110" pathLength="1" transform="rotate(-90 120 120)" />
+        </svg>
+        <div id="clock"></div>
+      </div>
+    </div>
+    <section aria-live="polite" aria-atomic="true">
+      <h1 id="heading">Trump says “crypto”</h1>
+      <p id="description">Get a heads-up five seconds before you hear it.</p>
+    </section>
+    <div class="controls">
+      <button id="listen" class="primary">
+        <svg viewBox="0 0 24 24"><path d="M3 10v4m4.5-9v14M12 2v20m4.5-15v10M21 10v4"/></svg>
+        <span>Listen to a tab</span>
+      </button>
+      <button id="demo" class="secondary">
+        <svg viewBox="0 0 24 24" class="solid"><path d="M6 5q0-3 2.7-1.6l12 7q2 1.6 0 3.2l-12 7Q6 22 6 19Z"/></svg>Try demo
+      </button>
+      <button id="stop" class="primary" hidden>
+        <svg viewBox="0 0 24 24" class="solid"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>
+        Stop
+      </button>
+    </div>
+    <p id="note">Plays on a 9-second delay</p>
+  </main>
+  <footer>
+    <button id="sound" aria-pressed="true" aria-label="Alert sound">
+      <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/><path class="off" d="m16 10 5 5m0-5-5 5"/></svg>
+      <span>Sound on</span>
+    </button>
+    <button id="file">Open a file
+      <svg viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>
+    </button>
+    <span id="private" hidden>Audio stays on this device</span>
+    <input type="file" id="picker" accept="audio/*,video/*" hidden>
+  </footer>
+  <dialog id="help" aria-labelledby="about">
+    <h2 tabindex="-1" id="about" autofocus>How it works</h2>
+    <button id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+    <p>Open a Trump speech in another tab in desktop Chrome or Edge. Share that tab with audio, then start the speech when you see “Listening”. You can also open a recording here.</p>
+    <p>Headstart plays the audio nine seconds behind the source. When it hears “crypto”, it times a chime for five seconds before the word reaches you. The original video stays live.</p>
+    <p>It listens for the word in any voice, so pick a speech where Trump is the only speaker. It can miss words or get them wrong. Keep this page open.</p>
+    <p>Audio stays on your device. The speech model downloads once (41 MB).</p>
+    <small>Demo from the <a target="_blank" rel="noopener" href="https://www.whitehouse.gov/videos/president-trump-delivers-remarks-at-the-white-house-digital-assets-summit/">White House Digital Assets Summit</a>, March 2025. The demo uses a timed cue. <a href="/headstart/credits.txt" target="_blank" rel="noopener">Credits</a></small>
+  </dialog>
+</body>
+</html>

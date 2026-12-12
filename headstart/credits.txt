@@ -1,0 +1,20 @@
+Headstart
+
+Audio
+The White House, March 7, 2025. President Trump Delivers Remarks at the White House Digital Assets Summit, excerpt 06:26.15 to 06:37.78. Converted to mono WAV with short fades.
+https://www.whitehouse.gov/videos/president-trump-delivers-remarks-at-the-white-house-digital-assets-summit/
+https://commons.wikimedia.org/wiki/File:President_Trump_Delivers_Remarks_at_the_White_House_Digital_Assets_Summit.webm
+
+Portrait
+Official Presidential Portrait of President Donald J. Trump (2025), The White House. Shown in grayscale.
+https://commons.wikimedia.org/wiki/File:Official_Presidential_Portrait_of_President_Donald_J._Trump_(2025).jpg
+
+Speech recognition
+Vosk Browser 0.0.8 by Ciaran O'Reilly, Apache License 2.0
+https://github.com/ccoreilly/vosk-browser
+Vosk small US English model 0.15 by Alpha Cephei, repackaged as a tar archive, Apache License 2.0
+https://alphacephei.com/vosk/models
+License at /headstart/apache.txt
+
+Inter by Rasmus Andersson and contributors, SIL Open Font License 1.1
+License at /assets/fonts/inter-OFL.txt

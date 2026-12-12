@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const indexablePages = [
   '/',
+  '/headstart/',
   '/x-search/',
   '/link-drop/',
   '/wallkit/',
@@ -27,6 +28,9 @@ const origin = 'https://samistudio.nl';
 
 // Publish only the explicitly listed site files.
 export const studioFiles = [
+  'headstart/app.mjs', 'headstart/style.css', 'headstart/mark.svg', 'headstart/portrait.jpg',
+  'headstart/listener.js', 'headstart/timing.mjs', 'headstart/summit.wav', 'headstart/credits.txt',
+  'headstart/english.tar.gz', 'headstart/vosk.js', 'headstart/apache.txt',
   'sideeye/app.mjs', 'sideeye/icons.mjs', 'sideeye/model.mjs', 'sideeye/style.css',
   'sideeye/cat.svg', 'sideeye/eyes.svg', 'sideeye/share.jpg',
   'sideeye/dm.woff2', 'sideeye/kalam.woff2', 'sideeye/licenses.txt',
