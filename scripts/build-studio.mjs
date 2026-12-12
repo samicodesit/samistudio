@@ -6,6 +6,7 @@ const indexablePages = [
   '/',
   '/x-search/',
   '/link-drop/',
+  '/wallkit/',
   '/clout-run/',
   '/love/',
   '/products/',
@@ -25,6 +26,10 @@ const origin = 'https://samistudio.nl';
 
 // Publish only the explicitly listed site files.
 export const studioFiles = [
+  'wallkit/editor.js', 'wallkit/editor.css', 'wallkit/mark.svg', 'wallkit/share.jpg',
+  'wallkit/inter.woff2', 'wallkit/manrope.woff2', 'wallkit/licenses.txt',
+  'wallkit/loft.webp', 'wallkit/bedroom.webp', 'wallkit/reading.webp', 'wallkit/console.webp',
+  'wallkit/dining.webp', 'wallkit/studio.webp', 'wallkit/print.webp',
   'link-drop/icon.png', 'link-drop/share.png',
   'clout-run/icon.png', 'clout-run/share.png', 'clout-run/Clout-Run-6a642b68.mp4',
   'love/share.jpg', 'love/Astra-c919a3c7.mp4', 'love/Astra-17b11703.mp4', 'love/Astra-533a3385.mp4', 'love/Stay-31522392.mp4', 'love/Stay-3512de49.mp4', 'love/Stay-992ff806.mp4',

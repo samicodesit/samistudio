@@ -32,6 +32,11 @@ import { tmpdir } from 'node:os';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const runtimeFiles = [
+  'wallkit/index.html',
+  'wallkit/editor.js', 'wallkit/editor.css', 'wallkit/mark.svg', 'wallkit/share.jpg',
+  'wallkit/inter.woff2', 'wallkit/manrope.woff2', 'wallkit/licenses.txt',
+  'wallkit/loft.webp', 'wallkit/bedroom.webp', 'wallkit/reading.webp', 'wallkit/console.webp',
+  'wallkit/dining.webp', 'wallkit/studio.webp', 'wallkit/print.webp',
   'assets/contact-terminal.mjs','assets/contact-terminal.css','assets/contact-screen-frame.png',
   'assets/terminal-inner-board.webp','assets/terminal-inner-shell.webp',
   'assets/terminal-scene-motion.mjs','assets/terminal-room.mjs',
@@ -131,6 +136,20 @@ test('homepage and manifest describe the current studio', async () => {
   assert.equal(manifest.theme_color, '#ad9ba2');
 });
 
+test('Wallkit uses the editor route for sharing and has its own large preview', async () => {
+  const page = await text('wallkit/index.html');
+  const url = 'https://samistudio.nl/wallkit/';
+  for (const tag of [
+    'rel="canonical" href="' + url + '"',
+    'property="og:url" content="' + url + '"',
+    'property="og:image" content="' + url + 'share.jpg"',
+    'name="twitter:image" content="' + url + 'share.jpg"',
+    'name="twitter:card" content="summary_large_image"',
+    'src="/wallkit/editor.js"', 'href="/wallkit/editor.css"'
+  ]) assert.ok(page.includes(tag), tag);
+  assert.doesNotMatch(page, /wallkitDemo|localhost|127\.0\.0\.1/);
+});
+
 test('all runtime files exist and image formats are valid', async () => {
   for (const path of runtimeFiles) {
     assert.ok((await stat(join(root, path))).size > 0, `${path} is empty`);
@@ -175,6 +194,7 @@ test('build publishes only listed files and a sitemap for the canonical pages', 
       'https://samistudio.nl/',
       'https://samistudio.nl/x-search/',
       'https://samistudio.nl/link-drop/',
+      'https://samistudio.nl/wallkit/',
       'https://samistudio.nl/clout-run/',
       'https://samistudio.nl/love/',
       'https://samistudio.nl/products/',
