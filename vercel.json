@@ -13,6 +13,19 @@
       ]
     },
     {
+      "source": "/love/Stay-3512de49.mp4",
+      "headers": [
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=Stay-v2-60.mp4"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
       "source": "/love/Stay-31522392.mp4",
       "headers": [
         {
