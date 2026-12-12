@@ -45,7 +45,7 @@ const runtimeFiles = [
   'index.html', 'products/index.html', 'products/website-client-handoff-kit/index.html',
   'link-drop/index.html', 'link-drop/icon.png', 'link-drop/share.png',
   'clout-run/index.html', 'clout-run/icon.png', 'clout-run/share.png', 'clout-run/Clout-Run-6a642b68.mp4',
-  'love/index.html', 'love/share.jpg', 'love/Astra-c919a3c7.mp4', 'love/Astra-17b11703.mp4', 'love/Astra-533a3385.mp4', 'love/Stay-31522392.mp4', 'love/Stay-3512de49.mp4',
+  'love/index.html', 'love/share.jpg', 'love/Astra-c919a3c7.mp4', 'love/Astra-17b11703.mp4', 'love/Astra-533a3385.mp4', 'love/Stay-31522392.mp4', 'love/Stay-3512de49.mp4', 'love/Stay-992ff806.mp4',
   'products/reseller-profit-workbook/index.html', 'products/website-scope-review/index.html',
   'products/catalog-cutover/index.html', 'products/caption-bench/index.html', 'products/bid-revision/index.html',
   'products/store-shot-preflight/index.html', 'products/saas-renewal-desk/index.html', 'products/invoice-review/index.html',
