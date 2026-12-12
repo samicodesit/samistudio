@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fuss. A dramatic to-do list</title>
+  <meta name="description" content="A to-do list that takes it personally. The longer you leave a task, the more dramatic it gets.">
+  <link rel="canonical" href="https://samistudio.nl/fuss/">
+  <meta property="og:url" content="https://samistudio.nl/fuss/">
+  <meta property="og:title" content="Fuss. A dramatic to-do list">
+  <meta property="og:description" content="The longer you leave a task, the more dramatic it gets.">
+  <meta property="og:image" content="https://samistudio.nl/fuss/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://samistudio.nl/fuss/share.jpg">
+  <meta property="og:image:alt" content="A scribble in red sneakers cries over a to-do list.">
+  <link rel="icon" href="/fuss/mark.svg">
+  <link rel="preload" href="/fuss/poses.webp" as="image">
+  <link rel="stylesheet" href="/fuss/style.css">
+  <script type="module" src="/fuss/app.mjs"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1 aria-label="Fuss. A dramatic to-do list">Fuss<span>.</span><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M3 16 6 3M10 19 23 7M14 26 27 23"/></svg></h1>
+      <button id="skip" aria-controls="travel" aria-expanded="false">
+        <svg viewBox="0 0 24 24"><path d="m2 5 9.5 7L2 19zM12.5 5 22 12l-9.5 7z"/></svg>Skip time
+      </button>
+      <button id="help" aria-label="About Fuss"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9a2.75 2.75 0 0 1 5.4.4c0 2.1-2.7 2.2-2.7 4M12 16.8v.1"/></svg></button>
+    </header>
+
+    <section id="stage" aria-label="Task reaction">
+      <div id="mascot" aria-hidden="true"></div>
+      <div id="speech" aria-live="polite" aria-atomic="true">
+        <span class="sr" id="speaker"></span>
+        <span id="first"></span><br><span id="last"></span>
+        <svg viewBox="0 0 64 40" aria-hidden="true"><path d="M59 3Q44 30 5 23M18 14 4 23 16 35"/></svg>
+      </div>
+    </section>
+    <section id="travel" hidden aria-label="Preview your list in the future">
+      <div class="preview-title">Preview <button id="reset">Back to now <span aria-hidden="true">×</span></button></div>
+      <div id="times"></div>
+    </section>
+
+    <form id="add">
+      <input id="task" maxlength="240" required aria-label="New task" placeholder="What needs doing?" autocomplete="off" enterkeyhint="done">
+      <button aria-label="Add task"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button>
+    </form>
+    <div id="warning" role="alert" hidden></div>
+    <nav aria-label="Task lists">
+      <button id="todo" aria-pressed="true">To do <span></span></button>
+      <button id="done" aria-pressed="false">Done <span></span></button>
+      <button id="sort"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h6"/></svg><span>Oldest first</span></button>
+    </nav>
+    <ul id="tasks"></ul>
+    <p id="empty" hidden></p>
+    <button id="clear" hidden>Clear examples</button>
+    <noscript>Turn on JavaScript to use Fuss.</noscript>
+  </main>
+
+  <template id="row">
+    <li>
+      <button class="check" role="checkbox"><svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg></button>
+      <button class="story"><b></b><span></span></button>
+      <span class="age"></span>
+      <button class="options" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M4 12h.1M12 12h.1M20 12h.1"/></svg></button>
+    </li>
+  </template>
+  <dialog id="panel" aria-labelledby="heading">
+    <h2 tabindex="-1" id="heading" autofocus></h2>
+    <button id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6 18 18M6 18 18 6"/></svg></button>
+    <div id="about">
+      <p>The longer you leave a task, the more dramatic it gets. Tap a task to hear its side of the story.</p>
+      <p>Try <strong>Skip time</strong> to see what happens in a week. Your actual dates stay put.</p>
+      <p>Your list stays in this browser. Clearing site data clears your list too.</p>
+    </div>
+    <form id="edit" hidden>
+      <label for="rename">Task name</label>
+      <textarea id="rename" maxlength="240" rows="2" required></textarea>
+      <div><button id="remove" type="button">Delete</button><button id="save">Save</button></div>
+    </form>
+  </dialog>
+  <div id="toast" hidden><span role="status"></span><button>Undo</button></div>
+  <div id="announce" role="status" class="sr"></div>
+</body>
+</html>
