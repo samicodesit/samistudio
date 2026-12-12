@@ -44,7 +44,7 @@ const runtimeFiles = [
   'assets/terminal-viewport.mjs', 'assets/motion-preferences.mjs', 'motion-study.mjs', 'motion-study.css', 'entry-paths.mjs',
   'index.html', 'products/index.html', 'products/website-client-handoff-kit/index.html',
   'link-drop/index.html', 'link-drop/icon.png', 'link-drop/share.png',
-  'clout-run/index.html', 'clout-run/icon.png', 'clout-run/share.png',
+  'clout-run/index.html', 'clout-run/icon.png', 'clout-run/share.png', 'clout-run/Clout-Run-6a642b68.mp4',
   'love/index.html', 'love/share.jpg', 'love/Astra-c919a3c7.mp4', 'love/Astra-17b11703.mp4',
   'products/reseller-profit-workbook/index.html', 'products/website-scope-review/index.html',
   'products/catalog-cutover/index.html', 'products/caption-bench/index.html', 'products/bid-revision/index.html',
