@@ -113,21 +113,16 @@ header {
 }
 nav {
   gap: 16px;
-  margin-right: -10px;
+  margin-right: -6px;
 }
 nav button {
   font-size: 15px;
   padding: 0 6px;
 }
-#settings,
 #close,
 .month button {
   width: 44px;
   border-radius: 50%;
-}
-#settings svg {
-  width: 22px;
-  height: 22px;
 }
 .banner {
   isolation: isolate;
@@ -238,19 +233,19 @@ li {
   display: inline-grid;
   width: 46px;
   height: 46px;
-  border-radius: 15px;
   place-items: center;
   flex: none;
 }
 .icon svg {
-  width: 24px;
-  height: 24px;
-  stroke-width: 1.85;
+  width: 96%;
+  height: 96%;
+  stroke-width: 3;
+  color: var(--ink);
 }
 .edit {
   opacity: 0;
-  width: 16px;
-  color: var(--muted);
+  width: 19px;
+  stroke-width: 4;
 }
 button.skip {
   font-size: 14px;
@@ -358,10 +353,11 @@ fieldset {
 .symbols .icon {
   width: 100%;
   height: 100%;
-  border-radius: inherit;
 }
 .symbols .icon svg {
-  width: 21px;
+  width: 32px;
+  height: 32px;
+  stroke-width: 3.25;
 }
 .symbols [aria-pressed='true'] {
   outline: 2px solid var(--ink);
@@ -424,10 +420,6 @@ h3 {
 #manage .icon {
   width: 36px;
   height: 36px;
-  border-radius: 12px;
-}
-#manage .icon svg {
-  width: 19px;
 }
 #manage .edit {
   opacity: 1;
@@ -609,11 +601,6 @@ h3 {
   .icon {
     width: 40px;
     height: 40px;
-    border-radius: 13px;
-  }
-  .icon svg {
-    width: 21px;
-    height: 21px;
   }
   button.skip {
     min-width: 44px;
