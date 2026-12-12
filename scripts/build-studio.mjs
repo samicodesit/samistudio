@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const indexablePages = [
   '/',
+  '/money-printer/',
   '/headstart/',
   '/x-search/',
   '/link-drop/',
@@ -28,6 +29,8 @@ const origin = 'https://samistudio.nl';
 
 // Publish only the explicitly listed site files.
 export const studioFiles = [
+  'money-printer/app.mjs', 'money-printer/style.css', 'money-printer/bill.svg',
+  'money-printer/plex.woff2', 'money-printer/plex-LICENSE.txt', 'money-printer/share.jpg',
   'headstart/app.mjs', 'headstart/style.css', 'headstart/mark.svg', 'headstart/portrait.jpg',
   'headstart/listener.js', 'headstart/timing.mjs', 'headstart/summit.wav', 'headstart/credits.txt',
   'headstart/english.tar.gz', 'headstart/vosk.js', 'headstart/apache.txt',
