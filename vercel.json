@@ -13,6 +13,19 @@
       ]
     },
     {
+      "source": "/love/Astra-533a3385.mp4",
+      "headers": [
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=Astra-Cycle-60.mp4"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
       "source": "/love/Astra-17b11703.mp4",
       "headers": [
         {
