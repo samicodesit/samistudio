@@ -178,6 +178,19 @@ test('all runtime files exist and image formats are valid', async () => {
   }
 });
 
+test('Money Printer loads all assets with or without a trailing slash', async () => {
+  const html = await text('money-printer/index.html');
+  const refs = [...html.matchAll(/(?:src|href)="([^"]+)"/g)]
+    .map(match => match[1]).filter(ref => !ref.startsWith('https:'));
+  for (const suffix of ['', '/', '?ref=x', '/?ref=x', '/index.html']) {
+    const url = 'https://samistudio.nl/money-printer' + suffix;
+    const files = [...new Set(refs.map(ref => new URL(ref, url).pathname.slice(1)))].sort();
+    assert.deepEqual(files, ['app.mjs', 'bill.svg', 'plex.woff2', 'style.css']
+      .map(file => 'money-printer/' + file), url);
+    for (const file of files) assert.ok(runtimeFiles.includes(file), file);
+  }
+});
+
 test('HTML, CSS and JavaScript relative asset references resolve locally', async () => {
   for (const path of ['index.html', 'assets/studio.css', 'assets/studio.js', 'assets/key-spring.mjs',
     'assets/contact-terminal.css', 'assets/contact-terminal.mjs',
