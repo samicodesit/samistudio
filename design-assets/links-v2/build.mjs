@@ -5,6 +5,8 @@ import {build} from 'esbuild';
 import qr from 'qrcode-generator';
 import {fileURLToPath} from 'node:url';
 process.chdir(fileURLToPath(new URL('.',import.meta.url)));
+import {tipIcons} from './icons.mjs';
+import {pairings} from './pairing.mjs';
 import {searches} from './queries.mjs';
 import sharp from 'sharp';
 const read = f=>fs.readFileSync(f,'utf8').trim();
@@ -22,7 +24,7 @@ const presets=['rocket','layout','browser'].map((id,i)=>{
   const [name,,phrase]=library.find(item=>item[3]===id);
   return [['Founders','Designers','Web devs'][i],name,phrase];
 });
-const app=await build({define:{SEARCH_PRESETS:JSON.stringify(presets)},absWorkingDir:process.cwd(),entryPoints:['app.mjs'],bundle:true,minify:true,write:false,format:'iife',target:'es2020'});
+const app=await build({define:{TIP_SLOTS:JSON.stringify(pairings(tipIcons)),SEARCH_PRESETS:JSON.stringify(presets)},absWorkingDir:process.cwd(),entryPoints:['app.mjs'],bundle:true,minify:true,write:false,format:'iife',target:'es2020'});
 const version=createHash('sha256').update(fs.readFileSync('../../links/og-image.jpg')).digest('hex').slice(0,8);
 const html=read('page.html')
   .replace('<head>','<head>\n<meta name="studio-source" content="'+fingerprint()+'">')

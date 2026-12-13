@@ -2,12 +2,7 @@
 // https://about.x.com/en/who-we-are/brand-toolkit
 // https://static.kick.com/kick-logo.svg
 const X='M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817-5.966 6.817H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zM17.083 19.77h1.833L7.084 4.126H5.117z';
-const kick=[
-  "M0 .028h7.7v5.32h2.561v-2.66h2.562V.028h7.7v7.996H17.96v2.66h-2.562v2.66h2.562v2.66h2.562V24h-7.699v-2.66h-2.562v-2.66H7.7V24H0V.028Z",
-  "M23.113.028h7.699V24h-7.7V.028Z",
-  "M35.95.028v2.66h-2.562v18.638h2.562v2.66h12.838V15.99h-7.7V7.994h7.7V0H35.95v.028Z",
-  "M51.364.028h7.7v5.32h2.561v-2.66h2.562V.028h7.7v7.996h-2.563v2.66h-2.562v2.66h2.563v2.66h2.561V24h-7.699v-2.66h-2.562v-2.66h-2.562V24h-7.699V.028Z"
-];
+const kick="M0 .028h7.7v5.32h2.561v-2.66h2.562V.028h7.7v7.996H17.96v2.66h-2.562v2.66h2.562v2.66h2.562V24h-7.699v-2.66h-2.562v-2.66H7.7V24H0V.028Z";
 
 // Supersample the small glyphs for legible diagonals. The large light
 // sculptures use the same paths, including the negative space inside X.
@@ -30,19 +25,19 @@ export function badge(isX){
   if(isX)sample(X,29,26,21.573,19.5,1.254,2.25,(x,y,a)=>{
     if(a>.09)points.push([12+(x-14)*.648,12+(y-12.5)*.648,y*9+x*3,Math.min(1,1.04*a**.94)]);
   });
-  else sample(kick[0],16,18,20.523,24,0,0,(x,y,a)=>{
+  else sample(kick,16,18,20.523,24,0,0,(x,y,a)=>{
     points.push([x+4.5,y+3.5,x*14+y*5,(.6+.17*Math.cos(.32*x+.28*y))*a]);
   });
   return points;
 }
 export function sign(isX){
   const points=[];
-  const w=isX?139:150,h=isX?126:50;
-  sample(isX?X:kick.join(''),w,h,isX?21.573:72,isX?19.5:24,isX?1.254:0,isX?2.25:0,(x,y,a)=>{
+  const w=isX?139:106,h=isX?126:124;
+  sample(isX?X:kick,w,h,isX?21.573:20.523,isX?19.5:24,isX?1.254:0,isX?2.25:.028,(x,y,a)=>{
     if(a<.45)return;
-    const px=((x+.5)-w*.5)*(isX?1.66:2.17)/w;
-    const py=((y+.5)-h*.5)*(isX?1.66:2.17)/w;
-    points.push([px,py,(isX?.387:.655)*a,1,px+.39*py]);
+    const px=((x+.5)-w*.5)*(isX?1.66:1.39)/w;
+    const py=((y+.5)-h*.5)*(isX?1.66:1.39)/w;
+    points.push([px,py,(isX?.387:.52)*a,1,px+.39*py]);
   });
   return points;
 }

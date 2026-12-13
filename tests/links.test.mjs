@@ -59,6 +59,20 @@ test('the glyphs and four tip models use distinct light maps',async()=>{
   for(let i=0;i<4;i++)assert.ok(model('coffee'+i).length>1000);
 });
 
+test('all four tip silhouettes preserve each lit point exactly once across morphs',async()=>{
+  const {tipIcons}=await import('../design-assets/links-v2/icons.mjs');
+  const {pairings}=await import('../design-assets/links-v2/pairing.mjs');
+  const slots=pairings(tipIcons);
+  const size=Math.max(...tipIcons.map(icon=>icon.length));
+  for(const [i,shape] of tipIcons.entries()){
+    const mapping=slots[i]??shape.map((_,n)=>n);
+    assert.equal(mapping.length,size);
+    assert.deepEqual(mapping.filter(n=>n>=0).sort((a,b)=>a-b),shape.map((_,n)=>n));
+    assert(mapping.every(n=>n>=-shape.length));
+    assert(shape.every(([x,y,d,t])=>x>=0&&x<25&&y>=0&&y<25&&d>=0&&d<390&&t>0));
+  }
+});
+
 test('signup, booking, email, stream and Stripe destinations are present exactly once',()=>{
   for(const fragment of ['<form ', 'id="email"','type="email"','aria-describedby="status"','type="submit"','name="newsletter"', 'https://calendly.com/hello-samistudio/30min','mailto:hello@samistudio.nl?', 'https://kick.com/thexsami','type="range"','min="0" max="3"','https://buy.stripe.com/28E3cn8vn6s588S6lX6J202?prefilled_amount=500']){
     assert.equal(html.split('</style>')[1].split('<script>')[0].split(fragment).length,2,fragment);
