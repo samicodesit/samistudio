@@ -44,13 +44,41 @@ export function sculpt(city,W,H,water,grid,scale,random){
   home.forEach((v,i)=>dots.set(v,i*3));
   // Keep the instantaneous tangent when the user changes direction mid-flight.
   const velocity=new Float32Array(count*2),carry=velocity.slice();
-  let previous=0, direction=1, tipChange=false;
+  // Phase varies along the destination contour. Cache it at the handoff so
+  // a rotating surface or a rising wisp can't advance its own arrival clock.
+  const arrival=new Float32Array(count),travel=new Float32Array(count);
+  let previous=0, direction=1, arriving=false;
+  function prepare(key){
+    for(let i=0;i<count;i++){
+      const [x,y,,kind,a]=dest[i];
+      const seed=random[i],grit=random[(count+i)%random.length];
+      let phase=.5+.3*x-.16*y;
+      if(key.startsWith('coffee')){
+        // Start on porcelain, finish in the steam. Slightly different
+        // travel times keep a handful of loose glints behind the main line.
+        phase=kind===7?.74+.23*a:.43-.39*y+.085*x;
+        if(kind===8)phase=.12+.76*Math.hypot(x,y);
+      }else if(key==='search')phase=.48-.23*y+.24*x;
+      else if(key==='growth')phase=.49+.32*x-.21*y;
+      else if(key==='build')phase=.49-.36*a+.1*x;
+      else if(key==='collabs')phase=.5-.39*cos(a+.46);
+      const ripple=sin(5*x+3*y)+.48*sin(10*y-4*x);
+      const band=clamp(phase+.092*ripple+.09*(seed-.5));
+      // Neighbours arc together. A few leading points separate early
+      // and the sparse tail stays in flight after the outline is legible.
+      const lead=seed**6;
+      arrival[i]=(.18*band+.018*grit)*(1-.94*lead);
+      travel[i]=.536+.224*band+.041*seed+.305*grit**8-.125*lead;
+    }
+  }
   function to(key,time){
     if(key===id)return;
     const switching=key&&id;
     dest=key?shape(key,count):home;
-    tipChange=!!switching&&id.startsWith('coffee')&&key.startsWith('coffee');
-    duration=tipChange?.56:switching?.64:key?.81:.72;
+    const tipChange=!!switching&&id.startsWith('coffee')&&key.startsWith('coffee');
+    arriving=!!key;
+    if(arriving)prepare(key);
+    duration=tipChange?.705:switching?.94:key?1.21:.72;
     direction=tipChange?(key>id?1:-1):key?1:-1;
     carry.set(velocity);
     from.set(dots);initial=amount;t0=time;id=key;started=true;
@@ -66,8 +94,12 @@ export function sculpt(city,W,H,water,grid,scale,random){
   function frame(t){
     if(!started)return city;
     const dt=max(.008,t-previous);previous=t;
-    const u=clamp((t-t0)/duration);
-    amount=initial+((id?1:0)-initial)*smooth(u);
+    // The global fade ends at one. Some particles are still moving then.
+    const progress=(t-t0)/duration,u=clamp(progress);
+    // Lift light off the skyline early, while the contours are still loose.
+    const liftTime=clamp(u/.81);
+    const blend=arriving?1-(1-liftTime)**3*(1+1.86*liftTime):smooth(u);
+    amount=initial+((id?1:0)-initial)*blend;
     if(!id&&u>=1){started=false;amount=0;velocity.fill(0);dots.forEach((_,i)=>dots[i]=home[floor(i/3)][i%3]);return city}
     for(let y=top;y<water;y++)for(let x=low;x<W;x++){
       const i=y*W+x;
@@ -108,10 +140,25 @@ export function sculpt(city,W,H,water,grid,scale,random){
       // destination barely moves, so shared edges hold their shape.
       const seed=random[i],sx=from[j],sy=from[j+1],k=2*i;
       const dx=x-sx,dy=y+(id?drift:0)-sy;
-      const wave=clamp(.5+.32*direction*(sx+x)*.5+.15*sin(3*sy+sx)+.12*(seed-.5));
-      const f=clamp((u-.29*wave)/.71),v=smooth(f),bend=16*v*v*(1-v)*(1-v);
-      const arc=direction*(.21+.095*sin(sx*3+sy*1.6));
-      const lift=min(.19,.13*(abs(dx)+abs(dy)));
+      let v,arc,lift,glimmer=0;
+      const settled=arriving&&progress>=arrival[i]+travel[i];
+      if(settled){
+        v=1;arc=0;lift=0;
+      }else if(arriving){
+        const f=clamp((progress-arrival[i])/travel[i]);
+        // A short acceleration with a long, continuous deceleration.
+        v=1-(1-f)**3*(1+2.55*f);
+        glimmer=clamp(1-abs(f-.76)/.24);
+        const flow=sin(3*x+1.6*y);
+        arc=direction*(.16+.11*flow+.075*(seed-.5));
+        lift=min(.16,.12*(abs(dx)+abs(dy)))*(.8+.34*flow);
+      }else{
+        const wave=clamp(.5+.32*direction*(sx+x)*.5+.15*sin(3*sy+sx)+.12*(seed-.5));
+        v=smooth(clamp((u-.29*wave)/.71));
+        arc=direction*(.21+.095*sin(sx*3+sy*1.6));
+        lift=min(.19,.13*(abs(dx)+abs(dy)));
+      }
+      const bend=16*v*v*(1-v)*(1-v);
       const residual=age*max(0,1-age/.22)**3;
       const X=sx+dx*v-bend*dy*arc+carry[k]*residual;
       const baseY=sy+dy*v;
@@ -123,7 +170,16 @@ export function sculpt(city,W,H,water,grid,scale,random){
       const L=from[j+2]+(l-from[j+2])*v;
       const px=cx+X*radius,py=cy+Y*radius;
       const light=amount*strength*L*(.72+.65*seed);
-      if(bend>.01){
+      if(settled)expose(px,py,light);
+      else if(arriving){
+        // Ease the trails away per point, with no global flash on completion.
+        const tail=bend*(seed>.89?.21:.056);
+        if(tail>.001){
+          const tx=(dots[j]-X)*radius,ty=(dots[j+1]-Y)*radius;
+          for(let n=1;n<=3;n++)expose(px+tx*n*.22,py+ty*n*.22,light*tail*(4-n)*.34);
+        }
+        expose(px,py,light*(1-.38*bend+.84*bend*seed**6+.34*glimmer*glimmer*seed**3));
+      }else if(bend>.01){
         const dx=(dots[j]-X)*radius,dy=(dots[j+1]-Y)*radius;
         const trail=seed>.88?.68:.22;
         const accent=seed>.88?1.55:.82;

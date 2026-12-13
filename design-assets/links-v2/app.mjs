@@ -30,7 +30,7 @@ function display(){
 }
 function preview(r){
   clearTimeout(timer);
-  timer=setTimeout(()=>{peek=r===open?null:r;display()},r?(open?220:135):96);
+  timer=setTimeout(()=>{peek=r===open?null:r;display()},r?(open?170:85):96);
 }
 function toggle(row){
   clearTimeout(timer);peek=null;
