@@ -5,73 +5,66 @@ import { studioFiles } from '../scripts/build-studio.mjs';
 
 const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
 
-test('links page and its runtime are included in the explicit studio build', async () => {
-  for (const file of ['links/index.html', 'links/links.css', 'links/links.mjs', 'links/motion.mjs', 'links/pixel-icons.mjs', 'links/ambient.mjs']) {
-    assert.ok(studioFiles.includes(file), file);
-    assert.ok((await read(file)).length > 0, file);
+const html=await read('links/index.html');
+const rows=['search','growth','build','collabs','stream','coffee'];
+
+test('studio packages the complete v2 directory and keeps the X Search stylesheet',async()=>{
+  for(const name of ['links/index.html','links/og-image.jpg','links/links.css','x-search/index.html']){
+    assert.ok(studioFiles.includes(name),name);
+    assert.ok((await read(name)).length);
   }
-  const html = await read('links/index.html');
-  assert.match(html, /rel="canonical" href="https:\/\/samistudio\.nl\/links\/"/);
-  assert.deepEqual([...html.matchAll(/data-row="([^"]+)"/g)].map(([, row]) => row), ['growth', 'search', 'build', 'collabs', 'stream', 'coffee']);
-  assert.deepEqual([...html.matchAll(/class="reveal" id="([^"]+)-details"/g)].map(([, row]) => row), ['growth', 'search', 'build', 'collabs', 'stream', 'coffee']);
-  assert.match(html, /id="search-details">[\s\S]*?<a class="action" href="\/x-search\/">Open X Search/);
-  assert.match(html, /Glad you&rsquo;re here\./);
-  assert.match(html, /<h2 class="row-heading"><span class="title">What can I build for you\?<\/span><\/h2>/);
-  assert.match(html, /id="build-details">\s*<div class="drawer-clip">\s*<div class="drawer-body">\s*<p class="drawer-note">Web apps, mobile apps, Chrome extensions, and more\.<\/p>/);
-  assert.match(html, /id="collabs-details">[\s\S]*?<a class="action" href="https:\/\/x\.com\/messages\/compose\?recipient_id=1054696011866759169">DM me on X/);
-  assert.ok(studioFiles.includes('x-search/index.html'));
-  assert.match(html, /How I went from 16 to 10k <span class="title-tail">in 2 months<\/span>/);
-  assert.doesNotMatch(html, /href="#"|javascript:/);
+  assert.ok(html.includes('rel="canonical" href="https://samistudio.nl/links/"'));
+  assert.ok(html.includes('<meta name="robots" content="noindex">'));
+  assert.deepEqual([...html.matchAll(/<article id="([^"]+)"/g)].map(m=>m[1]),rows);
+  assert.equal((html.match(/class="fold"/g)||[]).length,6);
+  assert.ok(html.includes('href="https://samistudio.nl/x-search/"'));
+  assert.ok(html.includes('Find people on X')&&html.includes('16 to 10K on X in two months'));
+  assert.ok(html.includes('href="https://x.com/messages/compose?recipient_id=1054696011866759169"'));
+  assert.doesNotMatch(html,/href="#"|javascript:/i);
 });
 
-test('the links page and entry module request matching revisions of the glyphs', async () => {
-  const html = await read('links/index.html');
-  const runtime = await read('links/links.mjs');
-  const revision = html.match(/src="\/links\/links\.mjs\?v=([a-z0-9-]+)"/)?.[1];
-  assert.ok(revision);
-  assert.ok(html.includes(`href="/links/links.css?v=${revision}"`));
-  assert.ok(html.includes(`href="/links/pixel-icons.mjs?v=${revision}"`));
-  assert.ok(runtime.includes(`from './pixel-icons.mjs?v=${revision}'`));
-});
-
-test('drawers use a faster close than open', async () => {
-  const { OPEN_MS, CLOSE_MS } = await import('../links/motion.mjs');
-  assert.equal(OPEN_MS, 320);
-  assert.equal(CLOSE_MS, 240);
-});
-
-test('every row has a distinct glyph and an ordered sequence of light cells', async () => {
-  const { pixelIcons } = await import('../links/pixel-icons.mjs');
-  const names = ['growth', 'search', 'build', 'collabs', 'stream', 'coffee'];
-  assert.deepEqual(Object.keys(pixelIcons), names);
-  for (const name of names) {
-    const cells = pixelIcons[name];
-    assert.ok(cells.length > 35, name);
-    assert.equal(new Set(cells.map(cell => cell.slice(0, 2).join(','))).size, cells.length, name);
-    assert.ok(cells.every(([x, y, delay]) => x >= 0 && y >= 0 && x < 25 && y < 25 && delay >= 0 && delay < 390), name);
-    assert.ok(new Set(cells.map(cell => cell[2] >> 5)).size >= 5, name);
+test('generated dependencies and artwork match the current source revision',async()=>{
+  const {fingerprint}=await import('../design-assets/links-v2/fingerprint.mjs');
+  assert.equal(html.match(/name="studio-source" content="([a-f0-9]+)"/)?.[1],fingerprint());
+  let css=(await read('design-assets/links-v2/page.css')).trim();
+  assert.ok(html.includes('<script>')&&html.includes('/api/growth-signup'));
+  assert.doesNotMatch(html,/<script[^>]+src=|@asset\(|@icon\(|@shareImage|rel="stylesheet"/);
+  for(const name of ['inter-latin','inter-display']){
+    const font=await readFile(new URL('../design-assets/links-v2/'+name+'.woff2',import.meta.url));
+    css=css.replace('@asset('+name+'.woff2)','data:font/woff2;base64,'+font.toString('base64'));
   }
+  assert.ok(html.includes('<style>'+css+'</style>'));
 });
 
-test('expanded rows expose one signup, project contact, stream and tip controls', async () => {
-  const html = await read('links/index.html');
-  assert.equal((html.match(/data-newsletter/g) || []).length, 1);
+test('faster closing drawers and reduced motion are both wired to the rendered styles',()=>{
+  assert.ok(html.includes('--fold:320ms;--close:240ms'));
+  assert.ok(html.includes('grid-template-rows var(--close)')&&html.includes('transition-duration:var(--fold)'));
+  assert.ok(html.includes('prefers-reduced-motion:reduce')&&html.includes('transition:none!important'));
+});
+
+test('the glyphs and four tip models use distinct light maps',async()=>{
+  const {pixelIcons,tipIcons}=await import('../design-assets/links-v2/icons.mjs');
+  const {model}=await import('../design-assets/links-v2/sculptures.mjs');
+  assert.deepEqual(Object.keys(pixelIcons).sort(),[...rows].sort());
+  // X and Kick are rasterized from the real brand paths in the browser suite.
+  for(const name of ['growth','build','collabs','coffee']){
+    const cells=pixelIcons[name];
+    assert.ok(cells.length>35);
+    assert.equal(new Set(cells.map(c=>c.slice(0,2).join(','))).size,cells.length);
+    assert.ok(cells.every(([x,y,d])=>x>=0&&y>=0&&x<25&&y<25&&d>=0&&d<390));
+    assert.ok(new Set(cells.map(c=>c[2]>>5)).size>=5);
+  }
+  assert.equal(new Set(tipIcons.map(x=>JSON.stringify(x))).size,4);
+  for(let i=0;i<4;i++)assert.ok(model('coffee'+i).length>1000);
+});
+
+test('signup, booking, email, stream and Stripe destinations are present exactly once',()=>{
+  for(const fragment of ['<form ', 'id="email"','type="email"','aria-describedby="status"','type="submit"','name="newsletter"', 'https://calendly.com/hello-samistudio/30min','mailto:hello@samistudio.nl?', 'https://kick.com/thexsami','type="range"','min="0" max="3"','https://buy.stripe.com/28E3cn8vn6s588S6lX6J202?prefilled_amount=500']){
+    assert.equal(html.split('</style>')[1].split('<script>')[0].split(fragment).length,2,fragment);
+  }
+  assert.ok(html.includes('a Claude subscription')&&html.includes('€100'));
+  assert.doesNotMatch(html,/Christmas market tech stream|Download free playbook/);
   assert.ok(!studioFiles.includes('links/build-in-public-playbook.txt'));
-  assert.ok(html.includes('id="growth-email" type="email" placeholder="you@example.com"'));
-  assert.ok(html.includes('class="action icon-action signup-send" type="submit" aria-label="Subscribe"'));
-  assert.ok(html.includes('What helped me grow on X,</span> <span>in a guide I&rsquo;m writing.'));
-  assert.match(html, /aria-describedby="growth-signup-note"/);
-  assert.match(html, /<input type="checkbox" name="newsletter">/);
-  assert.doesNotMatch(html, /Download free playbook/);
-  assert.match(html, /Request a 30-min call/);
-  assert.match(html, /Send a brief/);
-  assert.match(html, /Christmas market tech stream/);
-  assert.match(html, /Netherlands · <time/);
-  assert.match(html, /href="https:\/\/kick\.com\/thexsami" aria-label="Open Kick"/);
-  assert.ok(html.includes('datetime="2026-12-12T19:00:00+01:00">Sat 12 Dec · 19:00 CET</time>'));
-  assert.match(html, /type="range" min="0" max="3"/);
-  assert.match(html, /a Claude subscription/);
-  assert.match(html, /€100/);
 });
 
 test('share crawlers get the same versioned links-page image on Open Graph and X', async () => {

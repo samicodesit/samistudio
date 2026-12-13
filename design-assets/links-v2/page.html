@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080808">
+<meta name="robots" content="noindex">
+<meta name="description" content="Find people on X, explore my apps, or talk to me about a project.">
+<link rel="canonical" href="https://samistudio.nl/links/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sami Studio">
+<meta property="og:url" content="https://samistudio.nl/links/">
+<meta property="og:title" content="Hi, I’m Sami.">
+<meta property="og:description" content="Find people on X, explore my apps, or talk to me about a project.">
+<meta property="og:image" content="@shareImage">
+<meta property="og:image:secure_url" content="@shareImage">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="Hi, I’m Sami. The Rotterdam skyline and Erasmus Bridge in pinpoints of light above the river.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@TheXSami">
+<meta name="twitter:creator" content="@TheXSami">
+<meta name="twitter:title" content="Hi, I’m Sami.">
+<meta name="twitter:description" content="Find people on X, explore my apps, or talk to me about a project.">
+<meta name="twitter:image" content="@shareImage">
+<meta name="twitter:image:alt" content="Hi, I’m Sami. The Rotterdam skyline and Erasmus Bridge in pinpoints of light above the river.">
+<link rel="icon" href="@asset(favicon.svg)">
+<title>Hi, I’m Sami.</title>
+<style>@css</style>
+</head>
+<body>
+<main>
+<div class="ambient" aria-hidden="true">
+  <div class="phosphor"><canvas class="ambient-light"></canvas></div>
+  <div class="chroma"><i></i></div>
+</div>
+<div class="art" aria-hidden="true">
+  <canvas id="bloom"></canvas>
+  <canvas id="field"></canvas>
+</div>
+<div class="page">
+<header>
+  <h1>Hi, I’m Sami.</h1>
+  <p>I build apps and share the process on X.</p>
+</header>
+<section aria-label="Sami’s links" class="rows">
+<article id="search">
+  <h2>Find people on X</h2>
+  <div class="fold"><div><div class="content">
+    <p>Find people who’ve asked to connect this week.</p>
+    <div id="presets"></div>
+    <a class="quiet" href="https://samistudio.nl/x-search/">Browse all 59 searches @icon(arrow-up-right)</a>
+  </div></div></div>
+</article>
+<article id="growth">
+  <h2>16 to 10K on X in two months</h2>
+  <div class="fold"><div><div class="content">
+    <p>I grew from 16 to 10,000 followers on X. Try replying to “What are you building?” with a clip of your work. <a id="threads" href="https://x.com/search?q=%22what%20are%20you%20building%22&amp;f=live" class="inline">Find a thread</a></p>
+    <form novalidate>
+      <label for="email">Get my growth guide when it’s ready.</label>
+      <div class="actions"><input id="email" aria-describedby="status" placeholder="you@example.com" type="email" autocomplete="email" required maxlength="254"><button class="primary" type="submit">Notify me</button></div>
+      <label class="opt"><input type="checkbox" name="newsletter">Also send me your newsletter</label>
+      <p role="status" id="status"></p>
+    </form>
+  </div></div></div>
+</article>
+<article id="build">
+  <h2>What can I build for you?</h2>
+  <div class="fold"><div><div class="content">
+    <p>I build web apps, mobile apps, and browser extensions.</p>
+    <div class="work">
+      <a href="https://autolister.app/"><img src="@asset(autolister-desktop.webp)" loading="lazy" alt="Turn item photos into listings">AutoLister</a>
+      <a href="https://doodle.samistudio.nl/"><img src="@asset(doodle-atelier-desktop.webp)" loading="lazy" alt="Drawing ideas for cards and notes">Doodle</a>
+      <a href="https://www.cryptik.me/en"><img src="@asset(cryptik-desktop.webp)" loading="lazy" alt="A word game for friends">Cryptik</a>
+    </div>
+    <div class="actions"><a class="primary" href="https://calendly.com/hello-samistudio/30min">Book a 30-min call @icon(arrow-up-right)</a><a class="quiet" href="mailto:hello@samistudio.nl?subject=Project%20brief&amp;body=Hi%20Sami%2C%0D%0A%0D%0AHere's%20what%20I'd%20like%20to%20build%3A%0D%0A%0D%0ATimeline%3A%0D%0A">Send a brief</a></div>
+  </div></div></div>
+</article>
+<article id="collabs">
+  <h2>Collabs &amp; paid partnerships</h2>
+  <div class="fold"><div><div class="content">
+    <p>Have an idea for something we could do together? I’d love to hear it.</p>
+    <a class="primary" href="https://x.com/messages/compose?recipient_id=1054696011866759169">Message me on X @icon(arrow-up-right)</a>
+  </div></div></div>
+</article>
+<article id="stream">
+  <h2>Watch me on Kick</h2>
+  <div class="fold"><div><div class="content">
+    <p>Join a livestream or catch up on past streams.</p>
+    <a class="primary" href="https://kick.com/thexsami">Open my channel @icon(arrow-up-right)</a>
+  </div></div></div>
+</article>
+<article id="coffee">
+  <h2><span class="tip-label"><span>Buy me</span> <span class="tip-title"><span>a coffee</span><span aria-hidden="true">lunch</span><span aria-hidden="true">dinner</span><span aria-hidden="true">a Claude subscription</span></span></span></h2>
+  <div class="fold"><div><div class="content">
+    <div class="tip-selector">
+     <input type="range" class="tip-range" aria-label="Tip amount" aria-valuetext="€5, coffee" min="0" max="3" step="1" value="0">
+     <span class="tip-step" data-current aria-hidden="true">€5</span>
+     <span class="tip-step" aria-hidden="true">€10</span>
+     <span class="tip-step" aria-hidden="true">€25</span>
+     <span class="tip-step" aria-hidden="true">€100</span>
+     <span class="tip-marker" aria-hidden="true"></span>
+    </div>
+    <a id="checkout" class="primary" href="https://buy.stripe.com/28E3cn8vn6s588S6lX6J202?prefilled_amount=500"><span>Tip €5</span> @icon(arrow-up-right)</a>
+  </div></div></div>
+</article>
+</section>
+<footer>
+  <a class="social" href="https://x.com/TheXSami" aria-label="@TheXSami on X"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817-5.966 6.817H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zM17.083 19.77h1.833L7.084 4.126H5.117z"/></svg> @TheXSami</a>
+  <button class="copy" aria-label="Copy link" title="Copy link">@icon(link-2)@icon(check) <span>Copy link</span></button>
+  <button id="share" aria-label="Show QR code" title="Show QR code" aria-haspopup="dialog">@icon(qr-code)</button>
+  <button id="motion" title="Pause motion" aria-label="Pause motion">@icon(pause) @icon(play)</button>
+</footer>
+</div>
+</main>
+<dialog aria-labelledby="share-title">
+  <h2 tabindex="-1" id="share-title" autofocus>Share my links</h2>
+  <button class="close" aria-label="Close">@icon(x)</button>
+  <div class="code" role="img" aria-label="QR code for samistudio.nl/links">@code</div>
+  <button class="copy">@icon(copy)@icon(check) <span>samistudio.nl/links</span></button>
+  <div id="manual" hidden><p>Press and hold or select the link to copy it.</p><span>https://samistudio.nl/links/</span></div>
+  <span class="sr" id="share-status" role="status"></span>
+</dialog>
+<div id="notice" role="status"></div>
+<template id="plus">@icon(chevron-right)</template>
+<template id="arrow">@icon(arrow-up-right)</template>
+<script>@js</script>
+</body></html>
