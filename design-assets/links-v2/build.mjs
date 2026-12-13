@@ -5,21 +5,29 @@ import {build} from 'esbuild';
 import qr from 'qrcode-generator';
 import {fileURLToPath} from 'node:url';
 process.chdir(fileURLToPath(new URL('.',import.meta.url)));
+import {searches} from './queries.mjs';
 import sharp from 'sharp';
 const read = f=>fs.readFileSync(f,'utf8').trim();
 const thumbs=new Map();
 for(const name of fs.readdirSync('.').filter(f=>f.endsWith('.webp'))){
-  thumbs.set(name,await sharp(name).resize({width:490,withoutEnlargement:true}).webp({quality:86}).toBuffer());
+  thumbs.set(name,await sharp(name).resize({width:368,withoutEnlargement:true}).webp({quality:84}).toBuffer());
 }
 const embed = (f,t)=>'data:'+t+';base64,'+(thumbs.get(f)||fs.readFileSync(f)).toString('base64');
 const code=qr(0,'M');
 code.addData('https://samistudio.nl/links/');
 code.make();
-const app=await build({absWorkingDir:process.cwd(),entryPoints:['app.mjs'],bundle:true,minify:true,write:false,format:'iife',target:'es2020'});
+// The full search library lives on /x-search/. Ship only the three shortcuts.
+const library=Object.values(searches).flat();
+const presets=['rocket','layout','browser'].map((id,i)=>{
+  const [name,,phrase]=library.find(item=>item[3]===id);
+  return [['Founders','Designers','Web devs'][i],name,phrase];
+});
+const app=await build({define:{SEARCH_PRESETS:JSON.stringify(presets)},absWorkingDir:process.cwd(),entryPoints:['app.mjs'],bundle:true,minify:true,write:false,format:'iife',target:'es2020'});
 const version=createHash('sha256').update(fs.readFileSync('../../links/og-image.jpg')).digest('hex').slice(0,8);
 const html=read('page.html')
   .replace('<head>','<head>\n<meta name="studio-source" content="'+fingerprint()+'">')
   .replaceAll('@shareImage','https://samistudio.nl/links/og-image.jpg?v='+version)
+  .replace('@count',String(library.length))
   .replace('@css',()=>read('page.css'))
   .replace('@js',()=>app.outputFiles[0].text)
   .replace('@code',()=>code.createSvgTag({cellSize:6,margin:24,scalable:true}))

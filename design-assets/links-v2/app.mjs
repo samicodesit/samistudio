@@ -1,7 +1,6 @@
 import {mountAmbient} from './ambient.mjs';
 import {harbor} from './harbor.mjs';
 import {sprite} from './sprites.mjs';
-import {searches} from './queries.mjs';
 
 const $=q=>document.querySelector(q);
 const rows=[...document.querySelectorAll('article')];
@@ -32,9 +31,22 @@ function preview(r){
   clearTimeout(timer);
   timer=setTimeout(()=>{peek=r===open?null:r;display()},r?(open?170:85):96);
 }
+const list=$('.rows'), captions=['Find','Guide','Work','Collab','Kick','Tip'];
+// Only measure the six moving marks on a change of layout, never per frame.
+const marks=()=>rows.map(r=>r.querySelector('.mark'));
+const rect=el=>el.getBoundingClientRect();
 function toggle(row){
+  const regroup=!open||open===row;
+  const animate=regroup&&!paused&&!reduced.matches&&list.animate;
+  const icons=animate?marks():[];
+  const from=icons.map(rect);
+  for(const icon of icons)icon.getAnimations().forEach(a=>a.cancel());
   clearTimeout(timer);peek=null;
   open=open===row?null:row;
+  list.classList.add('visited');
+  list.classList.toggle('switching',!regroup);
+  if(open)list.style.setProperty('--current',rows.indexOf(open));
+  list.classList.toggle('focused',!!open);
   for(const r of rows){
     const show=open===r;
     r.classList.toggle('active',show);
@@ -42,29 +54,37 @@ function toggle(row){
     r.querySelector('.fold').inert=!show;
   }
   display();
-  // Only scroll if the newly opened controls would fall outside the viewport.
-  if(open)requestAnimationFrame(()=>{
-    if(row!==open)return;
-    const bottom=row.querySelector('h2').getBoundingClientRect().bottom+row.querySelector('.content').offsetHeight-rows.slice(0,rows.indexOf(row)).reduce((sum,r)=>sum+r.querySelector('.fold').offsetHeight,0);
-    if(bottom>innerHeight-12){
-      const offset=Math.min(bottom-innerHeight+18,row.getBoundingClientRect().top-10);
-      if(offset>0)window.scrollBy({top:offset,behavior:reduced.matches?'instant':'smooth'});
-    }
+  const to=icons.map(rect);
+  icons.forEach((icon,i)=>{
+    const dx=from[i].left-to[i].left,dy=from[i].top-to[i].top;
+    icon.animate([{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'none'}],
+      {duration:(open?355:305)+i*14,easing:'cubic-bezier(.22,.74,.18,1)'});
   });
 }
-for(const r of rows){
+for(const [i,r] of rows.entries()){
   const heading=r.querySelector('h2'),b=document.createElement('button'),title=r.id==='coffee'?heading.firstElementChild:document.createElement('span');
   if(r.id!=='coffee')title.textContent=heading.textContent;
   b.className='trigger';b.setAttribute('aria-expanded','false');
   const glyph=sprite(r.id,()=>paused);
-  if(glyph)b.append(glyph);
-  b.append(title,$('#plus').content.cloneNode(true));
+  const mark=document.createElement('span'),label=document.createElement('span');
+  mark.className='mark';mark.setAttribute('aria-hidden','true');
+  if(glyph)mark.append(glyph);
+  label.className='label';label.append(title,$('#plus').content.cloneNode(true));
+  label.id=r.id+'-title';b.setAttribute('aria-labelledby',label.id);
+  b.dataset.caption=captions[i];r.style.setProperty('--index',i);
+  b.append(mark,label);
   heading.replaceChildren(b);
   const panel=r.querySelector('.fold');
   panel.inert=true;panel.id=r.id+'-panel';b.setAttribute('aria-controls',panel.id);
   b.addEventListener('click',()=>toggle(r));
-  r.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!keyboard())preview(r)});
-  r.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')preview(null)});
+  // A moving layout can cross a stationary cursor. Only real motion should preview a new scene.
+  let inside=false;
+  r.addEventListener('pointermove',e=>{
+    if(!inside&&e.pointerType==='mouse'&&!keyboard()){
+      inside=true;preview(r);
+    }
+  });
+  r.addEventListener('pointerleave',e=>{inside=false;if(e.pointerType==='mouse')preview(null)});
   b.addEventListener('focus',()=>{if(keyboard())preview(r)});
   b.addEventListener('blur',()=>{if(keyboard())preview(null)});
 }
@@ -77,12 +97,11 @@ document.addEventListener('keydown',e=>{
 });
 document.documentElement.classList.add('enhanced');
 function measure(){
-  const height=$('header').offsetHeight+parseFloat(getComputedStyle($('header')).marginBottom)+$('footer').offsetHeight+7+
-    rows.reduce((v,r)=>v+r.querySelector('h2').offsetHeight,0);
+  const height=$('header').offsetHeight+parseFloat(getComputedStyle($('header')).marginBottom)+$('footer').offsetHeight+list.offsetHeight;
   $('.page').style.setProperty('--rest',height+'px');
 }
 const observer=new ResizeObserver(measure);
-for(const el of document.querySelectorAll('header,article h2,footer'))observer.observe(el);
+for(const el of document.querySelectorAll('header,.rows,footer'))observer.observe(el);
 measure();
 let lights;
 try{
@@ -94,6 +113,7 @@ function updateMotion(){
   const b=$('#motion');
   b.classList.toggle('off',paused);b.title=paused?'Play motion':'Pause motion';b.setAttribute('aria-label',b.title);
   document.documentElement.toggleAttribute("data-paused",paused);
+  if(paused)for(const icon of marks())icon.getAnimations?.().forEach(a=>a.cancel());
   field?.pause(paused);lights?.setPaused(paused);
 }
 $('#motion').onclick=()=>{
@@ -111,14 +131,10 @@ function query(phrase){
   url.searchParams.set('src','typed_query');url.searchParams.set('f','live');
   return url.href;
 }
-const library=Object.values(searches).flat();
-for(const [id,title] of [['rocket','Founders'],['layout','Designers'],['browser','Web devs']]){
-  const item=library.find(a=>a[3]===id);
-  const link=document.createElement('a');link.textContent=title;link.href=query(item[2]);
-  link.setAttribute('aria-label','Find '+item[0]+' on X');link.append($('#arrow').content.cloneNode(true));$('#presets').append(link);
+for(const [title,name,phrase] of SEARCH_PRESETS){
+  const link=document.createElement('a');link.textContent=title;link.href=query(phrase);
+  link.setAttribute('aria-label','Find '+name+' on X');link.append($('#arrow').content.cloneNode(true));$('#presets').append(link);
 }
-$('#search .quiet').firstChild.nodeValue='Browse all '+library.length+' searches ';
-$('#threads').href=query('("what are you building" OR "show me what you are building")');
 // Keep the full set of links in the tab sequence in touch WebKit.
 for(const anchor of document.querySelectorAll('a[href]'))anchor.tabIndex=0;
 const form=$('form'),status=$('#status'),email=$('#email');

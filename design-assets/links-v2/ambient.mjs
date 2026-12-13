@@ -1,5 +1,5 @@
-﻿
-const FRAME_INTERVAL = 1000 / 30;
+
+const FRAME_INTERVAL = 1000 / 20;
 
 function smooth(low, high, value) {
   const x = Math.max(0, Math.min(1, (value - low) / (high - low)));

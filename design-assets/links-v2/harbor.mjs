@@ -194,7 +194,7 @@ export function harbor(canvas,poster=false){
     blur.drawImage(canvas,0,0);
   }
   function tick(now){
-    if(now-last>(focus||time-signal<1.6?1000/60:1000/30)-1){
+    if(now-last>(time-signal<1.85?1000/60:1000/30)-1){
       time+=min(now-last,80)/1000;last=now;
       frame.data.fill(0);draw();
     }

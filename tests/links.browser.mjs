@@ -35,10 +35,12 @@ async function page(width,height,options={}){
 }
 const load=async p=>{await p.goto(url);await p.evaluate(()=>document.fonts.ready)};
 try{
-  for(const [w,h] of [[320,568],[375,667],[380,720],[381,720],[390,844],[400,844],[430,932],[844,390],[860,850],[861,850],[1024,768],[1440,900],[1920,1080]]){
+  for(const [w,h] of [[320,568],[375,667],[380,720],[381,720],[390,844],[400,844],[430,932],[568,320],[844,390],[860,850],[861,850],[1024,768],[1440,900],[1920,1080]]){
     const p=await page(w,h); await load(p);
     assert.deepEqual(await p.evaluate(()=>[innerWidth,innerHeight]),[w,h]);
     const triggers=p.locator('button.trigger');assert.equal(await triggers.count(),6);
+    const geometry=()=>p.evaluate(()=>[scrollY,document.documentElement.scrollHeight,document.querySelector('footer').getBoundingClientRect().top]);
+    const baseline=await geometry();
     const start=await p.locator('h1').evaluate(el=>el.offsetTop);
     const glyphs=await p.locator('.glyph').evaluateAll(nodes=>nodes.map(c=>c.toDataURL()));
     assert.equal(new Set(glyphs).size,6);
@@ -51,6 +53,9 @@ try{
       assert.equal(await p.locator('h1').evaluate(el=>el.offsetTop),start);
       assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       assert(await p.locator('.active .fold').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'drawer overflow at '+w+' row '+i);
+      const position=await geometry();
+      assert(position.every((n,i)=>Math.abs(n-baseline[i])<1),'layout moved at '+w+' row '+i+': '+baseline+' -> '+position);
+      assert(await p.locator('.active .fold').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight+1),'clipped at '+w+' row '+i);
       assert(!await p.evaluate(()=>document.activeElement.tagName==='INPUT'));
     }
     const slider=p.getByRole('slider');

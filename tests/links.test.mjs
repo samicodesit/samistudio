@@ -36,9 +36,10 @@ test('generated dependencies and artwork match the current source revision',asyn
   assert.ok(html.includes('<style>'+css+'</style>'));
 });
 
-test('faster closing drawers and reduced motion are both wired to the rendered styles',()=>{
-  assert.ok(html.includes('--fold:320ms;--close:240ms'));
-  assert.ok(html.includes('grid-template-rows var(--close)')&&html.includes('transition-duration:var(--fold)'));
+test('focused links keep the list footprint, respect reduced motion and skip the repeated pitch',()=>{
+  assert.doesNotMatch(html,/scrollBy\(|scrollTo\(|scrollIntoView\(|Find a thread|I grew from 16/);
+  assert.ok(html.includes('Email me the guide when it’s ready.'));
+  assert.ok(html.includes('.focused article{grid-area:1/1'));
   assert.ok(html.includes('prefers-reduced-motion:reduce')&&html.includes('transition:none!important'));
 });
 
