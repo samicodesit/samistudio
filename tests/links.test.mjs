@@ -59,6 +59,40 @@ test('the glyphs and four tip models use distinct light maps',async()=>{
   for(let i=0;i<4;i++)assert.ok(model('coffee'+i).length>1000);
 });
 
+test('lights leave both halves of a phone sculpture together even with two distant banks',async()=>{
+  const {sculpt}=await import('../design-assets/links-v2/morph.mjs');
+  const width=240,height=84,water=61;
+  const city=new Float32Array(width*height),seeds=new Float32Array(city.length);
+  let state=17;
+  for(let i=0;i<city.length;i++){
+    const x=i%width,y=Math.floor(i/width);
+    state=(Math.imul(state,1664525)+1013904223)>>>0;
+    seeds[i]=state/4294967296;
+    if(y>=12&&y<water-3&&(x<50||x>=190))city[i]=1;
+  }
+  for(const key of ['build','growth','coffee0','collabs']){
+    const scene=sculpt(city,width,height,water,2,.56,seeds);
+    scene.to(key,0);
+    const outline=scene.frame(2).slice();
+    scene.to('',2);
+    // Measure the fraction of the original light still on each side of the
+    // outline. A median split used to leave most of one side and erase the other.
+    for(let frame=1;frame<=24;frame++){
+      const current=scene.frame(2+frame/60);
+      const original=[0,0],remaining=[0,0];
+      for(let y=1;y<water;y++)for(let x=85;x<155;x++){
+        const i=y*width+x,side=Number(x>=width/2);
+        if(outline[i]<.3)continue;
+        original[side]+=outline[i];
+        remaining[side]+=Math.min(current[i],outline[i]);
+      }
+      const imbalance=Math.abs(remaining[0]/original[0]-remaining[1]/original[1]);
+      assert.ok(imbalance<.22,key+' split at frame '+frame);
+    }
+    assert.equal(scene.frame(3),city);
+  }
+});
+
 test('all four tip silhouettes preserve each lit point exactly once across morphs',async()=>{
   const {tipIcons}=await import('../design-assets/links-v2/icons.mjs');
   const {pairings}=await import('../design-assets/links-v2/pairing.mjs');

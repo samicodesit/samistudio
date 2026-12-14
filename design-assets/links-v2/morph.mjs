@@ -3,8 +3,7 @@ const {floor,round,abs,sin,cos,min,max,PI}=Math;
 const clamp=v=>min(1,max(0,v)), TAU=2*PI;
 const smooth=v=>v*v*(3-2*v);
 const models=new Map();
-// Recursively bisect both drawings along alternating axes. Corresponding
-// leaves stay close and windows travel in small coherent groups.
+// Match nearby points between sculptures, including the four tip amounts.
 function arrange(a,axis=0){
   if(a.length<4)return a;
   a.sort((p,q)=>p[axis]-q[axis]);
@@ -38,7 +37,14 @@ export function sculpt(city,W,H,water,grid,scale,random){
       windows.push([(x-cx)/R,(y-cy)/R,city[i]]);
   }
   if(!windows.length)windows.push([0,.7,.2]);
-  const home=arrange(Array.from({length:count},(_,i)=>windows[floor(i*windows.length/count)]));
+  // The waterfront has two separated banks. Spatial sorting here would cut
+  // every sculpture at the median x. Mix the return addresses once, without
+  // losing any windows or changing the pairing between sculptures.
+  const home=Array.from({length:count},(_,i)=>windows[floor(i*windows.length/count)]);
+  for(let i=count-1;i>0;i--){
+    const j=min(i,floor(random[(3*count+i)%random.length]*(i+1)));
+    const tmp=home[i];home[i]=home[j];home[j]=tmp;
+  }
   let id='',dest=home,t0=0,duration=0,amount=0,initial=0,started=false;
   const from=new Float32Array(count*3),dots=from.slice();
   home.forEach((v,i)=>dots.set(v,i*3));
@@ -78,6 +84,17 @@ export function sculpt(city,W,H,water,grid,scale,random){
     const tipChange=!!switching&&id.startsWith('coffee')&&key.startsWith('coffee');
     arriving=!!key;
     if(arriving)prepare(key);
+    else {
+      // Start from the whole silhouette. Local ripples break the outlines up
+      // while independent flight times keep the center filled between banks.
+      for(let i=0;i<count;i++){
+        const x=dots[3*i],y=dots[3*i+1];
+        const grain=random[(i+count)%random.length];
+        const ripple=.5+.24*sin(4*y+2*x)+.18*cos(6*x-3*y);
+        arrival[i]=.21*grain+.095*ripple;
+        travel[i]=(.63+.37*random[(i+2*count)%random.length])*(1-arrival[i]);
+      }
+    }
     duration=tipChange?.705:switching?.94:key?1.21:.72;
     direction=tipChange?(key>id?1:-1):key?1:-1;
     carry.set(velocity);
@@ -153,10 +170,9 @@ export function sculpt(city,W,H,water,grid,scale,random){
         arc=direction*(.16+.11*flow+.075*(seed-.5));
         lift=min(.16,.12*(abs(dx)+abs(dy)))*(.8+.34*flow);
       }else{
-        const wave=clamp(.5+.32*direction*(sx+x)*.5+.15*sin(3*sy+sx)+.12*(seed-.5));
-        v=smooth(clamp((u-.29*wave)/.71));
-        arc=direction*(.21+.095*sin(sx*3+sy*1.6));
-        lift=min(.19,.13*(abs(dx)+abs(dy)));
+        v=smooth(clamp((u-arrival[i])/travel[i]));
+        arc=-.11-.11*sin(sx*3+sy*1.6)+.19*(seed-.5);
+        lift=min(.23,.14*(abs(dx)+abs(dy)))*(.55+.9*seed);
       }
       const bend=16*v*v*(1-v)*(1-v);
       const residual=age*max(0,1-age/.22)**3;
