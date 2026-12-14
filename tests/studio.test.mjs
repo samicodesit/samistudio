@@ -35,6 +35,7 @@ import { tmpdir } from 'node:os';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const runtimeFiles = [
+  'privacy/index.html',
   'fuss/index.html',
   'fuss/app.mjs', 'fuss/model.mjs', 'fuss/style.css', 'fuss/mark.svg', 'fuss/share.jpg',
   'fuss/crew.webp', 'fuss/bricolage-grotesque.woff2', 'fuss/dm-sans.woff2', 'fuss/feedback.mjs', 'fuss/licenses.txt',
@@ -196,6 +197,14 @@ test('Money Printer loads all assets with or without a trailing slash', async ()
   }
 });
 
+test('studio privacy notice is static and gives customers a direct email contact', async () => {
+  const notice = await text('privacy/index.html');
+  assert.ok(notice.includes('rel="canonical" href="https://samistudio.nl/privacy/"'));
+  assert.ok(notice.includes('href="mailto:hello@samistudio.nl"'));
+  for (const service of ['Stripe', 'Resend', 'Vercel']) assert.ok(notice.includes(service));
+  assert.doesNotMatch(notice, /<script|<iframe|<form|href="tel:|gmail-local-export/i);
+});
+
 test('all public pages resolve resources and downloads identically on shared URLs', async () => {
   for (const file of runtimeFiles.filter(path => path.endsWith('/index.html'))) {
     const url = 'https://samistudio.nl/' + dirname(file).replaceAll('\\', '/');
@@ -233,6 +242,7 @@ test('build publishes only listed files and a sitemap for the canonical pages', 
     const entries = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), match => match[1]);
     assert.deepEqual(entries, [
       'https://samistudio.nl/',
+      'https://samistudio.nl/privacy/',
       'https://samistudio.nl/fuss/',
         'https://samistudio.nl/money-printer/',
       'https://samistudio.nl/headstart/',

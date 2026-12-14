@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const indexablePages = [
   '/',
+  '/privacy/',
   '/fuss/',
   '/money-printer/',
   '/headstart/',
