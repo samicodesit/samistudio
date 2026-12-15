@@ -99,6 +99,8 @@ try{
       })));
     };
     await actions(panel);
+    const buttonsBox=await panel.locator('.contacts').boundingBox();
+    assert(buttonsBox.y+buttonsBox.height < (await shots.first().boundingBox()).y);
     for(let i=0;i<2;i++){
       await hit(shots.nth(i));
       assert(await viewer.isVisible());
@@ -123,6 +125,10 @@ try{
     await view.locator('footer .copy').click();
     assert.equal(await view.evaluate(()=>window.copied),url+'#collabs');
     await panel.locator('.trigger').focus();
+    for(const action of ['.primary','.quiet']){
+      await view.keyboard.press('Tab');
+      assert(await panel.locator(action+':focus-visible').count());
+    }
     await view.keyboard.press('Tab');
     assert(await panel.locator('.reports a:focus-visible').count());
     await view.keyboard.press('Enter');

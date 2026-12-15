@@ -411,7 +411,7 @@ html:not(.enhanced) .tip-title span[aria-hidden=true]{display:none}
 .focused #collabs{--space:0px}
 .focused #collabs .content{padding-bottom:0}
 .reports,.actions.contacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,2.4vw,12px)}
-.reports{margin-bottom:12px}
+.reports{margin-top:12px}
 .reports a{
   position:relative;overflow:hidden;background:#020202;border-radius:12px;isolation:isolate;
   height:180px;height:calc(6 * var(--row) - var(--bar,60px) - var(--heading,52px) - 62px);
