@@ -1,6 +1,6 @@
 # Sami Studio links v2
 
-The public page lives at `links/index.html`. The self-contained HTML and the JPEG are prebuilt so the studio production build can run without a package install. The shared `links/links.css` is still used by X Search. The older scripts in that folder are not loaded by v2.
+The public page lives at `links/index.html`. The HTML is prebuilt so the studio production build can run without a package install. The Collabs row loads `/links/x-analytics.jpg` and `/links/x-audience.jpg` on demand. Preview it with the studio server so these paths resolve. The shared `links/links.css` is still used by X Search. The older scripts in that folder are not loaded by v2.
 
 ## Editing the page
 

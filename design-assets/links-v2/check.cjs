@@ -3,8 +3,14 @@ const {chromium,webkit}=require('playwright-core');
 const assert=require('node:assert/strict');
 const html=require('node:fs').readFileSync(process.argv[2]||require('node:path').resolve(__dirname,'../../links/index.html'));
 const url='https://studio.invalid/links/';
+const photos=new Map(['x-analytics.jpg','x-audience.jpg'].map(name=>[url+name,require('node:path').resolve(__dirname,'../../links',name)]));
 async function load(p){
- await p.route('**/*',r=>r.request().url()===url?r.fulfill({contentType:'text/html',body:html}):r.abort());
+ await p.route('**/*',r=>{
+   const src=r.request().url();
+   if(src===url)return r.fulfill({contentType:'text/html',body:html});
+   if(photos.has(src))return r.fulfill({path:photos.get(src)});
+   return r.abort();
+ });
  await p.goto(url);
 }
 async function test(browser,width,height,id,reduce){
@@ -13,7 +19,7 @@ async function test(browser,width,height,id,reduce){
  p.setDefaultTimeout(4000);
  const errors=[];
  p.on('pageerror',e=>errors.push(String(e)));p.on('console',e=>{if(e.type()==='error')errors.push(e.text())});
- p.on('request',req=>{if(req.url().startsWith('https:')&&req.url()!==url)errors.push(req.url())});
+ p.on('request',req=>{if(req.url().startsWith('https:')&&req.url()!==url&&!photos.has(req.url()))errors.push(req.url())});
  const hit=async l=>touch?l.tap():l.click();
  const active=()=>p.evaluate(()=>[document.activeElement.id,document.activeElement.tagName,document.activeElement.className,getComputedStyle(document.activeElement).outlineStyle]);
  try{
@@ -42,6 +48,19 @@ async function test(browser,width,height,id,reduce){
      assert.match(await p.locator('#status').textContent(),/Nothing was sent/);
    }
    if(key==='build')assert.equal(await p.locator('.work img').evaluateAll(imgs=>imgs.every(x=>x.complete&&x.naturalWidth>0)),true);
+   if(key==='collabs'){
+     const viewer=p.locator('#reports');
+     for(const link of await p.locator('.reports a').all()){
+       await hit(link);
+       assert.equal((await active())[0],'report-title');
+       await hit(viewer.getByRole('button',{name:'Audience'}));
+       await viewer.locator('img').evaluate(i=>i.decode());
+       assert.equal((await active())[3],'none');
+       await hit(viewer.getByLabel('Close screenshots'));
+       assert.equal((await active())[3],'none');
+       assert.equal((await size())[3],0);
+     }
+   }
    if(key==='coffee'){
      const slider=p.getByRole('slider',{name:'Tip amount'});
      const values=[5,10,25,100],tips=['coffee','lunch','dinner','Claude subscription'];

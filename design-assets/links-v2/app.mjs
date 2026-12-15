@@ -89,7 +89,7 @@ for(const [i,r] of rows.entries()){
   b.addEventListener('blur',()=>{if(keyboard())preview(null)});
 }
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&open&&!$('dialog').open){
+  if(e.key==='Escape'&&open&&!$('dialog[open]')){
     const origin=open.querySelector('.trigger');
     if(open.contains(document.activeElement))origin.focus({preventScroll:true});
     toggle(open);
@@ -196,7 +196,41 @@ function select(){
   selected=index;scene();
 }
 slider.addEventListener('input',select);window.addEventListener('pageshow',select);select();
-const modal=$('dialog');
+const reports=$('#reports'),view=$('.report-view');
+const previews=[...document.querySelectorAll('.reports a')];
+const [analytics,audience,closeReports]=reports.querySelectorAll('button');
+reports.append($('#collabs .contacts').cloneNode(true));
+let opener;
+function showReport(i){
+  [analytics,audience].forEach((button,j)=>button.setAttribute('aria-pressed',j===i));
+  const image=previews[i].querySelector('img').cloneNode();
+  image.loading='eager';
+  view.replaceChildren(image);
+  view.scrollTop=0;
+}
+previews.forEach((link,i)=>{
+  link.setAttribute('aria-haspopup','dialog');
+  link.onclick=e=>{
+    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    e.preventDefault();
+    opener=link;
+    showReport(i);
+    reports.showModal();
+  };
+});
+analytics.onclick=()=>showReport(0);
+audience.onclick=()=>showReport(1);
+closeReports.onclick=()=>reports.close();
+reports.addEventListener('click',e=>{
+  if(e.target!==reports)return;
+  const r=rect(reports);
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)reports.close();
+});
+reports.addEventListener('close',()=>{
+  // The close event can arrive after the next tap or keystroke.
+  if(!reports.open&&document.activeElement===document.body)opener?.focus({preventScroll:true});
+});
+const modal=$('dialog[aria-labelledby="share-title"]');
 const share=$('#share'),manual=$('#manual'),modalCopy=modal.querySelector('.copy');
 let returnTo=share;
 function showShare(origin,fallback=false){

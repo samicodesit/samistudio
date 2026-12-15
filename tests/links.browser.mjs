@@ -8,6 +8,8 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const html=await readFile(new URL('../dist/links/index.html',import.meta.url));
 assert.deepEqual(html,await readFile(new URL('../links/index.html',import.meta.url)));
 const origin='https://samistudio.nl',url=origin+'/links/';
+const photos=new Map(await Promise.all(['x-analytics.jpg','x-audience.jpg'].map(async name=>
+  [url+name,await readFile(new URL('../dist/links/'+name,import.meta.url))])));
 const browser=await chromium.launch({channel:'chrome'});
 const requests=[],errors=[];
 let reply=200;
@@ -23,6 +25,7 @@ async function page(width,height,options={}){
   await p.route('**/*',async r=>{
     const req=r.request();
     if(req.url()===url&&req.method()==='GET')return r.fulfill({contentType:'text/html',body:html});
+    if(photos.has(req.url()))return r.fulfill({contentType:'image/jpeg',body:photos.get(req.url())});
     if(req.url()===origin+'/api/growth-signup'&&req.method()==='POST'){
       requests.push(req.postDataJSON());
       if(reply!==200)return r.fulfill({status:reply});
@@ -82,14 +85,53 @@ try{
     const panel=view.locator('#collabs');
     assert.equal(await panel.locator('.trigger').getAttribute('aria-expanded'),'true');
     assert.equal(await view.evaluate(()=>scrollY),0);
-    assert.match(await panel.locator('.demo-link').getAttribute('href'),/^https:\/\/x\.com\/TheXSami\/status\/\d+$/);
+    const shots=panel.locator('.reports a'),viewer=view.locator('#reports');
+    assert.equal(await shots.count(),2);
+    assert.match(await panel.locator('.primary').getAttribute('href'),/^https:\/\/x\.com\/messages\/compose\?/);
     assert.match(await panel.locator('.quiet').getAttribute('href'),/^mailto:hello@samistudio\.nl/);
+    const hit=async l=>w<=860?l.tap():l.click();
+    const actions=async root=>{
+      const buttons=root.locator('.contacts a');
+      assert.equal(await buttons.count(),2);
+      assert(await buttons.evaluateAll(items=>items.every(a=>{
+        const {top,left,bottom,right,height}=a.getBoundingClientRect();
+        return top>=0&&bottom<=innerHeight&&left>=0&&right<=innerWidth&&height>=44&&a.contains(document.elementFromPoint((left+right)/2,(top+bottom)/2));
+      })));
+    };
+    await actions(panel);
+    for(let i=0;i<2;i++){
+      await hit(shots.nth(i));
+      assert(await viewer.isVisible());
+      assert.equal(await view.evaluate(()=>document.activeElement.id),'report-title');
+      await actions(viewer);
+      const tools=await viewer.locator('.report-tools').boundingBox();
+      for(const j of [i,1-i]){
+        if(j!==i)await hit(viewer.locator('button').nth(j));
+        const img=viewer.locator('img');
+        await img.evaluate(el=>el.decode());
+        assert.equal(await img.evaluate(el=>el.src),[...photos.keys()][j]);
+        assert.equal(await img.evaluate(el=>el.naturalHeight),1280);
+        assert.deepEqual(await viewer.locator('.report-tools').boundingBox(),tools);
+        await actions(viewer);
+      }
+      await hit(viewer.getByLabel('Close screenshots'));
+      assert(await viewer.isHidden());
+      assert.equal(await view.evaluate(()=>scrollY),0);
+      assert.equal(await shots.nth(i).evaluate(el=>getComputedStyle(el).outlineStyle),'none');
+    }
     await view.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>window.copied=text}}));
     await view.locator('footer .copy').click();
     assert.equal(await view.evaluate(()=>window.copied),url+'#collabs');
     await panel.locator('.trigger').focus();
     await view.keyboard.press('Tab');
-    assert(await panel.locator('.demo-link:focus-visible').count());
+    assert(await panel.locator('.reports a:focus-visible').count());
+    await view.keyboard.press('Enter');
+    assert(await viewer.isVisible());
+    await view.keyboard.press('Tab');
+    assert(await viewer.locator('button:focus-visible').count());
+    await view.keyboard.press('Escape');
+    await viewer.waitFor({state:'hidden'});
+    await panel.locator('.reports a:focus-visible').waitFor();
     await view.keyboard.press('Escape');
     assert(await panel.locator('.trigger:focus-visible').count());
     assert.equal(await view.locator('article.active').count(),0);

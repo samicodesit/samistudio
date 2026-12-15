@@ -61,6 +61,7 @@ export const studioFiles = [
   ...indexablePages.map(path => `${path.slice(1)}index.html`),
   'x-search/search.css', 'x-search/search.mjs', 'x-search/queries.mjs', 'x-search/pickers.mjs', 'x-search/share-card.jpg', 'x-search/pixel-icons.mjs', 'x-search/alchemy-dialog.mjs',
   'x-search/circle.mjs', 'x-search/avatars/bisyriy.jpg', 'x-search/avatars/ayodejiolujare.jpg', 'x-search/avatars/adammalherbe.jpg', 'x-search/avatars/nthntrvls.jpg', 'x-search/avatars/marycher_18.jpg', 'x-search/avatars/ilyapion.jpg',
+  'links/x-analytics.jpg', 'links/x-audience.jpg',
   'links/guide/harbor.jpg', 'links/guide/x.png', 'links/guide/sami.png', 'links/guide/quote.png',
   'links/index.html', 'links/og-image.jpg', 'links/16-to-10k-cover.jpg', 'links/links.css', 'links/links.mjs', 'links/motion.mjs', 'links/pixel-icons.mjs', 'links/ambient.mjs',
   'assets/merchant-center-guide.css',
