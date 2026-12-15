@@ -75,6 +75,26 @@ try{
     assert.equal(await p.locator('article.active').count(),0);
     await p.close();console.log('PASS',w,h);
   }
+  for(const [w,h] of [[320,568],[390,844],[1280,800]]){
+    const view=await page(w,h);
+    await view.goto(url+'#collabs');
+    await view.evaluate(()=>document.fonts.ready);
+    const panel=view.locator('#collabs');
+    assert.equal(await panel.locator('.trigger').getAttribute('aria-expanded'),'true');
+    assert.equal(await view.evaluate(()=>scrollY),0);
+    assert.match(await panel.locator('.demo-link').getAttribute('href'),/^https:\/\/x\.com\/TheXSami\/status\/\d+$/);
+    assert.match(await panel.locator('.quiet').getAttribute('href'),/^mailto:hello@samistudio\.nl/);
+    await view.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>window.copied=text}}));
+    await view.locator('footer .copy').click();
+    assert.equal(await view.evaluate(()=>window.copied),url+'#collabs');
+    await panel.locator('.trigger').focus();
+    await view.keyboard.press('Tab');
+    assert(await panel.locator('.demo-link:focus-visible').count());
+    await view.keyboard.press('Escape');
+    assert(await panel.locator('.trigger:focus-visible').count());
+    assert.equal(await view.locator('article.active').count(),0);
+    await view.close();
+  }
   const p=await page(390,844);await load(p);
   await p.locator('#growth .trigger').tap();
   const email=p.locator('#email'),send=p.locator('form button'),status=p.locator('#status');

@@ -123,6 +123,12 @@ $('#motion').onclick=()=>{
 reduced.addEventListener('change',()=>{if(reduced.matches){paused=true;updateMotion()}});
 updateMotion();
 
+function showPartnerships(){
+  const panel=$('#collabs');
+  if(location.hash==='#collabs'&&open!==panel)toggle(panel);
+}
+showPartnerships();
+window.addEventListener('hashchange',showPartnerships);
 
 function query(phrase){
   const since=new Date();since.setUTCDate(since.getUTCDate()-6);
@@ -217,11 +223,12 @@ for(const b of document.querySelectorAll('.copy')){
   }
   b.onclick=async()=>{
     clearTimeout(reset);restore();
+    const url='https://samistudio.nl/links/'+(b!==modalCopy&&open?.id==='collabs'?'#collabs':'');
     try{
-      await navigator.clipboard.writeText('https://samistudio.nl/links/');
+      await navigator.clipboard.writeText(url);
       label.textContent='Copied';b.setAttribute('data-copied','');message.textContent='Link copied';
       reset=setTimeout(restore,1700);
-    }catch{showShare(b,true)}
+    }catch{manual.querySelector('span').textContent=url;showShare(b,true)}
   };
   if(b===modalCopy)modal.addEventListener('close',()=>{clearTimeout(reset);restore()});
 }

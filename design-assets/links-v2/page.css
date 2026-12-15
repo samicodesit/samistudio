@@ -114,7 +114,11 @@ h2{font-size:clamp(17px,1.35vw,19px);line-height:1.22;letter-spacing:-.042em;fon
 @media(min-width:861px){.content{padding-left:clamp(54px,calc(1.45vw + 42px),61px)}}
 .content p{max-width:42ch;text-wrap:pretty}
 .content p:not(:last-child){margin-bottom:14px}
-.quiet{color:#f1f1f2;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#ffffff60}
+.quiet,.demo-link{color:#f1f1f2;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#ffffff60}
+.demo-link{white-space:nowrap}
+#collabs .content p{text-wrap:balance}
+.demo-link:hover{text-decoration-color:currentColor}
+#collabs .demo-link:focus-visible{outline-offset:1px}
 
 .actions,.primary,.quiet,footer,footer>*,dialog button,#coffee .content{display:flex;align-items:center}
 .primary,.quiet,#presets a{gap:7px;min-height:44px;font-size:14px;font-weight:560}

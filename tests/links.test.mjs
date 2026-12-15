@@ -108,7 +108,7 @@ test('all four tip silhouettes preserve each lit point exactly once across morph
 });
 
 test('signup, booking, email, stream and Stripe destinations are present exactly once',()=>{
-  for(const fragment of ['<form ', 'id="email"','type="email"','aria-describedby="status"','type="submit"','name="newsletter"', 'https://calendly.com/hello-samistudio/30min','mailto:hello@samistudio.nl?', 'https://kick.com/thexsami','type="range"','min="0" max="3"','https://buy.stripe.com/28E3cn8vn6s588S6lX6J202?prefilled_amount=500']){
+  for(const fragment of ['<form ', 'id="email"','type="email"','aria-describedby="status"','type="submit"','name="newsletter"', 'https://calendly.com/hello-samistudio/30min','mailto:hello@samistudio.nl?subject=Project%20brief','mailto:hello@samistudio.nl?subject=Paid%20partnership', 'https://kick.com/thexsami','type="range"','min="0" max="3"','https://buy.stripe.com/28E3cn8vn6s588S6lX6J202?prefilled_amount=500']){
     assert.equal(html.split('</style>')[1].split('<script>')[0].split(fragment).length,2,fragment);
   }
   assert.ok(html.includes('a Claude subscription')&&html.includes('€100'));
