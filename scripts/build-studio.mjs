@@ -31,6 +31,10 @@ const origin = 'https://samistudio.nl';
 
 // Publish only the explicitly listed site files.
 export const studioFiles = [
+  'nosedive/index.html', 'nosedive/mark.svg', 'nosedive/licenses.txt',
+  'nosedive/assets/index-x1bkqhdq.js', 'nosedive/assets/style-BPxJY5zn.css',
+  'nosedive/beach.webp', 'nosedive/cafe.webp', 'nosedive/cast.webp', 'nosedive/friends.webp',
+  'nosedive/posts.webp', 'nosedive/sky.webp', 'nosedive/star.webp',
   'fuss/app.mjs', 'fuss/model.mjs', 'fuss/style.css', 'fuss/mark.svg', 'fuss/share.jpg',
   'fuss/crew.webp', 'fuss/bricolage-grotesque.woff2', 'fuss/dm-sans.woff2', 'fuss/feedback.mjs', 'fuss/licenses.txt',
   'money-printer/app.mjs', 'money-printer/style.css', 'money-printer/bill.svg',

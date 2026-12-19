@@ -35,6 +35,10 @@ import { tmpdir } from 'node:os';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const runtimeFiles = [
+  'nosedive/index.html', 'nosedive/mark.svg', 'nosedive/licenses.txt',
+  'nosedive/assets/index-x1bkqhdq.js', 'nosedive/assets/style-BPxJY5zn.css',
+  'nosedive/beach.webp', 'nosedive/cafe.webp', 'nosedive/cast.webp', 'nosedive/friends.webp',
+  'nosedive/posts.webp', 'nosedive/sky.webp', 'nosedive/star.webp',
   'privacy/index.html',
   'fuss/index.html',
   'fuss/app.mjs', 'fuss/model.mjs', 'fuss/style.css', 'fuss/mark.svg', 'fuss/share.jpg',
@@ -182,6 +186,17 @@ test('all runtime files exist and image formats are valid', async () => {
     } else if (!path.endsWith('.html')) {
       assert.doesNotMatch(bytes.toString(), /^\s*<!doctype html/i, path);
     }
+  }
+});
+
+test('Nosedive stays unlisted and loads its assets from its own path', async () => {
+  const html = await text('nosedive/index.html');
+  assert.match(html, /name="robots" content="noindex, nofollow, noarchive"/);
+  const refs = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(refs.length, 3);
+  for (const ref of refs) {
+    assert.ok(ref.startsWith('/nosedive/'), ref);
+    assert.ok(runtimeFiles.includes(ref.slice(1)), ref);
   }
 });
 
