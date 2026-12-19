@@ -1,0 +1,143 @@
+#pairing,#duration{
+  justify-content:center;text-align:center;min-height:100svh;padding:64px 6%;
+  background:radial-gradient(ellipse at 50% 34%,#10292e,#04090d 52%,black 79%)
+}
+#pairing article,#duration article{width:min(720px,100%)}
+#pairing h2,#duration h2{font-size:clamp(34px,4.6vw,72px);line-height:1.04;letter-spacing:-.043em}
+#pairing p,#duration p{margin:22px auto;max-width:28em;text-wrap:balance}
+#pairing .actions{margin:32px auto 24px;gap:14px}
+#pairing button{justify-content:center;min-height:52px}
+#pairing #pairNote,#pairing #pairStatus,#duration #clockStatus,#roomStatus,#submitStatus{font-size:14px;max-width:33em;margin:15px auto;color:#a6babb;overflow-wrap:anywhere}
+#pairing #pairStatus,#duration #clockStatus,#submitStatus{color:#f9d49b}
+#pairStatus:empty,#clockStatus:empty,#submitStatus:empty,#roomStatus:empty{display:none}
+#pairing .plain{color:#b6c3c4;font-size:14px}
+#pairing #cancelRoom{width:100%;margin-bottom:-28px}
+#pairing #pairBack{margin-top:4px}
+#pairMode{color:#97dbce}
+.signals{width:204px;height:136px;position:relative;margin:0 auto 34px}
+.signals i{box-sizing:border-box;position:absolute;inset:0 auto 0 0;width:136px;border-radius:50%;border:1.5px solid #82ffec;box-shadow:0 0 22px #36ffea3b,inset 0 0 22px #36ffea38;transform:rotate(48deg)}
+.signals i:before{content:'';position:absolute;top:-3px;left:48%;width:6px;height:6px;background:white;border-radius:50%;box-shadow:0 0 8px 2px #38ffe0}
+.signals i+i{left:auto;right:0;transform:rotate(228deg);border-color:#ffda8b;box-shadow:0 0 22px #eaa13d38,inset 0 0 22px #eaa13d38}
+.signals i+i:before{box-shadow:0 0 8px 2px #ffcf69}
+#home #resume{color:#ffe0a2;display:block;margin:4px auto;font-size:15px}
+#reveal #tally{font-size:clamp(15px,1.4vw,20px);color:#92e3d1;margin:0 auto 36px}
+#reveal .plain,#duration .plain{border:0;color:#d0dedb;display:inline-block;padding:15px 4px;font-size:15px}
+#reveal .dial span{font-size:clamp(10px,1.04vw,18px)}
+#duration{background:radial-gradient(ellipse at 50% 32%,#0a1c24,#02070a 48%,black 75%);min-height:0;padding:86px 6%}
+#duration h2{font-size:clamp(32px,3.8vw,60px)}
+#duration #clockLabel{color:#ffd68f;margin-bottom:42px}
+#clockFace{
+  --shine:#ffd485;--light:#ffb74f;display:grid;place-content:center;gap:10px;
+  position:relative;width:min(74vw,375px);aspect-ratio:1;border-radius:50%;
+  isolation:isolate;margin:0 auto 58px;padding:0;border:1px solid #aeb8bf;
+  background:radial-gradient(ellipse at 51% -23%,#52646b 1%,#141c20 38%,#040607 70%);
+  box-shadow:inset 0 0 0 4px #010102,0 1px 0 3px #a0a5a9,0 5px 0 6px #484a4d,0 11px 1px 6px #24272b,0 24px 35px #000b;
+  color:#fff;font-weight:310;letter-spacing:-.025em;font-size:clamp(21px,2.25vw,32px)
+}
+#clockFace svg{position:absolute;inset:4%;width:92%;height:92%;stroke:var(--shine);stroke-width:.7;filter:drop-shadow(0 0 3px var(--light));pointer-events:none}
+#clockFace svg circle:first-child{opacity:.45;stroke-width:.38}
+#clockFace svg circle:nth-child(2){transform:rotate(-90deg);transform-origin:center}
+#clockFace svg g{stroke-width:.6;stroke:#fff}
+#clockFace span{position:relative;transform:translateY(3.2em);font-size:.77em;letter-spacing:.025em}
+#clockFace:disabled{opacity:1}
+#clockFace.pending,#clockFace.revealed{--shine:#76ffec;--light:#23ffe2;background:radial-gradient(ellipse at 51% -9%,#3b7690,#0a283e 41%,#030607 76%)}
+#clockFace.revealed svg g{display:none}
+#clockFace.revealed span{transform:none;font-size:clamp(24px,8vw,43px);font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+#clockFace.revealed #clockUnit{font-size:clamp(13px,3vw,19px);letter-spacing:.12em;text-transform:uppercase}
+#clockFace.intro #clockValue{font-size:clamp(68px,17vw,105px);line-height:1}
+#clockFace:focus-visible{outline-offset:16px}
+#clockFace:not(:disabled):hover{--shine:white}
+@media(max-width:760px){
+  #pairing .actions{flex-direction:column;gap:10px;margin-top:24px}
+  #pairing .actions button{min-width:210px}
+  #pairing,#duration{padding:42px 6%}
+  #pairing p,#duration p{font-size:16px;margin-block:16px}
+  #pairing #pairNote,#pairing #pairStatus{font-size:13px}
+  .signals{transform:scale(.75);margin:-12px auto 4px}
+  #reveal #tally{margin:-3px auto 28px}
+  #reveal article .actions{gap:8px 16px}
+  #clockFace{margin-bottom:46px}
+  #duration #clockLabel{margin-bottom:30px}
+}
+
+#reveal #tally a{display:block;width:fit-content;margin:6px auto 0;color:#b8c5c6;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+#reveal .dial span{max-width:16em;margin:8px auto 0;text-wrap:balance}
+#math{scroll-margin:20px}
+#pairing #pairActions .plain{margin:0 auto -12px}
+#pairing .signals i{pointer-events:none}
+@media (hover:none){#pairing button.line:hover{border-color:#ffffff70;color:inherit}}
+
+
+/* Keep the question, action and disclosure distinct. */
+#home .actions{margin-top:30px}
+#home article p{max-width:95%;width:fit-content}
+#inside #sample{margin:0 0 34px}
+#inside #sampleTopic{margin-bottom:20px}
+#inside #sample h2{font-size:clamp(36px,4.2vw,72px);line-height:1.07;min-height:3.25em;display:flex;align-items:center}
+#pairMode:empty,#pairInfo:empty,#mode:empty,#clockHelp:empty,#instruction:empty{display:none}
+#pairing #pairInfo{max-width:23em;text-wrap:balance}
+#pairing #pairActions{margin:32px auto 14px}
+#pairing #pairBack,#pairing .extra summary,#roomDetails summary,#tip summary{font-size:14px;color:#acbdbf}
+.extra{border:0;text-align:center}
+.extra summary{list-style:none;padding:14px 0;cursor:pointer;width:fit-content;margin:auto}
+.extra summary::-webkit-details-marker{display:none}
+.extra summary:after{content:'+';display:inline-block;margin-left:10px;color:#9be7d4}
+.extra[open] summary:after{content:'−'}
+.extra summary:hover{color:white}
+#pairing #pairMore p,#roomDetails p{margin:4px auto;max-width:29em}
+#pairing #manage .plain,#roomDetails button{margin:0;color:#ffccc0}
+#pairing #pairStatus{margin-block:6px}
+#quiz #question{max-width:15em;margin:auto}
+#quiz #instruction:empty+#answers{margin-top:36px}
+#quiz #instruction{margin-top:13px;font-size:16px}
+#quiz #consent{font-size:14px;max-width:26em}
+#quizHead span{letter-spacing:.04em}
+#reveal #headline{font-size:clamp(32px,3.8vw,60px);letter-spacing:-.04em}
+#reveal #insight{max-width:28em;margin:15px auto 25px}
+#reveal .controls{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px auto 0;color:#a6bcba}
+#reveal #tally{color:inherit;font-size:14px;margin:0;padding:13px 0}
+#reveal #tally:hover{color:white}
+#reveal #replay{display:grid;place-items:center;min-height:44px;width:44px;padding:0;border-radius:50%}
+#reveal #replay svg{width:20px;height:20px}
+#reveal #mode{color:#a1dbd0;margin-bottom:12px}
+#reveal{min-height:100svh;padding-block:2vh 6vh}
+#reveal .dial{max-width:1050px}
+#reveal .dial strong{font-size:min(8.5vw,97px)}
+#duration #clockTitle{color:#e5ebe8;font-size:clamp(27px,3vw,44px);margin:0 auto 46px;letter-spacing:-.032em}
+#duration #clockFace{margin-bottom:46px}
+#duration #clockHelp{margin:0 auto 10px}
+#duration{min-height:92svh;padding-block:72px}
+#report #summary{margin:14px 0 32px;color:#afbfbe;font-size:16px}
+#report #rows summary{padding:18px 0}
+#report .talk{padding:52px 0 20px}
+#report .talk #tip{margin-top:14px}
+#report .talk .actions{margin-top:8px}
+#report #try{font-size:16px;margin:5px auto 23px}
+#report #roomDetails{margin-bottom:12px}
+#method article>h2{margin-bottom:32px}
+@media(max-width:760px){
+ #home article p{max-width:19em;margin-inline:auto}
+ #inside #sample h2{font-size:clamp(29px,8.2vw,45px);justify-content:center}
+ #inside #sample{margin-bottom:22px}
+ #quiz #instruction:empty+#answers{margin-top:26px}
+ #reveal{padding:28px 6% 52px}
+ #reveal .dial strong{font-size:17vw}
+ #reveal #tally{font-size:13px}
+ #reveal #insight{font-size:16px}
+ #reveal .actions{gap:15px}
+ #duration{min-height:88svh;padding:45px 6%}
+ #duration #clockTitle{margin-bottom:36px}
+ #duration #clockHelp{font-size:15px}
+ #report .talk{padding-block:42px 14px}
+ #report #summary{font-size:14px}
+}
+
+
+#duration #clockHelp:empty{display:block;min-height:1.5em}
+#reveal .dial span{letter-spacing:.15em}
+#report article>h2{margin-bottom:32px}
+#report #summary{position:absolute;overflow:hidden;clip-path:inset(50%);width:1px;height:1px;margin:0}
+#method summary{list-style:none;display:flex;align-items:center;justify-content:space-between}
+#method summary::-webkit-details-marker{display:none}
+#method summary:after{content:'+';font-size:23px;color:#99cfbf}
+#method details[open] summary:after{content:'−'}

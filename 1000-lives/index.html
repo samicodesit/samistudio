@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1,000 Lives | Would it still be us?</title>
+<meta name="description" content="Take a relationship quiz on your own or together. Compare your answers across 1,000 simulations.">
+<meta property="og:title" content="1,000 Lives | Would it still be us?">
+<meta property="og:description" content="A relationship quiz with 1,000 simulations.">
+<meta property="og:image" content="https://samistudio.nl/1000-lives/pair.png">
+<link rel="canonical" href="https://samistudio.nl/1000-lives/">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#030506">
+<link rel="stylesheet" href="/1000-lives/remote.css">
+<link rel="stylesheet" href="/1000-lives/page.css">
+<script defer src="/1000-lives/engine.js"></script><script defer src="/1000-lives/demo.js"></script><script defer src="/1000-lives/remote.js"></script></head>
+<body>
+<svg style="position:absolute" width="0" height="0"><symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-8-8 8 8-8 8"/></symbol></svg>
+<main>
+<section id="home">
+<header><a href="#home" class="brand"><svg width="44" height="36" viewBox="0 0 44 36"><g transform="skewX(-22)" stroke-width="2.1"><ellipse cx="23" cy="18" rx="10" ry="15"/><ellipse cx="35" cy="18" rx="10" ry="15"/></g></svg>1,000 Lives</a>
+<nav><a href="#method">How it works</a></nav>
+<button id="motion" class="line">Motion on</button></header>
+<div class="portrait left"></div><div class="portrait right"></div>
+<article><svg class="orbit" viewBox="0 0 280 84" aria-hidden="true"></svg>
+<h1>Would it<br>still be us?</h1>
+<p>A relationship quiz with 1,000 simulations.</p>
+<div class="actions"><button id="solo" class="cta"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>Just me</button>
+<button id="both" class="line"><svg viewBox="0 0 28 24"><circle cx="10" cy="12" r="8"/><circle cx="18" cy="12" r="8"/></svg>Both of us</button></div>
+<button id="resume" class="plain" hidden>Return to your session →</button>
+</article><a class="step" href="#inside"><svg width="20" height="20" style="transform:rotate(90deg)"><use href="#arrow"/></svg>Preview the quiz</a>
+</section>
+<section id="inside">
+<div class="device"><img src="/1000-lives/glass.png" alt=""><i></i><div id="deviceText"><span></span><b></b></div></div>
+<article><div id="sample" aria-live="polite"><small id="sampleTopic"></small><h2></h2></div>
+<div class="actions"><button class="line" id="flip">Flip question</button><button class="plain" id="nextTopic">Next topic →</button></div><a class="begin" href="#home">Start the quiz ↑</a>
+</article></section>
+<section id="pairing" hidden><article>
+<small id="pairMode">Both of us</small>
+<div class="signals" aria-hidden="true"><i></i><i></i></div>
+<h2 tabindex="-1" id="pairTitle"></h2>
+<p id="pairInfo"></p>
+<div id="pairActions" class="actions"></div>
+<details id="pairMore" class="extra"><summary>Session details</summary><p id="pairNote"></p><div id="manage"></div></details>
+<p id="pairStatus" role="status"></p>
+<button class="plain" id="pairBack">Back</button>
+</article></section>
+<section id="quiz" hidden><article>
+<div id="quizHead"><button id="back" class="plain">← Back</button><span id="turn"></span><span id="step"></span></div>
+<div class="progress"><i></i></div>
+<div id="card">
+<h2 id="question" tabindex="-1"></h2>
+<p id="instruction" aria-live="polite"></p>
+<div id="answers"></div>
+<p id="consent" hidden></p><p id="submitStatus" role="status"></p><div id="tools"><button id="unknown" class="plain">I don’t know yet</button><button id="next" class="cta">Next →</button></div>
+</div></article></section>
+<section id="reveal" hidden>
+<div class="dial"><canvas aria-hidden="true"></canvas><div><strong></strong><span>Topics aligned</span></div></div>
+<article><small id="mode"></small>
+<h2 tabindex="-1" id="headline"></h2>
+<p id="insight"></p>
+<div class="actions"><a href="#report" class="line">Compare answers ↓</a><a href="#duration" class="plain" id="openClock">Duration ↓</a></div>
+<div class="controls"><button class="plain" id="replay" aria-label="Replay result" title="Replay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8.3 8.3 0 1 1 1 7M4 4v6h6"/></svg></button><a id="tally" href="#math"></a></div></article></section>
+<section id="duration" hidden>
+<article><h2 id="clockTitle" tabindex="-1" aria-live="polite"></h2>
+<button id="clockFace" aria-describedby="clockHelp">
+<svg viewBox="0 0 100 100" aria-hidden="true">
+<circle cx="50" cy="50" r="48"/><circle cx="50" cy="50" r="45" pathLength="100"/>
+<g transform="translate(40 32)" stroke-linecap="round">
+<path d="M1 11C1 -2 19 -2 19 11M4 16C6 13 1 4 10 4C18 4 14 13 17 17M6 20C10 15 4 7 10 7C13 7 10 14 14 20M10 15Q11 19 10 22"/></g></svg>
+<span id="clockValue"></span><span id="clockUnit"></span></button>
+<p id="clockHelp"></p><p id="clockStatus" role="status"></p>
+<a href="#report" class="plain">Compare answers ↓</a>
+</article></section>
+<section id="report" hidden><article>
+<h2>Where you click.</h2><p id="summary"></p>
+<div id="rows"></div>
+<div class="talk"><small id="talkLabel">One question to ask</small><h2 id="ask" tabindex="-1"></h2><details class="extra" id="tip"><summary>Try this</summary><p id="try"></p></details>
+<div class="actions"><button class="line" id="copy">Copy</button><button class="plain" id="another">Next question →</button></div><p id="copyStatus" role="status"></p></div>
+<details id="roomDetails" class="extra" hidden><summary>Session details</summary><p id="roomStatus"></p><button id="endRoom" class="plain">Delete for both</button></details>
+<div class="actions"><button id="edit" class="line">Review answers</button><button id="clear" class="plain">Clear and restart</button></div>
+</article></section>
+<section id="method"><article>
+<h2>How it works</h2>
+<details><summary>Playing solo</summary><p>Answer 11 questions about what you want and what you’ve noticed. The result reflects your perspective alone.</p></details>
+<details><summary>Playing together</summary><p>Share a private link or pass one phone. You each answer 10 questions. Both sets of answers unlock when you finish.</p></details>
+<details id="math"><summary>How the score works</summary><p>Each light is one simulation. The percentage shows how many matched. It can’t predict your future.</p><p>Each run picks five topics at random, allowing repeats. It checks one preference per pick. Three agreements make a match. We reuse the same draws and need at least three known topics.</p></details>
+<details><summary>Revealing the time</summary><p>The optional conversation timer starts when both people tap. Solo takes one tap.</p></details>
+<details><summary>Comparing answers</summary><p>We compare what each person wants with what the other offers. For intentions we compare both people’s goals. Partial means some choices match. Unknowns don’t count.</p></details>
+<details><summary>Privacy and deletion</summary><p>Solo and shared-phone answers stay in this tab until you restart or reload.</p><p>Link sessions close after 48 hours, or 48 hours after both submit. A running timer can extend access until it ends. Encrypted data expires from storage 48 hours after the last update.</p><p>Anyone using this browser can reopen the session while its cookies remain. Either person can delete it. Saved copies can’t be recalled.</p></details>
+<a class="line" id="return" href="#home">Choose a mode ↑</a>
+</article></section></main>
+</body></html>

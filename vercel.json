@@ -1,10 +1,21 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "",
+  "installCommand": "npm ci --omit=dev --ignore-scripts --no-audit --no-fund",
   "buildCommand": "node --test tests/studio.test.mjs tests/links.test.mjs tests/growth-signup.test.mjs && node scripts/build-studio.mjs",
   "functions": { "api/growth-signup.mjs": { "maxDuration": 6 } },
   "headers": [
+    {
+      "source": "/1000-lives/:path*",
+      "headers": [
+        { "key": "Referrer-Policy", "value": "no-referrer" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'" },
+        { "key": "Cache-Control", "value": "private, no-store" },
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
+    },
     {
       "source": "/clout-run/Clout-Run-6a642b68.mp4",
       "headers": [

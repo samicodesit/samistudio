@@ -39,6 +39,9 @@ const runtimeFiles = [
   'nosedive/assets/index-x1bkqhdq.js', 'nosedive/assets/style-BPxJY5zn.css',
   'nosedive/beach.webp', 'nosedive/cafe.webp', 'nosedive/cast.webp', 'nosedive/friends.webp',
   'nosedive/posts.webp', 'nosedive/sky.webp', 'nosedive/star.webp',
+  '1000-lives/index.html', '1000-lives/engine.js', '1000-lives/demo.js', '1000-lives/remote.js',
+  '1000-lives/page.css', '1000-lives/remote.css', '1000-lives/pair.png', '1000-lives/glass.png',
+  '1000-lives/dm.ttf', '1000-lives/OFL.txt',
   'privacy/index.html',
   'fuss/index.html',
   'fuss/app.mjs', 'fuss/model.mjs', 'fuss/style.css', 'fuss/mark.svg', 'fuss/share.jpg',
@@ -306,7 +309,8 @@ test('missing asset fails before removing an existing build', async () => {
 test('Vercel builds the static site rather than serving the repository', async () => {
   const config = JSON.parse(await text('vercel.json'));
   assert.equal(config.framework, null);
-  assert.equal(config.installCommand, '');
+  assert.equal(config.installCommand, 'npm ci --omit=dev --ignore-scripts --no-audit --no-fund');
+  assert.equal(JSON.parse(await text('package.json')).dependencies['@vercel/blob'], '3.0.0');
   assert.equal(config.buildCommand, 'node --test tests/studio.test.mjs tests/links.test.mjs tests/growth-signup.test.mjs && node scripts/build-studio.mjs');
   assert.equal(config.outputDirectory, 'dist');
 });
