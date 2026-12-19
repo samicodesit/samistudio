@@ -37,7 +37,14 @@
   <link rel="stylesheet" href="./assets/terminal-exploded.css">
   <link rel="stylesheet" href="./assets/contact-terminal.css">
   <script src="./assets/studio.js" type="module" onerror="document.documentElement.classList.remove('is-loading')"></script>
-<link rel="stylesheet" href="./motion-study.css?v=viewport-20261017"><script type="module" src="./motion-study.mjs"></script></head>
+<link rel="stylesheet" href="./motion-study.css?v=viewport-20261017"><script type="module" src="./motion-study.mjs"></script>
+<style>
+.homies-link{position:absolute;z-index:4;left:max(24px,env(safe-area-inset-left));bottom:max(8px,env(safe-area-inset-bottom));display:inline-flex;align-items:center;gap:6px;min-height:36px;font:12px/1.2 Inter,sans-serif;letter-spacing:-.02em;color:#302129;text-decoration:none}
+.homies-link b{font-weight:600}.homies-link:hover b{text-decoration:underline;text-underline-offset:3px}
+.homies-link:focus-visible{outline:1px solid currentColor;outline-offset:3px}
+@media(min-width:1181px){.homies-link{left:32px;bottom:16px}}
+@media(max-width:365px){.homies-link{font-size:11px;gap:4px;left:16px}}
+</style></head>
 <body>
   <!-- Fixed socket profiles follow the housing artwork, independently of cap travel. -->
   <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs><clipPath id="terminal-key-outline" clipPathUnits="objectBoundingBox"><path d="M .22 .135 L .74 .06 C .82 .045 .865 .085 .89 .18 L .97 .77 C .985 .84 .965 .87 .9 .89 L .27 .97 C .20 .98 .16 .945 .14 .86 L .035 .36 C .015 .27 .055 .21 .13 .18 Z"/></clipPath>
@@ -74,6 +81,7 @@
         </div>
       </div>
       <a class="contact-entry" data-contact-entry href="mailto:hello@samistudio.nl" aria-haspopup="dialog" aria-controls="contact-terminal">Something needs doing?</a>
+      <a class="homies-link" href="https://homies.samistudio.nl/"><b>My Homies</b> · Find your top X repliers <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M2 10 10 2M2 2h8v8"/></svg></a>
       <div class="composition" id="terminal-workspace">
         <div class="terminal" role="region" aria-label="Interactive Sami Studio terminal">
           <button class="pilot-light te-trigger" type="button" aria-label="Inspect terminal assembly" aria-expanded="false" aria-describedby="assembly-entry-hint"></button>
