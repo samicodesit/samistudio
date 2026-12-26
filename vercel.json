@@ -4,6 +4,7 @@
   "installCommand": "npm ci --omit=dev --ignore-scripts --no-audit --no-fund",
   "buildCommand": "node --test tests/studio.test.mjs tests/links.test.mjs tests/growth-signup.test.mjs && node scripts/build-studio.mjs",
   "functions": { "api/growth-signup.mjs": { "maxDuration": 6 } },
+  "redirects": [{ "source": "/sky", "destination": "https://shared-sky.samicodesit.chatgpt.site/", "permanent": false }],
   "headers": [
     {
       "source": "/1000-lives/",
